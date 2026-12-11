@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la révolution industrielle", "la-revolution-industrielle.html"),
+    ("l'industrialisation", "la-revolution-industrielle.html"),
+    ("l’industrialisation", "la-revolution-industrielle.html"),
     ("les hypothèques", "les-hypotheques.html"),
     ("l'hypothèque", "les-hypotheques.html"),
     ("l’hypothèque", "les-hypotheques.html"),
