@@ -1,0 +1,1443 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Le chaos et les fractales</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux et même marge rouge que les autres pages de maths. Accent bleu nuit / violet (#5b3fd6, encre #3b2a8f pour le texte) ; orange (--two) pour la deuxième couleur des figures (le « jumeau »). Les dessins sur <canvas> gardent un fond de nuit dans les deux thèmes. */
+:root {
+  --paper: #f8f7fd;
+  --grid: #e7e4f6;
+  --card: #ffffff;
+  --ink: #17142e;
+  --ink-soft: #565274;
+  --acc: #5b3fd6;
+  --acc-ink: #3b2a8f;
+  --acc-soft: #ece8fd;
+  --two: #c2410c;
+  --two-soft: #fde9dc;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --warn: #b7791f;
+  --warn-soft: #fdf0d5;
+  --warn-ink: #8a5a00;
+  --hl: #fff0a3;
+  --line: #dedbf0;
+  --night: #0f0d24;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e0d1c; --grid: #1a1830; --card: #15132a; --ink: #edebfb; --ink-soft: #b5b1d8;
+    --acc: #a48dff; --acc-ink: #cbbdff; --acc-soft: #251e4f; --two: #ff9a5c; --two-soft: #3a2414;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+    --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #2e2a52;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e0d1c; --grid: #1a1830; --card: #15132a; --ink: #edebfb; --ink-soft: #b5b1d8;
+  --acc: #a48dff; --acc-ink: #cbbdff; --acc-soft: #251e4f; --two: #ff9a5c; --two-soft: #3a2414;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+  --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #2e2a52;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+@media (max-width: 520px) { .page { padding-block: 28px 64px; gap: 44px; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+sup { font-size: .74em; line-height: 0; vertical-align: .5em; font-weight: inherit; }
+sub { font-size: .74em; line-height: 0; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 180px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc-ink); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Curseurs faciles à prendre au pouce, avec des boutons − et + */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--acc); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+.param { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.param label { font-weight: 700; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; }
+.graph.sq svg { max-width: 460px; margin: 0 auto; }
+.readout { font-family: var(--f-mono); font-size: .98rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.readout b { color: var(--acc-ink); }
+.c-acc { color: var(--acc-ink); font-weight: 700; }
+.c-two { color: var(--two); font-weight: 700; }
+.c-ok { color: var(--ok); font-weight: 700; }
+.c-red { color: var(--red); font-weight: 700; }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; background: var(--paper); overflow-wrap: anywhere; }
+.verdict:empty { display: none; }
+.verdict.yes { background: var(--ok-soft); color: var(--ok); }
+.verdict.no { background: var(--two-soft); color: var(--two); }
+.verdict.flat { background: var(--acc-soft); color: var(--acc-ink); }
+.verdict span { font-weight: 400; color: var(--ink); }
+.formula { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.1rem, 4.4vw, 1.35rem); color: var(--acc-ink); overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; max-width: 100%; }
+.scroll.tall { max-height: 330px; overflow-y: auto; border: 1.5px solid var(--line); border-radius: 8px; }
+table.tb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.tb th, table.tb td { border: 1.5px solid var(--line); padding: 6px 8px; text-align: center; font-family: var(--f-mono); font-size: .95rem; }
+table.tb thead th { font-family: var(--f-display); background: var(--acc-soft); position: sticky; top: 0; }
+table.tb tbody th { font-family: var(--f-body); background: var(--paper); text-align: left; }
+table.tb td.al { text-align: left; font-family: var(--f-body); }
+table.tb tr.apart td { background: var(--two-soft); }
+@media (max-width: 520px) { table.tb th, table.tb td { padding: 5px 3px; font-size: .8rem; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.ok { color: var(--ok); }
+.tag.no { color: var(--red); }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+
+/* Dessins sur canvas : fond de nuit dans les deux thèmes */
+.cv { width: 100%; display: block; background: var(--night); border: 1.5px solid var(--line); border-radius: 8px; touch-action: manipulation; }
+.cvwrap { width: 100%; max-width: 560px; margin: 0 auto; min-width: 0; }
+.cvwrap.sq { max-width: 460px; }
+.cvwrap.thumb { max-width: 280px; margin: 0; }
+.cv.tap { cursor: crosshair; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .92rem; }
+.legend span::before { content: ""; display: inline-block; width: 14px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+.lg-a { color: var(--acc-ink); }
+.lg-b { color: var(--two); }
+.split { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+@media (min-width: 640px) { .split.jul { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); align-items: start; } }
+.hint { font-size: .92rem; color: var(--ink-soft); }
+
+/* Jeux « une carte à la fois » et dérouleurs pas à pas */
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.say { min-height: 4.2em; }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 130px; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .ask { font-family: var(--f-body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); }
+.card-big .expr { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.15rem, 5vw, 1.4rem); color: var(--acc-ink); }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+.stage { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.stage svg { width: 100%; height: auto; display: block; }
+.big { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.15rem, 5.4vw, 1.6rem); color: var(--acc-ink); overflow-wrap: anywhere; line-height: 1.5; }
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.chip { font-family: var(--f-mono); font-weight: 600; font-size: .95rem; padding: 3px 8px; border: 1.5px solid var(--acc); background: var(--acc-soft); border-radius: 6px; overflow-wrap: anywhere; }
+.chip.alt { border-color: var(--two); background: var(--two-soft); }
+.chip.dim { opacity: .6; }
+.badge { display: inline-block; font-family: var(--f-mono); font-weight: 600; background: var(--hl); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
+.runs { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.run { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; }
+.timeline li { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 12px 0; border-bottom: 1.5px dashed var(--line); }
+.timeline .when { font-family: var(--f-mono); font-weight: 600; color: var(--acc-ink); }
+.timeline .what { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .timeline li { grid-template-columns: minmax(0, 1fr); gap: 2px; } }
+
+.errs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.errs li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.errs .bad { color: var(--red); text-decoration: line-through; overflow-wrap: anywhere; font-weight: 700; }
+.errs .good { color: var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: 1rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="maths.html">← <span class="tnav-long">Tous les tutoriels de maths</span><span class="tnav-short">Maths</span></a><span class="diff d3" title="Difficulté : difficile">Difficile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg viewBox="0 0 200 170" role="img" aria-label="L'attracteur de Lorenz, une courbe en forme d'ailes de papillon">
+        <rect x="4" y="4" width="192" height="162" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <path id="heroPath" d="" fill="none" stroke="var(--acc)" stroke-width=".7" stroke-linejoin="round"/>      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px">
+        <span class="eyebrow">Tutoriel de maths · curiosités (10H–11H et plus)</span>
+        <h1>L'effet papillon</h1>
+      </div>
+    </div>
+    <p class="lead">Une règle de calcul toute simple, sans aucun hasard… et pourtant, impossible de prévoir où elle va dans 50 coups. Bienvenue dans le <strong>chaos</strong> : là où une minuscule différence au départ change tout, et où se cachent des <strong>fractales</strong> d'une beauté folle.</p>
+    <p class="soft">Ici, tu lances des pendules, des boules de billard et des papillons de Lorenz, tu dessines des ensembles de Julia et tu zoomes à l'infini. Tous les nombres et tous les dessins sont calculés par la page.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Déterministe mais imprévisible</span>
+    <h2>Une règle exacte, un résultat imprévisible</h2>
+    <p>Un système est <strong>déterministe</strong> quand son avenir est fixé par une <strong>règle exacte</strong> : même départ, même suite, à chaque fois. Pas de dé, pas de pile ou face. On pourrait croire qu'alors tout est prévisible. Surprise : ce n'est pas toujours le cas.</p>
+    <p>Prenons la règle <strong class="mono">x → 4 × x × (1 − x)</strong> : on part d'un nombre entre 0 et 1, on calcule, et on recommence avec le résultat. Compare-la avec un dé qu'on lance 8 fois.</p>
+    <div class="box">
+      <h3>Rejoue la partie</h3>
+      <div class="btns"><button type="button" id="rpPlay" class="main">Jouer une partie</button><button type="button" id="rpClear">Effacer</button></div>
+      <div class="runs" id="rpRuns" aria-live="polite"></div>
+      <div class="verdict" id="rpOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Chaos n'est pas hasard</span>
+      <span>Le <strong>hasard</strong>, c'est quand on ne peut pas savoir le résultat, même en connaissant tout (on en parle dans le tutoriel sur <a class="tlink" href="les-probabilites.html">les probabilités</a>). Le <strong>chaos</strong>, c'est autre chose : la règle est exacte, mais la moindre petite erreur sur le départ grandit si vite que, très vite, on ne peut plus rien prévoir en pratique.</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · La sensibilité aux conditions initiales</span>
+    <h2>Deux suites jumelles qui se fâchent</h2>
+    <p>On fait partir la même règle <strong class="mono">x → 4x(1 − x)</strong> de deux nombres presque identiques : <span class="c-acc">0,3</span> et <span class="c-two">0,3 + un tout petit écart</span>. Au début, les deux suites sont collées. Puis l'écart grandit, grandit… À toi de choisir l'écart de départ.</p>
+    <div class="box">
+      <div class="param">
+        <label for="twK">Écart de départ : <span class="mono" id="twKOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="twK" data-d="-1" aria-label="Écart plus grand">−</button><input id="twK" type="range" min="1" max="12" step="1" value="7" aria-describedby="twKOut"><button type="button" class="pm" data-for="twK" data-d="1" aria-label="Écart plus petit">+</button></div>
+        <span class="hint">« + » rend l'écart 10 fois plus petit, « − » 10 fois plus grand.</span>
+      </div>
+      <div class="legend"><span class="lg-a">départ 0,3</span><span class="lg-b" id="twLeg">départ 0,3 + écart</span></div>
+      <div class="graph"><svg id="twSvg" viewBox="0 0 400 292" role="img" aria-label="Les deux suites et leur écart, pas après pas"></svg></div>
+      <div class="readout" id="twOut" aria-live="polite"></div>
+      <div class="scroll tall"><table class="tb" id="twTab" aria-label="Valeurs des deux suites et de leur écart"></table></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">L'écart double (à peu près) à chaque pas</span>
+      <span>Avec cette règle, l'écart est multiplié <strong>en moyenne par 2</strong> à chaque pas. Or 2 multiplié 10 fois par lui-même fait 1 024 : tous les 10 pas, l'écart est environ <strong>mille fois</strong> plus grand. Un écart d'un millionième devient énorme en une vingtaine de pas seulement. C'est la <strong>sensibilité aux conditions initiales</strong>.</span>
+    </div>
+    <p class="soft">Cette règle est un cas spécial de la « croissance logistique » x → r · x · (1 − x). Ce qui se passe quand on change r (cycles, doublements, diagramme de bifurcation) est raconté dans le tutoriel sur <a class="tlink" href="la-croissance-logistique.html">la croissance logistique</a>.</p>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · L'histoire de Lorenz</span>
+    <h2>Un café, un arrondi, et la météo bascule</h2>
+    <p>Le chaos a été découvert un peu par hasard, en 1961, par un météorologue américain : <strong>Edward Lorenz</strong>. Suis l'histoire pas à pas.</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="lhPos"></span></div>
+      <div class="stage" id="lhVis" aria-live="polite"></div>
+      <div class="fbk info say" id="lhSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="lhPrev">← Précédent</button><button type="button" id="lhNext" class="main">Suivant →</button><button type="button" id="lhReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · L'attracteur de Lorenz</span>
+    <h2>Le papillon dessiné par les équations</h2>
+    <p>Pour comprendre, Lorenz a simplifié son modèle de météo à l'extrême : un point qui bouge dans l'espace selon trois règles (trois « équations »), avec trois nombres fixés : <strong class="mono">σ = 10</strong>, <strong class="mono">ρ = 28</strong> et <strong class="mono">β = 8/3</strong>. Le point tourne autour d'une « aile », puis saute sur l'autre, sans jamais repasser exactement au même endroit. Le dessin ressemble… à un papillon.</p>
+    <p>Ici, <span class="c-acc">deux points</span> partent <span class="c-two">presque au même endroit</span>. Regarde combien de temps ils restent ensemble.</p>
+    <div class="box">
+      <div class="cvwrap"><canvas id="lzCv" class="cv" role="img" aria-label="Deux points qui tracent l'attracteur de Lorenz, vu de côté"></canvas></div>
+      <div class="legend"><span class="lg-a">point 1</span><span class="lg-b">point 2 (départ décalé)</span></div>
+      <div class="param">
+        <label for="lzK">Décalage du point 2 au départ : <span class="mono" id="lzKOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="lzK" data-d="-1" aria-label="Décalage plus grand">−</button><input id="lzK" type="range" min="1" max="9" step="1" value="3"><button type="button" class="pm" data-for="lzK" data-d="1" aria-label="Décalage plus petit">+</button></div>
+      </div>
+      <div class="btns"><button type="button" id="lzPlay" class="main">Lancer</button><button type="button" id="lzReplay">Rejouer</button></div>
+      <div class="readout" id="lzOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Comment la page calcule : elle avance le temps par tout petits pas de 0,005 avec la méthode « Runge-Kutta d'ordre 4 » (on estime la direction quatre fois par pas et on fait une moyenne), puis dessine le point vu de côté (x horizontalement, z verticalement). Le dessin est une figure mathématique, pas une vraie carte météo.</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · Le double pendule</span>
+    <h2>Un pendule accroché à un pendule</h2>
+    <p>Un pendule simple, c'est très régulier : il va et vient, toujours au même rythme. Accroche un deuxième pendule au bout du premier, et tout change : le bras du bas fait des tours, hésite, repart dans l'autre sens. Les deux pendules ci-dessous partent avec des angles qui diffèrent de seulement <strong>0,01°</strong>.</p>
+    <div class="box">
+      <div class="cvwrap sq"><canvas id="pdCv" class="cv" role="img" aria-label="Deux doubles pendules presque identiques qui se séparent"></canvas></div>
+      <div class="legend"><span class="lg-a">pendule 1</span><span class="lg-b">pendule 2 (+ 0,01° au départ)</span></div>
+      <div class="param">
+        <label for="pdA">Angle de départ des deux bras : <span class="mono" id="pdAOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="pdA" data-d="-10" aria-label="Angle plus petit">−</button><input id="pdA" type="range" min="30" max="170" step="10" value="120"><button type="button" class="pm" data-for="pdA" data-d="10" aria-label="Angle plus grand">+</button></div>
+      </div>
+      <div class="btns"><button type="button" id="pdPlay" class="main">Lancer</button><button type="button" id="pdReplay">Rejouer</button></div>
+      <div class="readout" id="pdOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Les simplifications</span>
+      <span>Bras rigides sans poids, masses ponctuelles de même valeur, bras de même longueur (1 m), pas de frottement ni d'air, mouvement dans un plan. La page calcule avec la méthode Runge-Kutta 4, par pas de 0,002 s. Essaie un petit angle (30°) : les deux pendules restent ensemble bien plus longtemps. Le chaos apparaît surtout quand le mouvement est grand.</span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · Billard et rebonds</span>
+    <h2>Le billard avec un rond au milieu</h2>
+    <p>Deux boules (vues comme des points) partent du même coin, avec des directions qui diffèrent d'un angle minuscule. Sur une table carrée vide, elles restent proches longtemps. Ajoute un <strong>obstacle rond</strong> au milieu : chaque rebond sur le rond agrandit l'écart, comme un miroir bombé. Les mathématiciens appellent ce genre de table un <strong>billard de Sinaï</strong>.</p>
+    <div class="box">
+      <div class="cvwrap sq"><canvas id="blCv" class="cv" role="img" aria-label="Deux boules de billard qui rebondissent sur une table carrée"></canvas></div>
+      <div class="legend"><span class="lg-a">boule 1</span><span class="lg-b">boule 2</span></div>
+      <div class="param">
+        <label for="blK">Écart d'angle au départ : <span class="mono" id="blKOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="blK" data-d="-1" aria-label="Écart plus grand">−</button><input id="blK" type="range" min="0" max="4" step="1" value="2"><button type="button" class="pm" data-for="blK" data-d="1" aria-label="Écart plus petit">+</button></div>
+      </div>
+      <div class="btns"><button type="button" id="blObs" aria-pressed="true">Obstacle rond</button><button type="button" id="blPlay" class="main">Lancer</button><button type="button" id="blReplay">Rejouer</button></div>
+      <div class="readout" id="blOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Les rebonds sont calculés exactement : on cherche le prochain point de choc (bord ou rond) et on renvoie la boule comme dans un miroir. La table mesure 1 m de côté, le rond 40 cm de diamètre. Pas de frottement : les boules ne s'arrêtent jamais.</p>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · Météo et climat</span>
+    <h2>Pourquoi la météo ne voit pas loin</h2>
+    <p>L'atmosphère est un système chaotique. On ne connaît jamais parfaitement l'état de l'air partout (température, vent, humidité) : il y a toujours de petites erreurs de mesure. Comme dans les suites jumelles, ces erreurs grandissent. Résultat : une prévision est très bonne pour demain, encore utile quelques jours plus tard, puis de moins en moins fiable. Selon les spécialistes, la limite pour prévoir le temps d'un jour précis est <strong>d'environ deux semaines en moyenne</strong> (parfois plus, parfois moins selon la situation).</p>
+    <p>Les services météo utilisent donc des <strong>prévisions d'ensemble</strong> : ils lancent le même modèle plusieurs dizaines de fois, avec des départs très légèrement différents. Si tous les calculs sont d'accord, la prévision est sûre ; s'ils partent dans tous les sens, on donne plutôt des <strong>probabilités</strong> (« 70 % de risque de pluie »).</p>
+    <div class="box">
+      <h3>Prévisions d'ensemble (illustration avec le système de Lorenz)</h3>
+      <div class="param">
+        <label for="enK">Erreur de mesure au départ : <span class="mono" id="enKOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="enK" data-d="-1" aria-label="Erreur plus grande">−</button><input id="enK" type="range" min="1" max="6" step="1" value="3"><button type="button" class="pm" data-for="enK" data-d="1" aria-label="Erreur plus petite">+</button></div>
+      </div>
+      <div class="graph"><svg id="enSvg" viewBox="0 0 400 290" role="img" aria-label="Dix calculs qui partent presque du même point, puis s'écartent"></svg></div>
+      <div class="param">
+        <label for="enT">Je regarde la prévision au temps : <span class="mono" id="enTOut"></span></label>
+        <div class="srow"><button type="button" class="pm" data-for="enT" data-d="-1" aria-label="Plus tôt">−</button><input id="enT" type="range" min="0" max="15" step="1" value="4"><button type="button" class="pm" data-for="enT" data-d="1" aria-label="Plus tard">+</button></div>
+      </div>
+      <div class="verdict" id="enOut" aria-live="polite"></div>
+    </div>
+    <div class="note ok">
+      <span class="note-title">Météo et climat, ce n'est pas pareil</span>
+      <span>La <strong>météo</strong>, c'est le temps qu'il fera tel jour à tel endroit : chaotique, donc prévisible seulement à court terme. Le <strong>climat</strong>, c'est la <strong>moyenne</strong> du temps sur de nombreuses années. Même si on ne sait pas s'il pleuvra le 3 juillet dans 10 ans, on peut étudier si les étés seront en moyenne plus chauds. Dans le dessin ci-dessus, on ne sait plus où est chaque courbe, mais elles restent toutes dans la même « boîte ». Plus de détails dans le tutoriel sur <a class="tlink" href="le-climat-et-l-effet-de-serre.html">le climat et l'effet de serre</a>.</span>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · Le problème des trois corps</span>
+    <h2>Poincaré et les planètes</h2>
+    <p>Deux astres qui s'attirent (une étoile et une planète), c'est facile : Newton a montré que la planète suit une <strong>ellipse</strong>, toujours la même (voir le tutoriel sur <a class="tlink" href="la-gravitation.html">la gravitation</a>). Avec <strong>trois</strong> corps, c'est une autre histoire. Vers 1889, le roi Oscar II de Suède offre un prix pour une étude sur la stabilité du système solaire. Le Français <strong>Henri Poincaré</strong> gagne le prix avec un mémoire sur le problème des trois corps. En le relisant, il découvre une erreur ; en la corrigeant, il comprend que certains mouvements sont d'une complexité inouïe : c'est l'une des toutes premières descriptions du chaos.</p>
+    <div class="box">
+      <h3>Une planète, une ou deux étoiles</h3>
+      <div class="btns" id="tbMode" role="group" aria-label="Nombre d'étoiles"><button type="button" data-m="1" aria-pressed="false">1 étoile</button><button type="button" data-m="2" aria-pressed="true">2 étoiles</button><button type="button" id="tbTwin" aria-pressed="true">Planète jumelle</button></div>
+      <div class="graph sq"><svg id="tbSvg" viewBox="0 0 400 400" role="img" aria-label="Trajet d'une planète autour d'une ou deux étoiles"></svg></div>
+      <div class="legend"><span class="lg-a">planète</span><span class="lg-b">jumelle (départ décalé de 0,001)</span></div>
+      <div class="readout" id="tbOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Simulation simplifiée : tout se passe dans un plan, les deux étoiles (même masse) tournent sur un cercle parfait, la planète est si légère qu'elle ne les dérange pas. On calcule son trajet par petits pas (Runge-Kutta 4).</p>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Les fractales du chaos</span>
+    <h2>Les ensembles de Julia</h2>
+    <p>Regarde à nouveau le papillon de Lorenz : de près, chaque « aile » est faite d'une infinité de feuillets serrés, comme un mille-feuille. Les mouvements chaotiques laissent souvent derrière eux des formes <strong>fractales</strong> : des formes qui restent compliquées quand on zoome. (Koch, Sierpiński, la fougère et la dimension fractale sont dans le tutoriel sur <a class="tlink" href="les-fractales.html">les fractales</a>.)</p>
+    <p>Rappel : l'<strong>ensemble de Mandelbrot</strong> se fabrique avec les nombres complexes et la règle <strong class="mono">z → z² + c</strong> (tu peux l'explorer dans le tutoriel sur <a class="tlink" href="les-nombres-complexes.html">les nombres complexes</a>). Avec la même règle, on fabrique aussi les <strong>ensembles de Julia</strong> : on fixe c, puis, pour chaque point z de départ, on regarde si la suite reste près de 0 (en noir) ou s'enfuit (en couleur, d'autant plus claire qu'elle s'enfuit lentement). Chaque c donne un dessin différent !</p>
+    <div class="box">
+      <div class="btns" id="jlPre" role="group" aria-label="Choisir le nombre c"></div>
+      <div class="split jul">
+        <div class="cvwrap"><canvas id="jlCv" class="cv" role="img" aria-label="Ensemble de Julia pour le nombre c choisi"></canvas></div>
+        <div style="display:flex;flex-direction:column;gap:8px;min-width:0">
+          <span class="hint">Touche la petite carte de Mandelbrot pour choisir c toi-même :</span>
+          <div class="cvwrap thumb"><canvas id="mbCv" class="cv tap" role="img" aria-label="Petit ensemble de Mandelbrot : touche un point pour choisir c"></canvas></div>
+        </div>
+      </div>
+      <div class="btns"><button type="button" id="jlFine">Dessiner plus finement</button><span class="mono soft" id="jlInfo"></span></div>
+      <div class="verdict" id="jlOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Connecté ou poussière ?</span>
+      <span>Un résultat célèbre, venu des travaux de Gaston Julia et Pierre Fatou : si c est <strong>dans</strong> l'ensemble de Mandelbrot (le noir de la petite carte), l'ensemble de Julia est <strong>d'un seul morceau</strong>. Si c est <strong>dehors</strong>, il éclate en une <strong>poussière</strong> de points séparés. L'ensemble de Mandelbrot est donc une sorte de carte de tous les ensembles de Julia ! Juste au bord, la poussière est si fine qu'elle ressemble encore à des filaments.</span>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · Zoom infini</span>
+    <h2>Plonger dans le lapin</h2>
+    <p>Voici l'ensemble de Julia appelé « lapin de Douady » (c ≈ −0,123 + 0,745i). On zoome vers un point très spécial : celui où trois « oreilles » se touchent. À chaque « + », l'image est agrandie 2 fois. Observe : les mêmes formes reviennent à toutes les échelles. C'est l'<strong>autosimilarité</strong>.</p>
+    <div class="box">
+      <div class="cvwrap"><canvas id="zmCv" class="cv" role="img" aria-label="Zoom dans l'ensemble de Julia du lapin"></canvas></div>
+      <div class="btns"><button type="button" id="zmOut2" aria-label="Dézoomer">− Dézoomer</button><button type="button" id="zmIn" class="main" aria-label="Zoomer">+ Zoomer</button><button type="button" id="zmReset">Recommencer</button><button type="button" id="zmFine">Dessiner plus finement</button></div>
+      <div class="readout" id="zmOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Pourquoi on s'arrête ? L'ordinateur calcule avec environ 16 chiffres significatifs. Au-delà d'un agrandissement de quelques milliards, les points voisins deviendraient indiscernables et le dessin se brouillerait. Ici, on s'arrête bien avant : le dessin reste juste.</p>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Le chaos partout</span>
+    <h2>Chaotique ou pas ?</h2>
+    <p>Pour chaque situation, choisis : <strong>chaotique</strong> (règles connues, mais une petite différence au départ change vite tout), <strong>prévisible</strong> (on peut calculer longtemps à l'avance) ou <strong>vrai hasard</strong> (même en connaissant tout, on ne peut pas savoir).</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="soScore">Carte 1 / 13</span><span class="step-n" id="soPos"></span></div>
+      <div class="card-big" id="soCard" aria-live="polite"></div>
+      <div class="btns choice" id="soBtns" role="group" aria-label="Ta réponse"></div>
+      <div class="fbk" id="soOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="soPrev">← Précédent</button><button type="button" id="soNext">Suivant →</button><button type="button" id="soReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · Un peu d'histoire</span>
+    <h2>Du roi de Suède au papillon</h2>
+    <ol class="timeline">
+      <li><span class="when">1889 – 1890</span><div class="what"><strong>Henri Poincaré</strong><span>Il gagne le prix du roi Oscar II avec un mémoire sur les trois corps, publié en 1890 après correction d'une erreur importante. Il y découvre des trajectoires d'une complexité vertigineuse.</span></div></li>
+      <li><span class="when">1918</span><div class="what"><strong>Gaston Julia</strong><span>Ce mathématicien français publie un long mémoire sur l'itération des fonctions (répéter une règle encore et encore). Les ensembles qui portent son nom y sont décrits, mais personne ne peut encore les dessiner : pas d'ordinateurs !</span></div></li>
+      <li><span class="when">1961 – 1963</span><div class="what"><strong>Edward Lorenz</strong><span>L'arrondi de 0,506127 en 0,506 lui révèle la sensibilité aux conditions initiales. En 1963, il publie l'article « Deterministic Nonperiodic Flow » (« Écoulement déterministe non périodique »).</span></div></li>
+      <li><span class="when">1972</span><div class="what"><strong>Le papillon</strong><span>Lorenz donne une conférence intitulée (en anglais) « Prévisibilité : le battement d'ailes d'un papillon au Brésil déclenche-t-il une tornade au Texas ? ». L'expression « effet papillon » est née.</span></div></li>
+      <li><span class="when">1975</span><div class="what"><strong>Le mot « chaos » et le mot « fractale »</strong><span>Les mathématiciens Tien-Yien Li et James Yorke publient un article qui rend célèbre le mot « chaos ». La même année, Benoît Mandelbrot invente le mot « fractale » (du latin <em>fractus</em>, « brisé »).</span></div></li>
+      <li><span class="when">1976</span><div class="what"><strong>Robert May</strong><span>Ce biologiste montre, dans la revue <em>Nature</em>, que la règle toute simple x → r · x · (1 − x), utilisée pour des populations d'animaux, peut devenir chaotique (voir le tutoriel sur <a class="tlink" href="la-croissance-logistique.html">la croissance logistique</a>).</span></div></li>
+      <li><span class="when">vers 1980</span><div class="what"><strong>Les images de Mandelbrot</strong><span>Grâce aux ordinateurs, Mandelbrot et d'autres dessinent enfin l'ensemble de Mandelbrot et les ensembles de Julia. Ces images font le tour du monde.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="eyebrow">Les idées reçues</span>
+    <h2>Attention aux pièges</h2>
+    <div class="box">
+      <ul class="errs">
+        <li><span class="bad">« Le chaos, c'est le désordre total, n'importe quoi. »</span><span class="good">Le chaos suit des règles exactes, et il a une forme.</span><span class="soft">Le papillon de Lorenz reste toujours dans la même région et dessine toujours la même figure. On ne sait pas <strong>où</strong> sera le point dans longtemps, mais on sait <strong>dans quelle forme</strong> il sera. C'est d'ailleurs pour ça qu'on peut étudier le climat.</span></li>
+        <li><span class="bad">« Avec un ordinateur assez puissant, on pourrait tout prévoir. »</span><span class="good">Le problème n'est pas la puissance, c'est la précision du départ.</span><span class="soft">Si l'erreur double à chaque pas, diviser l'erreur de départ par 1 000 ne fait gagner qu'environ 10 pas (2<sup>10</sup> = 1 024). Pour prévoir 2 fois plus loin, il faudrait mesurer le départ des millions de fois plus précisément.</span></li>
+        <li><span class="bad">« L'effet papillon veut dire qu'un papillon crée les tornades. »</span><span class="good">C'est une image : une toute petite cause peut changer le déroulement des choses.</span><span class="soft">Le papillon ne « fabrique » pas la tornade ; l'énergie de la tornade vient de l'atmosphère. Mais à cause du chaos, une minuscule différence peut, des semaines plus tard, décider si une tempête passe ici ou ailleurs. Lorenz lui-même posait la question sous forme de… question.</span></li>
+        <li><span class="bad">« Chaos et hasard, c'est la même chose. »</span><span class="good">Le chaos est déterministe : même départ exact, même résultat.</span><span class="soft">Rejoue la partie de l'étape 1 : la règle donne toujours les mêmes nombres, le dé non.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le savais-tu ?</span>
+    <h2>Du chaos jusque dans le ciel</h2>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Le système solaire</span><span>Même les planètes ont un peu de chaos. L'astronome Jacques Laskar a montré en 1989 qu'on ne peut pas calculer la position exacte des planètes proches du Soleil (dont la Terre) au-delà de quelques dizaines de millions d'années. Mais sur un an, ou même mille ans, c'est très prévisible.</span></div>
+      <div class="box"><span class="tag acc">La mouette</span><span>Avant le papillon, Lorenz et ses collègues parlaient d'une <strong>mouette</strong> dont les battements d'ailes pourraient changer le temps. C'est le titre de la conférence de 1972, choisi par un collègue, qui a imposé le papillon.</span></div>
+      <div class="box"><span class="tag two">Un ordinateur lent</span><span>En 1961, l'ordinateur de Lorenz était si lent qu'il a eu le temps d'aller boire un café pendant le calcul. Aujourd'hui, ton téléphone calcule le papillon de l'étape 4 en direct.</span></div>
+      <div class="box"><span class="tag two">Le robinet qui goutte</span><span>Dans les années 1980, le physicien Robert Shaw a étudié un robinet qui goutte : pour certains débits, le temps entre deux gouttes devient irrégulier et chaotique, alors que le robinet est tout ce qu'il y a de plus simple.</span></div>
+      <div class="box"><span class="tag ok">Un million en 20 pas</span><span>2<sup>20</sup> = 1 048 576. Une erreur qui double à chaque pas est multipliée par plus d'un million en seulement 20 pas.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Quiz</span>
+    <h2>Huit questions pour t'entraîner</h2>
+    <p>Choisis ta réponse, puis vérifie.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Recommencer</button>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">À toi de jouer</span>
+    <h2>Six exercices</h2>
+    <p>Cherche chaque exercice sur une feuille (la calculatrice est permise), puis ouvre la correction.</p>
+    <div class="exos">
+      <details>
+        <summary>Trois tours de la règle<span class="q">Avec la règle x → 4 × x × (1 − x), calcule les 3 premiers termes après x = 0,2.</span></summary>
+        <div id="ex1"></div>
+      </details>
+      <details>
+        <summary>L'erreur qui double<span class="q">Une erreur de 0,000001 (un millionième) double à chaque pas. Après combien de pas dépasse-t-elle 1 ?</span></summary>
+        <div id="ex2"></div>
+      </details>
+      <details>
+        <summary>Les jumelles<span class="q">Calcule un pas de la règle x → 4x(1 − x) pour x = 0,3 et pour x = 0,31. L'écart a-t-il grandi ?</span></summary>
+        <div id="ex3"></div>
+      </details>
+      <details>
+        <summary>L'arrondi de Lorenz<span class="q">Lorenz a tapé 0,506 au lieu de 0,506127. Quelle est la différence ? Combien de pour cent du nombre exact cela fait-il ?</span></summary>
+        <div id="ex4"></div>
+      </details>
+      <details>
+        <summary>Prévision d'ensemble<span class="q">Sur 20 calculs d'une prévision d'ensemble, 14 donnent de la pluie demain à Lausanne. Quel pourcentage de risque de pluie annonce-t-on ?</span></summary>
+        <div id="ex5"></div>
+      </details>
+      <details>
+        <summary>Zoom ×2<span class="q">À chaque appui sur « + », l'image est agrandie 2 fois. Combien d'appuis faut-il pour agrandir plus de 1 000 fois ? plus d'un million de fois ?</span></summary>
+        <div id="ex6"></div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · L'effet papillon</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <span>• Un système <strong>chaotique</strong> suit des règles <strong>exactes</strong> (il est déterministe), mais une minuscule différence au départ grandit très vite : c'est la <strong>sensibilité aux conditions initiales</strong>, ou « effet papillon ».</span>
+      <span>• Chaos n'est pas hasard : même départ exact, même résultat. Mais comme on ne connaît jamais le départ parfaitement, on ne peut prévoir qu'à court terme.</span>
+      <span>• Si l'erreur double à chaque pas, elle est multipliée par environ 1 000 tous les 10 pas, et par un million en 20 pas.</span>
+      <span>• Exemples : la règle x → 4x(1 − x), l'attracteur de Lorenz (σ = 10, ρ = 28, β = 8/3), le double pendule, le billard de Sinaï, la météo (limite d'environ deux semaines en moyenne), le problème des trois corps.</span>
+      <span>• Le chaos a une forme : les trajectoires restent dans un « attracteur » souvent fractal. Le climat étudie des moyennes, la météo un jour précis.</span>
+      <span>• Ensembles de Julia : règle z → z² + c ; si c est dans l'ensemble de Mandelbrot, l'ensemble de Julia est d'un seul morceau, sinon c'est une poussière.</span>
+      <span>• Dates : Poincaré 1889–1890, Julia 1918, Lorenz 1961–1963 (papillon en 1972), « fractale » de Mandelbrot en 1975.</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="les-suites-celebres.html"><span>← Précédent</span><strong>Les suites célèbres</strong></a><a class="next" href="le-nombre-pi.html"><span>Suivant →</span><strong>Le nombre π</strong></a></div><div class="tnav-end"><a class="tnav-home" href="maths.html">⌂ Tous les tutoriels de maths</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · Le chaos et les fractales<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 14 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+(function () {
+  /* Test hooks (window.__chaos) :
+     nf(x, d?), sci(x), fmt(s)        -> nombres à la française, notation « a × 10^n » en HTML
+     logi(x), twins(x0, d, n), firstApart(rows, seuil), avgFactor(rows, seuil)
+                                     -> étapes 1–2 : règle x → 4x(1 − x), deux suites jumelles, premier pas où l'écart dépasse le seuil
+     LZ, lzDeriv(s), lzStep(s, h), lzSepTime(k, h, Tmax)
+                                     -> étapes 3–4–7 : système de Lorenz (σ = 10, ρ = 28, β = 8/3), pas RK4, temps de séparation pour un décalage 10^-k
+     lhSteps()                       -> étape 3 : histoire de Lorenz (dérouleur)
+     pdDeriv(s), pdStep(s, h), pdSepTime(angleDeg, Tmax)
+                                     -> étape 5 : double pendule (m = 1, L = 1, g = 9,81), pas RK4, temps où les bras du bas diffèrent de plus de 10°
+     BIL, bilAdvance(ball, dist, obstacle), bilRun(k, obstacle, dist)
+                                     -> étape 6 : billard (table 1 × 1, rond de rayon 0,2), rebonds exacts
+     ensemble(k, T), enStats(ens, t) -> étape 7 : 10 calculs de Lorenz, écart et nombre de calculs avec x > 0
+     threeBody(mode, dx, T)          -> étape 8 : planète autour de 1 ou 2 étoiles (RK4), trajets
+     escJ(zr, zi, cr, ci, max), inMandel(cr, ci, max), JPRE, zoomView(L), ZALPHA, ZC
+                                     -> étapes 9–10 : temps de fuite (z → z² + c), appartenance à Mandelbrot, préréglages de c, fenêtre de zoom
+     cards, soScore                  -> étape 11 : 13 cartes « chaotique ou pas ? »
+     quiz, exos                      -> les 8 questions du quiz, corrections calculées des exercices
+     Performances : aucun calcul lourd au chargement ; les dessins sur canvas sont faits quand ils approchent de l'écran
+     (IntersectionObserver), par tranches de 10 ms (pas de tâche longue), animations mises en pause hors écran.
+  */
+  var NS = 'http://www.w3.org/2000/svg', NB = ' ', MI = '−';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ci(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+
+  /* ---------- Nombres à la française ---------- */
+  function grp(s) { return s.length > 4 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, NB) : s; }
+  function nf(x, d) {
+    x = Number(x); if (!isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    var p = Math.pow(10, d), r = Math.round(x * p) / p;
+    if (Object.is(r, -0) || r === 0) r = 0;
+    var neg = r < 0, s = Math.abs(r).toFixed(d);
+    if (d > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var pr = s.split('.');
+    return (neg ? MI : '') + grp(pr[0]) + (pr[1] ? ',' + pr[1] : '');
+  }
+  function sci(x) {
+    x = Math.abs(Number(x)); if (!isFinite(x)) return '—';
+    if (x === 0) return '0';
+    if (x >= 0.01) return nf(x, 3);
+    var e = Math.floor(Math.log10(x)), m = x / Math.pow(10, e);
+    if (m >= 9.95) { m = 1; e += 1; }
+    return nf(m, 1) + ' × 10<sup>' + MI + Math.abs(e) + '</sup>';
+  }
+  function tenTo(k) { /* 10^-k écrit en décimal */ return '0,' + new Array(k).join('0') + '1'; }
+  function fmt(s) { return esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(−?\d+|[a-z+])/g, '<sup>$1</sup>').replace(/_(\d+|[a-z])/g, '<sub>$1</sub>'); }
+  function uni(s) { return String(s).replace(/\^2/g, '²').replace(/\^\{?10\}?/g, '¹⁰').replace(/\^\{?20\}?/g, '²⁰'); }
+
+  /* ---------- SVG et curseurs ---------- */
+  function mk(parent, name, attrs, text) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function setRange(inp, x) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    x = clamp(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(Math.round(x * 1e6) / 1e6);
+    inp.dispatchEvent(new Event('input'));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pm'), function (b) {
+    b.addEventListener('click', function () { var inp = $(b.getAttribute('data-for')); setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d'))); });
+  });
+  function pts(arr) { return arr.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' '); }
+
+  /* ---------- Outils : dessin paresseux, animation, mouvement réduit ---------- */
+  var RM = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+  function reduced() { return !!RM.matches; }
+  function dpr() { return Math.min(2, window.devicePixelRatio || 1); }
+  var HAS_IO = 'IntersectionObserver' in window;
+  function lazy(el, fn) {
+    if (!HAS_IO) { setTimeout(fn, 0); return; }
+    var io = new IntersectionObserver(function (es) {
+      for (var i = 0; i < es.length; i++) if (es[i].isIntersecting) { io.disconnect(); fn(); return; }
+    }, { rootMargin: '250px 0px' });
+    io.observe(el);
+  }
+  var resizers = [];
+  var rzT = 0, lastW = 0; /* lu après le chargement : lire innerWidth tout de suite forcerait une mise en page complète pendant le script */
+  window.addEventListener('load', function () { lastW = window.innerWidth; });
+  window.addEventListener('resize', function () {
+    clearTimeout(rzT);
+    rzT = setTimeout(function () { if (window.innerWidth === lastW) return; lastW = window.innerWidth; resizers.forEach(function (f) { f(); }); }, 250);
+  });
+  function sizeCanvas(cv, ratio, scale) {
+    var w = cv.clientWidth || (cv.parentNode && cv.parentNode.clientWidth) || 320, h = Math.round(w * ratio);
+    cv.style.height = h + 'px';
+    var s = scale == null ? dpr() : scale;
+    cv.width = Math.max(1, Math.round(w * s)); cv.height = Math.max(1, Math.round(h * s));
+    return { w: cv.width, h: cv.height, s: s };
+  }
+  var COL = { bg: '#0f0d24', grid: '#2a2650', a: '#b39dff', b: '#ffa45c', txt: '#d9d4ff', star: '#ffe066' };
+
+  /* Moteur d'animation : démarre quand le canvas arrive à l'écran, pause hors écran, pas de départ automatique si « mouvement réduit » */
+  function makeAnim(o) {
+    var vis = false, want = false, ready = false, raf = 0, played = false, sz = null, fr = 0;
+    function label() { o.play.textContent = want ? 'Pause' : (played ? 'Reprendre' : 'Lancer'); }
+    function frame() {
+      raf = 0; if (!vis || !want) return;
+      o.tick(); o.draw(sz); fr++;
+      if (fr % 6 === 0 && o.read) o.read();
+      if (o.done && o.done()) { want = false; label(); if (o.read) o.read(); return; }
+      raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && vis && want && ready) raf = requestAnimationFrame(frame); }
+    function paint() { if (played || want) { o.draw(sz); if (o.read) o.read(); } else o.still(sz); }
+    function start() {
+      if (ready) return; ready = true;
+      sz = sizeCanvas(o.cv, o.ratio); o.init();
+      want = !reduced(); if (want) played = true;
+      paint(); label(); kick();
+    }
+    lazy(o.cv, start);
+    if (HAS_IO) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; kick(); }).observe(o.cv); else vis = true;
+    o.play.addEventListener('click', function () {
+      if (!ready) start();
+      if (o.done && o.done()) { o.init(); }
+      want = !want; if (want) played = true;
+      label(); paint(); kick();
+    });
+    o.replay.addEventListener('click', function () { if (!ready) start(); o.init(); want = true; played = true; label(); paint(); kick(); });
+    resizers.push(function () { if (!ready) return; sz = sizeCanvas(o.cv, o.ratio); paint(); });
+    return {
+      reset: function () { if (!ready) return; o.init(); paint(); kick(); },
+      label: label
+    };
+  }
+
+  /* Rendu d'image fractale par tranches (≈ 10 ms) pour ne jamais bloquer la page */
+  var BUDGET = 120000;
+  var PAL = (function () {
+    var stops = [[0, [15, 13, 36]], [0.12, [45, 30, 110]], [0.3, [110, 80, 230]], [0.5, [230, 73, 128]], [0.72, [255, 146, 43]], [1, [255, 245, 200]]];
+    var out = new Uint8ClampedArray(256 * 3);
+    for (var i = 0; i < 256; i++) {
+      var t = i / 255, j = 0; while (j < stops.length - 2 && t > stops[j + 1][0]) j++;
+      var a = stops[j], b = stops[j + 1], u = (t - a[0]) / (b[0] - a[0]);
+      for (var k = 0; k < 3; k++) out[i * 3 + k] = Math.round(a[1][k] + (b[1][k] - a[1][k]) * u);
+    }
+    return out;
+  })();
+  function escJ(zr, zi, cr, ci2, max) {
+    /* temps de fuite « lissé » de z → z² + c (−1 si la suite reste bornée pendant max tours) */
+    for (var i = 0; i < max; i++) {
+      var zr2 = zr * zr, zi2 = zi * zi;
+      if (zr2 + zi2 > 16) return Math.max(0, i + 1 - Math.log(0.5 * Math.log(zr2 + zi2) / Math.LN2) / Math.LN2);
+      zi = 2 * zr * zi + ci2; zr = zr2 - zi2 + cr;
+    }
+    return -1;
+  }
+  function inMandel(cr, ci2, max) { return escJ(0, 0, cr, ci2, max || 1000) < 0; }
+  function makeFrac(cv, ratio) {
+    var job = 0;
+    return function (v, fine, done) {
+      /* v : { cx, cy, w (largeur de la fenêtre), max, julia: [cr, ci] ou null (Mandelbrot) } */
+      var my = ++job;
+      var cssW = cv.clientWidth || 320, cssH = Math.round(cssW * ratio);
+      var s = fine ? dpr() : Math.min(dpr(), Math.sqrt(BUDGET / (cssW * cssH)));
+      cv.style.height = cssH + 'px';
+      var W = Math.max(1, Math.round(cssW * s)), H = Math.max(1, Math.round(cssH * s));
+      var ctx = cv.getContext('2d');
+      if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+      var row = ctx.createImageData(W, 1), d = row.data, y = 0, t0 = performance.now();
+      var pw = v.w / W, x0 = v.cx - v.w / 2, y0 = v.cy + pw * H / 2, max = v.max, J = v.julia;
+      var scale = 255 / Math.log(1 + max * 0.6);
+      function line(py) {
+        var im = y0 - py * pw;
+        for (var px = 0; px < W; px++) {
+          var re = x0 + px * pw, n = J ? escJ(re, im, J[0], J[1], max) : escJ(0, 0, re, im, max), o = px * 4;
+          if (n < 0) { d[o] = 6; d[o + 1] = 5; d[o + 2] = 16; }
+          else { var k = Math.min(255, Math.max(0, Math.round(Math.log(1 + Math.max(0, n)) * scale))) * 3; d[o] = PAL[k]; d[o + 1] = PAL[k + 1]; d[o + 2] = PAL[k + 2]; }
+          d[o + 3] = 255;
+        }
+        ctx.putImageData(row, 0, py);
+      }
+      function chunk() {
+        if (my !== job) return;
+        var t = performance.now();
+        while (y < H && performance.now() - t < 10) line(y++);
+        if (y < H) requestAnimationFrame(chunk);
+        else if (done) done({ W: W, H: H, ms: Math.round(performance.now() - t0), ctx: ctx });
+      }
+      chunk();
+    };
+  }
+
+  /* ---------- Hero : le papillon calculé ---------- */
+  var LZ = { sigma: 10, rho: 28, beta: 8 / 3 };
+  function lzDeriv(s) { return [LZ.sigma * (s[1] - s[0]), s[0] * (LZ.rho - s[2]) - s[1], s[0] * s[1] - LZ.beta * s[2]]; }
+  function lzStep(s, h) {
+    var a = lzDeriv(s), b = lzDeriv([s[0] + h / 2 * a[0], s[1] + h / 2 * a[1], s[2] + h / 2 * a[2]]);
+    var c = lzDeriv([s[0] + h / 2 * b[0], s[1] + h / 2 * b[1], s[2] + h / 2 * b[2]]), e = lzDeriv([s[0] + h * c[0], s[1] + h * c[1], s[2] + h * c[2]]);
+    return [s[0] + h / 6 * (a[0] + 2 * b[0] + 2 * c[0] + e[0]), s[1] + h / 6 * (a[1] + 2 * b[1] + 2 * c[1] + e[1]), s[2] + h / 6 * (a[2] + 2 * b[2] + 2 * c[2] + e[2])];
+  }
+  var LZ0 = null;
+  function lzStart() { /* point de départ déjà sur le papillon : (1, 1, 1) avancé jusqu’à t = 20 */ if (!LZ0) { var s = [1, 1, 1]; for (var i = 0; i < 4000; i++) s = lzStep(s, 0.005); LZ0 = s; } return LZ0.slice(); }
+  function lzSepTime(k, h, Tmax) {
+    var p = lzStart(), q = lzStart(), t = 0; q[0] += Math.pow(10, -k);
+    while (t < Tmax) { p = lzStep(p, h); q = lzStep(q, h); t += h; if (Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]) > 5) return t; }
+    return -1;
+  }
+  (function hero() {
+    var s = [1, 1, 1], d = [];
+    for (var i = 0; i < 3200; i++) { s = lzStep(s, 0.01); if (i > 80 && i % 2 === 0) d.push([100 + s[0] * 3.3, 160 - s[2] * 2.65]); }
+    $('heroPath').setAttribute('d', 'M' + d.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'));
+  })();
+
+  /* ---------- Moteur « pas à pas » ---------- */
+  function makeStepper(o) {
+    var idx = 0;
+    function render() {
+      var S = o.get(); idx = ci(idx, S.length);
+      var st = S[idx], last = idx === S.length - 1;
+      $(o.id + 'Pos').textContent = (o.word || 'Étape') + ' ' + (idx + 1) + ' / ' + S.length;
+      $(o.id + 'Vis').innerHTML = st.vis;
+      var say = $(o.id + 'Say');
+      say.className = 'fbk say ' + (st.done ? 'ok' : 'info');
+      say.innerHTML = (st.done ? '<strong>' + (o.doneTitle || 'Terminé !') + '</strong>' : '') + '<span>' + st.say + '</span>';
+      $(o.id + 'Prev').disabled = idx === 0;
+      $(o.id + 'Next').disabled = last;
+      $(o.id + 'Next').style.display = last ? 'none' : '';
+    }
+    $(o.id + 'Prev').addEventListener('click', function () { idx--; render(); });
+    $(o.id + 'Next').addEventListener('click', function () { idx++; render(); });
+    $(o.id + 'Reset').addEventListener('click', function () { idx = 0; render(); });
+    render();
+    return { render: render, restart: function () { idx = 0; render(); } };
+  }
+
+  /* ---------- Étape 1 : rejoue la partie ---------- */
+  function logi(x) { return 4 * x * (1 - x); }
+  var rpRuns = [], RPMAX = 4;
+  function rpChaos() { var x = 0.3, t = []; for (var i = 0; i < 8; i++) { x = logi(x); t.push(x); } return t; }
+  function drawRp() {
+    var box = $('rpRuns');
+    box.innerHTML = rpRuns.map(function (r, i) {
+      return '<div class="run"><span class="step-n">Partie ' + (i + 1) + '</span>' +
+        '<div class="chain"><span class="step-n">Règle :</span>' + r.c.map(function (v) { return '<span class="chip">' + nf(v, 2) + '</span>'; }).join('') + '</div>' +
+        '<div class="chain"><span class="step-n">Dé :</span>' + r.d.map(function (v) { return '<span class="chip alt">' + v + '</span>'; }).join('') + '</div></div>';
+    }).join('');
+    var v = $('rpOut');
+    $('rpPlay').disabled = rpRuns.length >= RPMAX;
+    if (!rpRuns.length) { v.className = 'verdict flat'; v.innerHTML = 'Touche « Jouer une partie » deux ou trois fois.<span>La règle part toujours de 0,3. Le dé est lancé au hasard.</span>'; return; }
+    if (rpRuns.length === 1) { v.className = 'verdict flat'; v.innerHTML = 'Une partie jouée.<span>Rejoue : la règle donnera-t-elle les mêmes nombres ? Et le dé ?</span>'; return; }
+    var same = rpRuns.every(function (r) { return r.c.join() === rpRuns[0].c.join(); });
+    var diceSame = rpRuns.every(function (r) { return r.d.join() === rpRuns[0].d.join(); });
+    v.className = 'verdict yes';
+    v.innerHTML = (same ? 'La règle donne exactement les mêmes nombres à chaque partie : elle est déterministe.' : 'Bizarre : la règle a changé ?') +
+      '<span>' + (diceSame ? 'Le dé a donné deux fois la même suite : une chance sur plus d’un million et demi !' : 'Le dé, lui, donne une suite différente à chaque fois : c’est le hasard.') +
+      ' Pourtant, regarde les nombres de la règle : ils sautent dans tous les sens, comme s’ils étaient tirés au hasard. Déterministe… mais difficile à prévoir sans tout calculer.' + (rpRuns.length >= RPMAX ? ' (Maximum ' + RPMAX + ' parties : touche « Effacer » pour recommencer.)' : '') + '</span>';
+  }
+  $('rpPlay').addEventListener('click', function () {
+    if (rpRuns.length >= RPMAX) return;
+    var d = []; for (var i = 0; i < 8; i++) d.push(1 + Math.floor(Math.random() * 6));
+    rpRuns.push({ c: rpChaos(), d: d }); drawRp();
+  });
+  $('rpClear').addEventListener('click', function () { rpRuns = []; drawRp(); });
+  drawRp();
+
+  /* ---------- Étape 2 : deux suites jumelles ---------- */
+  function twins(x0, d, n) {
+    var a = x0, b = x0 + d, out = [{ n: 0, a: a, b: b, g: Math.abs(b - a) }];
+    for (var i = 1; i <= n; i++) { a = logi(a); b = logi(b); out.push({ n: i, a: a, b: b, g: Math.abs(b - a) }); }
+    return out;
+  }
+  function firstApart(rows, thr) { for (var i = 1; i < rows.length; i++) if (rows[i].g > thr) return rows[i].n; return -1; }
+  function avgFactor(rows, thr) { var n = firstApart(rows, thr); if (n <= 0) return NaN; return Math.pow(rows[n].g / rows[0].g, 1 / n); }
+  var twK = $('twK'), TWN = 45;
+  function drawTw() {
+    var k = Number(twK.value), d = Math.pow(10, -k), rows = twins(0.3, d, TWN), svg = $('twSvg'); clear(svg);
+    $('twKOut').textContent = tenTo(k);
+    $('twLeg').textContent = 'départ 0,3 + ' + tenTo(k);
+    var L = 58, R = 392, w = (R - L) / TWN;
+    /* panneau du haut : valeurs (0 à 1) */
+    var T1 = 14, B1 = 134;
+    mk(svg, 'rect', { x: L, y: T1, width: R - L, height: B1 - T1, fill: 'none', stroke: 'var(--line)' });
+    mk(svg, 'text', { x: L - 6, y: T1 + 6, 'text-anchor': 'end', 'font-size': 16 }, '1');
+    mk(svg, 'text', { x: L - 6, y: B1 + 5, 'text-anchor': 'end', 'font-size': 16 }, '0');
+    var A = [], Bp = [];
+    rows.forEach(function (r) { var x = L + r.n * w; A.push([x, B1 - r.a * (B1 - T1)]); Bp.push([x, B1 - r.b * (B1 - T1)]); });
+    var n1 = firstApart(rows, 0.1);
+    if (n1 > 0) { var xs = L + n1 * w; mk(svg, 'rect', { x: xs.toFixed(1), y: T1, width: (R - xs).toFixed(1), height: 260 - T1, fill: 'var(--two-soft)', opacity: 0.6 }); }
+    mk(svg, 'polyline', { points: pts(A), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.2 });
+    mk(svg, 'polyline', { points: pts(Bp), fill: 'none', stroke: 'var(--two)', 'stroke-width': 2, 'stroke-dasharray': '5 3' });
+    /* panneau du bas : écart en échelle « puissances de 10 » */
+    var T2 = 162, B2 = 262, E0 = -13;
+    mk(svg, 'rect', { x: L, y: T2, width: R - L, height: B2 - T2, fill: 'none', stroke: 'var(--line)' });
+    [0, -4, -8, -12].forEach(function (e) {
+      var y = T2 + (0 - e) / (0 - E0) * (B2 - T2);
+      mk(svg, 'line', { x1: L, y1: y.toFixed(1), x2: R, y2: y.toFixed(1), stroke: 'var(--line)', 'stroke-dasharray': '2 3' });
+      mk(svg, 'text', { x: L - 6, y: (y + 4).toFixed(1), 'text-anchor': 'end', 'font-size': 16 }, e === 0 ? '1' : '10' + (e === -4 ? '⁻⁴' : e === -8 ? '⁻⁸' : '⁻¹²'));
+    });
+    var G = rows.map(function (r) { var e = r.g > 0 ? Math.max(E0, Math.min(0, Math.log10(r.g))) : E0; return [L + r.n * w, T2 + (0 - e) / (0 - E0) * (B2 - T2)]; });
+    mk(svg, 'polyline', { points: pts(G), fill: 'none', stroke: 'var(--red)', 'stroke-width': 2.2 });
+    mk(svg, 'text', { x: L, y: T2 - 7, 'font-size': 16 }, 'écart (1 ligne = × 10 000)');
+    mk(svg, 'text', { x: L, y: 284, 'font-size': 16 }, 'pas 0');
+    mk(svg, 'text', { x: R, y: 284, 'font-size': 16, 'text-anchor': 'end' }, 'pas ' + TWN);
+    var fac = avgFactor(rows, 0.1), pred = Math.round((k - 1) * Math.log(10) / Math.LN2);
+    $('twOut').innerHTML = (n1 > 0 ? '<span>Les deux suites diffèrent de plus de 0,1 à partir du <b>pas ' + n1 + '</b> : à partir de là, elles n’ont plus rien à voir.</span>' : '<span>Les suites restent proches pendant les ' + TWN + ' pas.</span>') +
+      (isFinite(fac) ? '<span class="c-two">En moyenne, l’écart a été multiplié par ' + nf(fac, 2) + ' à chaque pas.</span>' : '') +
+      '<span class="soft">Si l’écart doublait exactement à chaque pas, il faudrait environ ' + pred + ' pas pour passer de ' + tenTo(k) + ' à 0,1. Change l’écart : 10 fois plus petit ne fait gagner qu’environ 3 pas !</span>';
+    var html = '<thead><tr><th>Pas</th><th>Suite 1</th><th>Suite 2</th><th>Écart</th></tr></thead><tbody>';
+    var last = n1 > 0 ? Math.min(TWN, n1 + 4) : TWN;
+    for (var i = 0; i <= last; i++) { var r = rows[i]; html += '<tr' + (r.g > 0.1 ? ' class="apart"' : '') + '><td>' + r.n + '</td><td>' + nf(r.a, 6) + '</td><td>' + nf(r.b, 6) + '</td><td>' + sci(r.g) + '</td></tr>'; }
+    $('twTab').innerHTML = html + '</tbody>';
+  }
+  twK.addEventListener('input', drawTw); drawTw();
+
+  /* ---------- Étape 3 : l'histoire de Lorenz ---------- */
+  var lhCache = null;
+  function lhCurves() {
+    if (lhCache) return lhCache;
+    var p = [0.506127, 1, 1], q = [0.506, 1, 1], A = [], B = [], h = 0.01, sep = -1;
+    for (var i = 0; i <= 3500; i++) {
+      if (i % 5 === 0) { A.push([20 + i / 3500 * 360, 70 - p[0] * 2.6]); B.push([20 + i / 3500 * 360, 70 - q[0] * 2.6]); }
+      if (sep < 0 && Math.abs(p[0] - q[0]) > 5) sep = i * h;
+      p = lzStep(p, h); q = lzStep(q, h);
+    }
+    lhCache = { A: A, B: B, sep: sep, T: 35 };
+    return lhCache;
+  }
+  function lhSvg(showB) {
+    var c = lhCurves();
+    return '<svg viewBox="0 0 400 140" role="img" aria-label="Deux simulations qui partent de 0,506127 et de 0,506"><rect x="20" y="10" width="360" height="120" fill="none" stroke="var(--line)"/>' +
+      '<polyline points="' + pts(c.A) + '" fill="none" stroke="var(--acc)" stroke-width="2"/>' +
+      (showB ? '<polyline points="' + pts(c.B) + '" fill="none" stroke="var(--two)" stroke-width="2" stroke-dasharray="5 3"/>' : '') +
+      '<text x="26" y="30" font-size="16">' + (showB ? 'violet 0,506127 · orange 0,506' : 'violet : 0,506127') + '</text></svg>';
+  }
+  function lhSteps() {
+    var c = lhCurves(), diff = 0.506127 - 0.506;
+    return [
+      { vis: '<div class="big">1961 · MIT (États-Unis)</div>', say: 'Edward Lorenz fait tourner sur un ordinateur un petit modèle de l’atmosphère. Les nombres de la « météo » sortent, jour après jour, sur une imprimante.' },
+      { vis: lhSvg(false), say: 'Il veut revoir un passage plus longuement. Plutôt que de tout recalculer depuis le début, il reprend au milieu et retape à la main des nombres lus sur l’imprimé.' },
+      { vis: '<div class="big">0,506127 → 0,506</div>', say: 'Mais l’imprimé arrondit : la mémoire contient 0,506127, la feuille affiche 0,506. La différence n’est que de ' + nf(diff, 6) + ', soit ' + nf(diff / 0.506127 * 100, 3) + ' % du nombre. Rien du tout, pense-t-il.' },
+      { vis: lhSvg(true), say: 'Il va boire un café. À son retour, surprise : la nouvelle météo suit l’ancienne un moment, puis s’en éloigne et devient complètement différente. Ici, on refait l’expérience sur le système de Lorenz de l’étape 4 (pas son modèle de 1961) : les courbes se séparent vers t ≈ ' + nf(c.sep, 1) + '.' },
+      { vis: '<div class="big">« Deterministic Nonperiodic Flow »</div>', say: 'Lorenz comprend : ce n’est pas une panne. Dans un système chaotique, une erreur minuscule grandit jusqu’à tout changer. Il publie ses résultats en 1963, sous ce titre (« Écoulement déterministe non périodique »). Conclusion : prévoir le temps longtemps à l’avance est impossible.' },
+      { done: true, vis: '<div class="big">1972 · le papillon</div>', say: 'En 1972, il donne une conférence dont le titre (choisi par un collègue) est une question : « Prévisibilité : le battement d’ailes d’un papillon au Brésil déclenche-t-il une tornade au Texas ? ». Depuis, on parle de l’<strong>effet papillon</strong>.' }
+    ];
+  }
+  var LH = null;
+  lazy($('lhVis'), function () { LH = makeStepper({ id: 'lh', word: 'Image', doneTitle: 'L’effet papillon est né !', get: lhSteps }); });
+
+  /* ---------- Étape 4 : l'attracteur de Lorenz ---------- */
+  var lzK = $('lzK'), LZH = 0.005, LZSUB = 8, LZTRAIL = 900;
+  var lz = { a: null, b: null, t: 0, ta: [], tb: [], sep: -1, done: false };
+  function lzInit() {
+    var k = Number(lzK.value);
+    lz.a = lzStart(); lz.b = lzStart(); lz.b[0] += Math.pow(10, -k); lz.t = 0; lz.ta = []; lz.tb = []; lz.sep = -1;
+  }
+  function lzTick() {
+    for (var i = 0; i < LZSUB; i++) {
+      lz.a = lzStep(lz.a, LZH); lz.b = lzStep(lz.b, LZH); lz.t += LZH;
+      if (lz.sep < 0 && Math.hypot(lz.a[0] - lz.b[0], lz.a[1] - lz.b[1], lz.a[2] - lz.b[2]) > 5) lz.sep = lz.t;
+    }
+    lz.ta.push([lz.a[0], lz.a[2]]); lz.tb.push([lz.b[0], lz.b[2]]);
+    if (lz.ta.length > LZTRAIL) { lz.ta.shift(); lz.tb.shift(); }
+  }
+  function lzMap(sz) { return function (x, z) { return [(x + 30) / 60 * sz.w, sz.h - (z + 2) / 54 * sz.h]; }; }
+  function lzPath(ctx, M, arr, from, to) {
+    if (to - from < 2) return;
+    ctx.beginPath(); var p = M(arr[from][0], arr[from][1]); ctx.moveTo(p[0], p[1]);
+    for (var i = from + 1; i < to; i++) { p = M(arr[i][0], arr[i][1]); ctx.lineTo(p[0], p[1]); }
+    ctx.stroke();
+  }
+  function lzDraw(sz, full) {
+    var cv = $('lzCv'), ctx = cv.getContext('2d'), M = lzMap(sz), n = lz.ta.length;
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, sz.w, sz.h);
+    ctx.lineWidth = 1.3 * sz.s; ctx.lineJoin = 'round';
+    var seg = 4;
+    for (var g = 0; g < seg; g++) {
+      var f = Math.floor(n * g / seg), t = Math.min(n, Math.floor(n * (g + 1) / seg) + 1);
+      ctx.globalAlpha = full ? 0.8 : 0.25 + 0.75 * (g + 1) / seg;
+      ctx.strokeStyle = COL.a; lzPath(ctx, M, lz.ta, f, t);
+      ctx.strokeStyle = COL.b; ctx.setLineDash([4 * sz.s, 3 * sz.s]); lzPath(ctx, M, lz.tb, f, t); ctx.setLineDash([]);
+    }
+    ctx.globalAlpha = 1;
+    if (n) {
+      /* point 1 plus gros, dessous : quand les deux sont collés, on voit un rond violet avec un cœur orange */
+      [[lz.ta[n - 1], COL.a, 7], [lz.tb[n - 1], COL.b, 4]].forEach(function (q) { var p = M(q[0][0], q[0][1]); ctx.fillStyle = q[1]; ctx.beginPath(); ctx.arc(p[0], p[1], q[2] * sz.s, 0, 7); ctx.fill(); });
+    }
+    ctx.fillStyle = COL.txt; ctx.font = (13 * sz.s) + 'px ' + 'JetBrains Mono, monospace';
+    ctx.fillText('t = ' + nf(lz.t, 1), 10 * sz.s, 20 * sz.s);
+  }
+  function lzStill(sz) {
+    /* image fixe (mouvement réduit) : les deux trajets jusqu'à t = 40 */
+    lzInit(); var keep = LZTRAIL; LZTRAIL = 100000;
+    while (lz.t < 40) lzTick();
+    LZTRAIL = keep; lzDraw(sz, true);
+    lzInit();
+  }
+  function lzRead() {
+    var k = Number(lzK.value), d = Math.hypot(lz.a[0] - lz.b[0], lz.a[1] - lz.b[1], lz.a[2] - lz.b[2]);
+    $('lzOut').innerHTML = '<span>Temps : <b>' + nf(lz.t, 1) + '</b> · distance entre les points : <b>' + (d < 0.01 ? sci(d) : nf(d, 2)) + '</b></span>' +
+      (lz.sep > 0 ? '<span class="c-two">Séparés (distance plus grande que 5) depuis t ≈ ' + nf(lz.sep, 1) + '. Ensuite, l’un peut être sur l’aile gauche et l’autre sur l’aile droite.</span>' : '<span class="soft">Pour l’instant, les deux points sont collés (décalage de départ : ' + tenTo(k) + ').</span>');
+  }
+  $('lzKOut').textContent = tenTo(Number(lzK.value));
+  var LZA = makeAnim({ cv: $('lzCv'), ratio: 0.85, play: $('lzPlay'), replay: $('lzReplay'), init: lzInit, tick: lzTick, draw: function (sz) { lzDraw(sz, false); },
+    still: function (sz) { lzStill(sz); $('lzOut').innerHTML = '<span>Image fixe : les deux trajets jusqu’à t = 40. Touche « Lancer » pour voir le mouvement.</span>'; },
+    read: lzRead, done: function () { return lz.t > 120; } });
+  lzK.addEventListener('input', function () { $('lzKOut').textContent = tenTo(Number(lzK.value)); LZA.reset(); });
+
+  /* ---------- Étape 5 : le double pendule ---------- */
+  var PG = 9.81, PDH = 0.002, PDSUB = 8, PDTRAIL = 260;
+  function pdDeriv(s) {
+    var t1 = s[0], t2 = s[1], w1 = s[2], w2 = s[3], d = t1 - t2, den = 3 - Math.cos(2 * d);
+    var a1 = (-PG * 3 * Math.sin(t1) - PG * Math.sin(t1 - 2 * t2) - 2 * Math.sin(d) * (w2 * w2 + w1 * w1 * Math.cos(d))) / den;
+    var a2 = (2 * Math.sin(d) * (2 * w1 * w1 + 2 * PG * Math.cos(t1) + w2 * w2 * Math.cos(d))) / den;
+    return [w1, w2, a1, a2];
+  }
+  function pdStep(s, h) {
+    function add(u, v, f) { return [u[0] + f * v[0], u[1] + f * v[1], u[2] + f * v[2], u[3] + f * v[3]]; }
+    var a = pdDeriv(s), b = pdDeriv(add(s, a, h / 2)), c = pdDeriv(add(s, b, h / 2)), e = pdDeriv(add(s, c, h));
+    return [0, 1, 2, 3].map(function (i) { return s[i] + h / 6 * (a[i] + 2 * b[i] + 2 * c[i] + e[i]); });
+  }
+  function wrapDeg(r) { var d = r * 180 / Math.PI; d = ((d + 180) % 360 + 360) % 360 - 180; return d; }
+  function pdSepTime(angleDeg, Tmax) {
+    var A = angleDeg * Math.PI / 180, p = [A, A, 0, 0], q = [A + 0.01 * Math.PI / 180, A, 0, 0], t = 0;
+    while (t < Tmax) { p = pdStep(p, PDH); q = pdStep(q, PDH); t += PDH; if (Math.abs(wrapDeg(p[1] - q[1])) > 10) return t; }
+    return -1;
+  }
+  var pdA = $('pdA'), pd = {};
+  function pdInit() {
+    var A = Number(pdA.value) * Math.PI / 180;
+    pd = { p: [A, A, 0, 0], q: [A + 0.01 * Math.PI / 180, A, 0, 0], t: 0, tp: [], tq: [], sep: -1 };
+  }
+  function pdTick() {
+    for (var i = 0; i < PDSUB; i++) {
+      pd.p = pdStep(pd.p, PDH); pd.q = pdStep(pd.q, PDH); pd.t += PDH;
+      if (pd.sep < 0 && Math.abs(wrapDeg(pd.p[1] - pd.q[1])) > 10) pd.sep = pd.t;
+    }
+    pd.tp.push(pdEnd(pd.p)); pd.tq.push(pdEnd(pd.q));
+    if (pd.tp.length > PDTRAIL) { pd.tp.shift(); pd.tq.shift(); }
+  }
+  function pdEnd(s) { return [Math.sin(s[0]) + Math.sin(s[1]), Math.cos(s[0]) + Math.cos(s[1])]; }
+  function pdDraw(sz) {
+    var ctx = $('pdCv').getContext('2d'), cx = sz.w / 2, cy = sz.h / 2, L = sz.w * 0.22;
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, sz.w, sz.h);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    [[pd.tp, COL.a], [pd.tq, COL.b]].forEach(function (T) {
+      if (T[0].length < 2) return;
+      ctx.strokeStyle = T[1]; ctx.lineWidth = 1.2 * sz.s; ctx.globalAlpha = 0.55; ctx.beginPath();
+      T[0].forEach(function (p, i) { var x = cx + p[0] * L, y = cy + p[1] * L; if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); });
+      ctx.stroke(); ctx.globalAlpha = 1;
+    });
+    /* pendule 1 plus épais, dessous ; pendule 2 plus fin, par-dessus : collés, on voit les deux couleurs */
+    [[pd.p, COL.a, 1], [pd.q, COL.b, 0.55]].forEach(function (P) {
+      var s = P[0], k = P[2], x1 = cx + Math.sin(s[0]) * L, y1 = cy + Math.cos(s[0]) * L, x2 = x1 + Math.sin(s[1]) * L, y2 = y1 + Math.cos(s[1]) * L;
+      ctx.strokeStyle = P[1]; ctx.lineWidth = 5 * k * sz.s; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+      ctx.fillStyle = P[1]; ctx.beginPath(); ctx.arc(x1, y1, 7 * k * sz.s, 0, 7); ctx.fill(); ctx.beginPath(); ctx.arc(x2, y2, 10 * k * sz.s, 0, 7); ctx.fill();
+    });
+    ctx.fillStyle = COL.txt; ctx.beginPath(); ctx.arc(cx, cy, 4 * sz.s, 0, 7); ctx.fill();
+    ctx.font = (13 * sz.s) + 'px JetBrains Mono, monospace'; ctx.fillText('t = ' + nf(pd.t, 1) + ' s', 10 * sz.s, 20 * sz.s);
+  }
+  function pdRead() {
+    var dd = Math.abs(wrapDeg(pd.p[1] - pd.q[1]));
+    $('pdOut').innerHTML = '<span>Temps : <b>' + nf(pd.t, 1) + ' s</b> · écart entre les bras du bas : <b>' + (dd < 0.1 ? nf(dd, 4) : nf(dd, 1)) + '°</b></span>' +
+      (pd.sep > 0 ? '<span class="c-two">Les bras du bas diffèrent de plus de 10° depuis t ≈ ' + nf(pd.sep, 1) + ' s. Pourtant, au départ, l’écart n’était que de 0,01° !</span>' : '<span class="soft">Pour l’instant, les deux pendules bougent ensemble.</span>');
+  }
+  function pdStill(sz) {
+    pdInit(); var keep = PDTRAIL; PDTRAIL = 100000;
+    for (var i = 0; i < 750; i++) pdTick();
+    pdDraw(sz); PDTRAIL = keep;
+    var t = pd.t, sep = pd.sep; pdInit();
+    $('pdOut').innerHTML = '<span>Image fixe : les trajets des deux masses du bas pendant ' + nf(t, 0) + ' s.' + (sep > 0 ? ' Ils se séparent vers t ≈ ' + nf(sep, 1) + ' s.' : '') + ' Touche « Lancer » pour voir le mouvement.</span>';
+  }
+  $('pdAOut').textContent = pdA.value + '°';
+  var PDA = makeAnim({ cv: $('pdCv'), ratio: 1, play: $('pdPlay'), replay: $('pdReplay'), init: pdInit, tick: pdTick, draw: pdDraw, still: pdStill, read: pdRead, done: function () { return pd.t > 90; } });
+  pdA.addEventListener('input', function () { $('pdAOut').textContent = pdA.value + '°'; PDA.reset(); });
+
+  /* ---------- Étape 6 : le billard ---------- */
+  var BIL = { cx: 0.5, cy: 0.5, r: 0.2, x0: 0.08, y0: 0.15, ang: 33 };
+  function bilAdvance(b, dist, obst) {
+    var guard = 0;
+    while (dist > 1e-12 && guard++ < 60) {
+      var tw = Infinity, kind = null, t;
+      if (b.vx > 0) { t = (1 - b.x) / b.vx; if (t < tw) { tw = t; kind = 'x'; } } else if (b.vx < 0) { t = -b.x / b.vx; if (t < tw) { tw = t; kind = 'x'; } }
+      if (b.vy > 0) { t = (1 - b.y) / b.vy; if (t < tw) { tw = t; kind = 'y'; } } else if (b.vy < 0) { t = -b.y / b.vy; if (t < tw) { tw = t; kind = 'y'; } }
+      if (obst) {
+        var dx = b.x - BIL.cx, dy = b.y - BIL.cy, bq = dx * b.vx + dy * b.vy, cq = dx * dx + dy * dy - BIL.r * BIL.r, disc = bq * bq - cq;
+        if (bq < 0 && disc > 0) { var tc = -bq - Math.sqrt(disc); if (tc > -1e-12 && tc < tw) { tw = Math.max(0, tc); kind = 'c'; } }
+      }
+      if (tw > dist) { b.x += b.vx * dist; b.y += b.vy * dist; return b; }
+      b.x += b.vx * tw; b.y += b.vy * tw; dist -= tw; b.n++;
+      if (kind === 'x') b.vx = -b.vx;
+      else if (kind === 'y') b.vy = -b.vy;
+      else { var nx = (b.x - BIL.cx) / BIL.r, ny = (b.y - BIL.cy) / BIL.r, dp = b.vx * nx + b.vy * ny; b.vx -= 2 * dp * nx; b.vy -= 2 * dp * ny; b.nc++; }
+    }
+    return b;
+  }
+  function bilBall(deg) { var a = deg * Math.PI / 180; return { x: BIL.x0, y: BIL.y0, vx: Math.cos(a), vy: Math.sin(a), n: 0, nc: 0 }; }
+  function bilRun(k, obst, dist) {
+    var A = bilBall(BIL.ang), B = bilBall(BIL.ang + Math.pow(10, -k)), step = 0.01, s = 0, sepN = -1;
+    while (s < dist) { bilAdvance(A, step, obst); bilAdvance(B, step, obst); s += step; if (sepN < 0 && Math.hypot(A.x - B.x, A.y - B.y) > 0.1) sepN = A.n; }
+    return { A: A, B: B, d: Math.hypot(A.x - B.x, A.y - B.y), sepN: sepN };
+  }
+  var blK = $('blK'), blObs = true, BLV = 0.016, BLTRAIL = 160, bl = {};
+  function blInit() {
+    var k = Number(blK.value);
+    bl = { A: bilBall(BIL.ang), B: bilBall(BIL.ang + Math.pow(10, -k)), s: 0, ta: [], tb: [], sepN: -1 };
+  }
+  function blTick() {
+    var sub = 4;
+    for (var i = 0; i < sub; i++) { bilAdvance(bl.A, BLV / sub, blObs); bilAdvance(bl.B, BLV / sub, blObs); }
+    bl.s += BLV;
+    if (bl.sepN < 0 && Math.hypot(bl.A.x - bl.B.x, bl.A.y - bl.B.y) > 0.1) bl.sepN = bl.A.n;
+    bl.ta.push([bl.A.x, bl.A.y]); bl.tb.push([bl.B.x, bl.B.y]);
+    if (bl.ta.length > BLTRAIL) { bl.ta.shift(); bl.tb.shift(); }
+  }
+  function blDraw(sz) {
+    var ctx = $('blCv').getContext('2d'), m = 10 * sz.s, S = sz.w - 2 * m;
+    function X(x) { return m + x * S; } function Y(y) { return m + (1 - y) * S; }
+    ctx.fillStyle = COL.bg; ctx.fillRect(0, 0, sz.w, sz.h);
+    ctx.strokeStyle = COL.txt; ctx.lineWidth = 2 * sz.s; ctx.strokeRect(m, m, S, S);
+    if (blObs) { ctx.fillStyle = '#2a2650'; ctx.beginPath(); ctx.arc(X(BIL.cx), Y(BIL.cy), BIL.r * S, 0, 7); ctx.fill(); ctx.stroke(); }
+    [[bl.ta, COL.a], [bl.tb, COL.b]].forEach(function (T) {
+      var a = T[0]; if (a.length < 2) return;
+      ctx.strokeStyle = T[1]; ctx.globalAlpha = 0.6; ctx.lineWidth = 1.5 * sz.s; ctx.beginPath();
+      for (var i = 0; i < a.length; i++) { var x = X(a[i][0]), y = Y(a[i][1]); if (i && Math.abs(a[i][0] - a[i - 1][0]) + Math.abs(a[i][1] - a[i - 1][1]) > 0.2) ctx.moveTo(x, y); else if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y); }
+      ctx.stroke(); ctx.globalAlpha = 1;
+    });
+    [[bl.A, COL.a, 7], [bl.B, COL.b, 4]].forEach(function (P) { ctx.fillStyle = P[1]; ctx.beginPath(); ctx.arc(X(P[0].x), Y(P[0].y), P[2] * sz.s, 0, 7); ctx.fill(); });
+  }
+  function blRead() {
+    var d = Math.hypot(bl.A.x - bl.B.x, bl.A.y - bl.B.y) * 100;
+    $('blOut').innerHTML = '<span>Rebonds de la boule 1 : <b>' + bl.A.n + '</b>' + (blObs ? ' (dont ' + bl.A.nc + ' sur le rond)' : '') + ' · distance entre les boules : <b>' + (d < 0.1 ? nf(d, 4) : nf(d, 1)) + ' cm</b></span>' +
+      (bl.sepN >= 0 ? '<span class="c-two">Plus de 10 cm d’écart depuis le rebond n° ' + bl.sepN + '.</span>' :
+        '<span class="soft">' + (blObs ? 'Les boules sont encore proches. Attends quelques chocs sur le rond…' : 'Sans obstacle, l’écart grandit très lentement : la table carrée vide n’est pas chaotique.') + '</span>');
+  }
+  function blStill(sz) {
+    blInit(); var keep = BLTRAIL; BLTRAIL = 100000;
+    for (var i = 0; i < 260; i++) blTick();
+    blDraw(sz); BLTRAIL = keep; blRead(); blInit();
+    $('blOut').insertAdjacentHTML('afterbegin', '<span>Image fixe : les premiers trajets des deux boules. Touche « Lancer » pour voir le mouvement.</span>');
+  }
+  function blLbl() { var k = Number(blK.value); $('blKOut').textContent = (k === 0 ? '1' : tenTo(k)) + '°'; }
+  blLbl();
+  var BLA = makeAnim({ cv: $('blCv'), ratio: 1, play: $('blPlay'), replay: $('blReplay'), init: blInit, tick: blTick, draw: blDraw, still: blStill, read: blRead, done: function () { return bl.s > 160; } });
+  blK.addEventListener('input', function () { blLbl(); BLA.reset(); });
+  $('blObs').addEventListener('click', function () { blObs = !blObs; this.setAttribute('aria-pressed', blObs ? 'true' : 'false'); this.textContent = blObs ? 'Obstacle rond' : 'Sans obstacle'; BLA.reset(); });
+
+  /* ---------- Étape 7 : prévisions d'ensemble ---------- */
+  var ENN = 10, ENT = 15, ENH = 0.01, ENEVERY = 4;
+  function ensemble(k, T) {
+    var eps = Math.pow(10, -k), out = [];
+    for (var m = 0; m < ENN; m++) {
+      var s = [-6 + (m - (ENN - 1) / 2) * eps, -8, 22], xs = [s[0]], steps = Math.round(T / ENH);
+      for (var i = 1; i <= steps; i++) { s = lzStep(s, ENH); if (i % ENEVERY === 0) xs.push(s[0]); }
+      out.push(xs);
+    }
+    return out;
+  }
+  function enStats(ens, t) {
+    var i = Math.round(t / (ENH * ENEVERY)), v = ens.map(function (xs) { return xs[ci(i, xs.length)]; });
+    var mn = Math.min.apply(null, v), mx = Math.max.apply(null, v);
+    return { spread: mx - mn, right: v.filter(function (x) { return x > 0; }).length, n: v.length };
+  }
+  var enK = $('enK'), enT = $('enT'), enData = null, enKey = '';
+  function drawEn() {
+    var k = Number(enK.value), t = Number(enT.value);
+    $('enKOut').textContent = tenTo(k); $('enTOut').textContent = 't = ' + t;
+    if (enKey !== String(k)) { enData = ensemble(k, ENT); enKey = String(k); }
+    var svg = $('enSvg'); clear(svg);
+    var L = 12, R = 388, T = 12, B = 250;
+    function X(tt) { return L + tt / ENT * (R - L); } function Y(x) { return T + (22 - x) / 44 * (B - T); }
+    mk(svg, 'rect', { x: L, y: T, width: R - L, height: B - T, fill: 'none', stroke: 'var(--line)' });
+    mk(svg, 'line', { x1: L, y1: Y(0), x2: R, y2: Y(0), stroke: 'var(--line)', 'stroke-dasharray': '3 3' });
+    mk(svg, 'text', { x: L + 6, y: T + 20, 'font-size': 16 }, '« beau temps »');
+    mk(svg, 'text', { x: L + 6, y: B - 8, 'font-size': 16 }, '« pluie »');
+    enData.forEach(function (xs, m) {
+      var P = xs.map(function (x, i) { return [X(i * ENH * ENEVERY), Y(Math.max(-22, Math.min(22, x)))]; });
+      mk(svg, 'polyline', { points: pts(P), fill: 'none', stroke: m % 2 ? 'var(--two)' : 'var(--acc)', 'stroke-width': 1.8, opacity: 0.8 });
+    });
+    mk(svg, 'line', { x1: X(t), y1: T, x2: X(t), y2: B, stroke: 'var(--red)', 'stroke-width': 2 });
+    for (var tt = 5; tt < ENT; tt += 5) mk(svg, 'text', { x: X(tt), y: 272, 'font-size': 16, 'text-anchor': 'middle' }, 't = ' + tt);
+    mk(svg, 'text', { x: L, y: 272, 'font-size': 16 }, '0');
+    var st = enStats(enData, t), v = $('enOut'), p = Math.round(st.right / st.n * 100);
+    if (st.spread < 2) { v.className = 'verdict yes'; v.innerHTML = 'Prévision fiable : les ' + st.n + ' calculs sont d’accord.<span>Écart entre le plus haut et le plus bas : ' + (st.spread < 0.01 ? sci(st.spread) : nf(st.spread, 2)) + '. ' + (st.right === st.n || st.right === 0 ? 'Tous du même côté.' : '') + '</span>'; }
+    else if (st.spread < 12) { v.className = 'verdict flat'; v.innerHTML = 'Prévision incertaine : les calculs commencent à s’écarter.<span>Écart : ' + nf(st.spread, 1) + '. ' + st.right + ' calculs sur ' + st.n + ' disent « beau temps » : on annoncerait environ ' + p + ' % de chances de beau temps.</span>'; }
+    else { v.className = 'verdict no'; v.innerHTML = 'Plus de prévision précise possible : les calculs partent dans tous les sens.<span>Écart : ' + nf(st.spread, 1) + '. ' + st.right + ' calculs sur ' + st.n + ' disent « beau temps » (' + p + ' %). Mais toutes les courbes restent entre −20 et 20 : c’est la « boîte » du climat.</span>'; }
+  }
+  lazy($('enSvg'), function () { enK.addEventListener('input', drawEn); enT.addEventListener('input', drawEn); drawEn(); });
+  $('enKOut').textContent = tenTo(Number(enK.value)); $('enTOut').textContent = 't = ' + enT.value;
+
+  /* ---------- Étape 8 : trois corps ---------- */
+  var TB = { r0: 1.1, th: Math.PI / 2, f: 0.85, eps2: 0.0025, h: 0.004, T: 25 };
+  function tbAcc(t, x, y, two) {
+    var S = two ? [[0.5 * Math.cos(t), 0.5 * Math.sin(t), 0.5], [-0.5 * Math.cos(t), -0.5 * Math.sin(t), 0.5]] : [[0, 0, 1]], ax = 0, ay = 0;
+    for (var i = 0; i < S.length; i++) { var dx = S[i][0] - x, dy = S[i][1] - y, r2 = dx * dx + dy * dy + TB.eps2, r3 = r2 * Math.sqrt(r2); ax += S[i][2] * dx / r3; ay += S[i][2] * dy / r3; }
+    return [ax, ay];
+  }
+  function threeBody(mode, dx, T) {
+    var two = mode === 2, vc = TB.f / Math.sqrt(TB.r0), s = [TB.r0 * Math.cos(TB.th) + dx, TB.r0 * Math.sin(TB.th), -vc * Math.sin(TB.th), vc * Math.cos(TB.th)], t = 0, h = TB.h, out = [[s[0], s[1], 0]];
+    function f(tt, u) { var a = tbAcc(tt, u[0], u[1], two); return [u[2], u[3], a[0], a[1]]; }
+    function add(u, v, k) { return [u[0] + k * v[0], u[1] + k * v[1], u[2] + k * v[2], u[3] + k * v[3]]; }
+    var n = Math.round(T / h);
+    for (var i = 1; i <= n; i++) {
+      var k1 = f(t, s), k2 = f(t + h / 2, add(s, k1, h / 2)), k3 = f(t + h / 2, add(s, k2, h / 2)), k4 = f(t + h, add(s, k3, h));
+      s = [0, 1, 2, 3].map(function (j) { return s[j] + h / 6 * (k1[j] + 2 * k2[j] + 2 * k3[j] + k4[j]); }); t += h;
+      if (i % 5 === 0) out.push([s[0], s[1], t]);
+    }
+    return out;
+  }
+  var tbMode = 2, tbTwin = true, tbCache = {};
+  function tbGet(m, dx) { var key = m + ':' + dx; if (!tbCache[key]) tbCache[key] = threeBody(m, dx, TB.T); return tbCache[key]; }
+  function drawTb() {
+    var svg = $('tbSvg'); clear(svg);
+    function X(x) { return 200 + x / 2.6 * 200; } function Y(y) { return 200 - y / 2.6 * 200; }
+    mk(svg, 'rect', { x: 0, y: 0, width: 400, height: 400, fill: 'none' });
+    var A = tbGet(tbMode, 0), B = tbTwin ? tbGet(tbMode, 0.001) : null;
+    if (tbMode === 2) mk(svg, 'circle', { cx: 200, cy: 200, r: (0.5 / 2.6 * 200).toFixed(1), fill: 'none', stroke: 'var(--line)', 'stroke-dasharray': '4 4', 'stroke-width': 1.5 });
+    mk(svg, 'polyline', { points: pts(A.map(function (p) { return [X(p[0]), Y(p[1])]; })), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.6, opacity: 0.85 });
+    if (B) mk(svg, 'polyline', { points: pts(B.map(function (p) { return [X(p[0]), Y(p[1])]; })), fill: 'none', stroke: 'var(--two)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3', opacity: 0.85 });
+    var stars = tbMode === 2 ? [[0.5, 0], [-0.5, 0]] : [[0, 0]];
+    stars.forEach(function (s) { mk(svg, 'circle', { cx: X(s[0]), cy: Y(s[1]), r: 9, fill: 'var(--warn)', stroke: 'var(--ink)', 'stroke-width': 1.5 }); });
+    mk(svg, 'circle', { cx: X(A[0][0]), cy: Y(A[0][1]), r: 6, fill: 'var(--acc)', stroke: 'var(--ink)' });
+    mk(svg, 'text', { x: X(A[0][0]) + 10, y: Y(A[0][1]) - 8, 'font-size': 18 }, 'départ');
+    Array.prototype.forEach.call($('tbMode').querySelectorAll('button[data-m]'), function (b) { b.setAttribute('aria-pressed', Number(b.getAttribute('data-m')) === tbMode ? 'true' : 'false'); });
+    $('tbTwin').setAttribute('aria-pressed', tbTwin ? 'true' : 'false');
+    var lines = [], sep = -1, maxD = 0;
+    if (B) for (var i = 0; i < A.length; i++) { var d = Math.hypot(A[i][0] - B[i][0], A[i][1] - B[i][1]); maxD = Math.max(maxD, d); if (sep < 0 && d > 0.5) sep = A[i][2]; }
+    if (tbMode === 1) lines.push('<span>Avec <b>une seule étoile</b>, la planète repasse toujours sur la même ellipse : c’est prévisible pour très longtemps.</span>');
+    else lines.push('<span>Avec <b>deux étoiles</b>, la planète passe de l’une à l’autre, fait des boucles, s’éloigne, revient… Aucun tour ne ressemble au précédent.</span>');
+    if (B) lines.push(sep > 0 ? '<span class="c-two">La jumelle, partie à 0,001 près, est séparée de la planète (écart plus grand que 0,5) dès t ≈ ' + nf(sep, 1) + ' (sur ' + TB.T + ').</span>' : '<span class="c-two">La jumelle reste collée à la planète : écart maximal ' + (maxD < 0.01 ? sci(maxD) : nf(maxD, 3)) + ' sur toute la durée.</span>');
+    $('tbOut').innerHTML = lines.join('');
+  }
+  $('tbMode').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    if (b.id === 'tbTwin') tbTwin = !tbTwin; else tbMode = Number(b.getAttribute('data-m'));
+    drawTb();
+  });
+  lazy($('tbSvg'), drawTb);
+
+  /* ---------- Étape 9 : ensembles de Julia ---------- */
+  var JPRE = [
+    { k: 'lap', l: 'Lapin', c: [-0.123, 0.745] },
+    { k: 'bas', l: 'Basilique', c: [-1, 0] },
+    { k: 'p1', l: '−0,8 + 0,156i', c: [-0.8, 0.156] },
+    { k: 'p2', l: '−0,4 + 0,6i', c: [-0.4, 0.6] },
+    { k: 'p3', l: '0,285 + 0,01i', c: [0.285, 0.01] },
+    { k: 'p4', l: '−0,70176 − 0,3842i', c: [-0.70176, -0.3842] },
+    { k: 'pou', l: 'Poussière', c: [0.4, 0.4] }
+  ];
+  var jl = { c: JPRE[0].c.slice(), k: 'lap', fine: false };
+  var jlR = makeFrac($('jlCv'), 0.75), mbR = makeFrac($('mbCv'), 0.8), mbImg = null, MBV = { cx: -0.75, cy: 0, w: 3, max: 60, julia: null };
+  function cTxt(c) { return nf(c[0], 4) + (c[1] < 0 ? ' − ' : ' + ') + nf(Math.abs(c[1]), 4) + 'i'; }
+  function jlVerdict() {
+    var c = jl.c, inside = inMandel(c[0], c[1], 1000), esc0 = escJ(0, 0, c[0], c[1], 1000), v = $('jlOut');
+    if (inside) { v.className = 'verdict yes'; v.innerHTML = 'c = ' + cTxt(c) + ' est dans l’ensemble de Mandelbrot.<span>L’ensemble de Julia est <strong>d’un seul morceau</strong> (connecté) : la partie noire forme un bloc, avec un bord fractal. (Test : la suite partie de 0 reste près de 0 pendant 1 000 tours.)</span>'; }
+    else if (esc0 > 40) { v.className = 'verdict flat'; v.innerHTML = 'c = ' + cTxt(c) + ' est juste à l’extérieur, tout près du bord.<span>En théorie, l’ensemble de Julia est une <strong>poussière</strong> de points séparés, mais si fine qu’on croit voir des filaments. (La suite partie de 0 s’enfuit après environ ' + Math.round(esc0) + ' tours.)</span>'; }
+    else { v.className = 'verdict no'; v.innerHTML = 'c = ' + cTxt(c) + ' est en dehors de l’ensemble de Mandelbrot.<span>L’ensemble de Julia est une <strong>poussière</strong> : des points séparés, sans partie noire. ' + (esc0 > 12 ? 'Près du bord, cette poussière dessine encore de jolies spirales. ' : '') + '(La suite partie de 0 s’enfuit après environ ' + Math.round(esc0) + ' tours.)</span>'; }
+  }
+  function drawJl() {
+    $('jlPre').innerHTML = JPRE.map(function (p) { return '<button type="button" data-k="' + p.k + '" aria-pressed="' + (p.k === jl.k ? 'true' : 'false') + '">' + p.l + '</button>'; }).join('');
+    jlVerdict();
+    $('jlInfo').textContent = 'Dessin en cours…';
+    $('jlFine').disabled = jl.fine;
+    jlR({ cx: 0, cy: 0, w: 3.2, max: jl.fine ? 700 : 250, julia: jl.c }, jl.fine, function (r) { $('jlInfo').textContent = r.W + ' × ' + r.H + ' points en ' + r.ms + ' ms'; });
+    mbMark();
+  }
+  function mbMark() {
+    if (!mbImg) return;
+    var cv = $('mbCv'), ctx = cv.getContext('2d'); ctx.putImageData(mbImg, 0, 0);
+    var W = cv.width, H = cv.height, pw = MBV.w / W, x = (jl.c[0] - (MBV.cx - MBV.w / 2)) / pw, y = (MBV.cy + pw * H / 2 - jl.c[1]) / pw, s = W / (cv.clientWidth || W);
+    ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2 * s; ctx.beginPath(); ctx.arc(x, y, 6 * s, 0, 7); ctx.stroke();
+    ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 1.2 * s; ctx.beginPath(); ctx.arc(x, y, 6 * s, 0, 7); ctx.stroke();
+  }
+  function drawMb() { mbImg = null; mbR(MBV, false, function (r) { mbImg = r.ctx.getImageData(0, 0, r.W, r.H); mbMark(); }); }
+  $('jlPre').addEventListener('click', function (ev) {
+    var b = ev.target.closest('button'); if (!b) return;
+    var p = JPRE.filter(function (q) { return q.k === b.getAttribute('data-k'); })[0]; if (!p) return;
+    jl.k = p.k; jl.c = p.c.slice(); jl.fine = false; drawJl();
+  });
+  $('mbCv').addEventListener('click', function (ev) {
+    var r = this.getBoundingClientRect(); if (!r.width) return;
+    var fx = (ev.clientX - r.left) / r.width, fy = (ev.clientY - r.top) / r.height, h = MBV.w * r.height / r.width;
+    jl.c = [Math.round((MBV.cx - MBV.w / 2 + fx * MBV.w) * 1000) / 1000, Math.round((MBV.cy + h / 2 - fy * h) * 1000) / 1000];
+    jl.k = ''; jl.fine = false; drawJl();
+  });
+  $('jlFine').addEventListener('click', function () { jl.fine = true; drawJl(); });
+  lazy($('jlCv'), function () { drawMb(); drawJl(); resizers.push(function () { drawMb(); drawJl(); }); });
+
+  /* ---------- Étape 10 : zoom dans le lapin ---------- */
+  var ZC = [-0.123, 0.745];
+  var ZALPHA = (function () {
+    /* point fixe α de z → z² + c (là où se touchent les oreilles) : z = (1 − √(1 − 4c)) / 2 */
+    var ar = 1 - 4 * ZC[0], ai = -4 * ZC[1], m = Math.sqrt(Math.hypot(ar, ai)), th = Math.atan2(ai, ar) / 2;
+    var sr = m * Math.cos(th), si = m * Math.sin(th);
+    return [(1 - sr) / 2, (0 - si) / 2];
+  })();
+  var ZMAXL = 16, zm = { L: 0, fine: false };
+  function zoomView(L) {
+    var f = Math.pow(2, L);
+    return { cx: ZALPHA[0] * (1 - 1 / f), cy: ZALPHA[1] * (1 - 1 / f), w: 3.2 / f, max: Math.min(700, 160 + 30 * L), julia: ZC };
+  }
+  var zmR = makeFrac($('zmCv'), 0.75);
+  function drawZm() {
+    var v = zoomView(zm.L); if (zm.fine) v.max = Math.min(1400, v.max * 2);
+    $('zmIn').disabled = zm.L >= ZMAXL; $('zmOut2').disabled = zm.L <= 0; $('zmFine').disabled = zm.fine;
+    var f = Math.pow(2, zm.L);
+    $('zmOut').innerHTML = '<span>Niveau <b>' + zm.L + ' / ' + ZMAXL + '</b> · agrandissement <b>× ' + nf(f, 0) + '</b></span><span class="soft">Largeur de la fenêtre : ' + (v.w < 0.01 ? sci(v.w) : nf(v.w, 3)) + ' · centre ≈ ' + cTxt([v.cx, v.cy]) + '</span>' +
+      (zm.L >= 3 && zm.L < ZMAXL ? '<span class="c-two">Autour de ce point, chaque zoom montre presque la même image : trois blocs noirs qui se touchent, entourés de petites oreilles. C’est l’autosimilarité !</span>' : '') + (zm.L >= ZMAXL ? '<span class="c-two">Dernier niveau : agrandi ' + nf(f, 0) + ' fois, et toujours des oreilles de lapin !</span>' : '') + '<span class="soft" id="zmInfo">Dessin en cours…</span>';
+    zmR(v, zm.fine, function (r) { var i = $('zmInfo'); if (i) i.textContent = r.W + ' × ' + r.H + ' points, jusqu’à ' + v.max + ' tours par point, en ' + r.ms + ' ms'; });
+  }
+  $('zmIn').addEventListener('click', function () { zm.L = Math.min(ZMAXL, zm.L + 1); zm.fine = false; drawZm(); });
+  $('zmOut2').addEventListener('click', function () { zm.L = Math.max(0, zm.L - 1); zm.fine = false; drawZm(); });
+  $('zmReset').addEventListener('click', function () { zm.L = 0; zm.fine = false; drawZm(); });
+  $('zmFine').addEventListener('click', function () { zm.fine = true; drawZm(); });
+  lazy($('zmCv'), function () { drawZm(); resizers.push(drawZm); });
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + fmt(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + fmt(name(it.a)) + '.') + '</strong>' + (!ok && it.bad && it.bad[a] ? '<span>Ton choix : ' + fmt(it.bad[a]) + '</span>' : '') + '<span>' + fmt(it.why) + '</span>';
+      }
+      var s = o.score(ans), last = idx === o.items.length - 1, left = s.total - s.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + s.total;
+      $(o.pos).textContent = s.answered ? 'Bonnes réponses : ' + s.correct + ' sur ' + s.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = s.correct / s.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + s.correct + ' / ' + s.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = ci(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = ci(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+  }
+  function scorer(items) {
+    return function (ans) { var correct = 0, answered = 0; items.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: items.length }; };
+  }
+
+  /* ---------- Étape 11 : chaotique ou pas ? ---------- */
+  var CH = 'chaotique', PR = 'prévisible', HZ = 'vrai hasard';
+  var CARDS = [
+    { k: 'ps', s: 'Un pendule simple qui se balance doucement', a: PR, why: 'Il va et vient toujours au même rythme. Une petite erreur sur le départ reste petite : on peut prévoir sa position longtemps à l’avance.', bad: { 'chaotique': 'un seul bras qui oscille doucement, c’est très régulier. Le chaos arrive avec le double pendule.' } },
+    { k: 'dp', s: 'Un double pendule lancé de très haut', a: CH, why: 'Tu l’as vu à l’étape 5 : 0,01° de différence au départ, et après quelques secondes, les deux pendules ne font plus du tout la même chose.' },
+    { k: 'mt', s: 'Le temps qu’il fera à Genève dans 4 semaines', a: CH, why: 'L’atmosphère est chaotique : au-delà d’environ deux semaines en moyenne, on ne peut plus prévoir le temps d’un jour précis.', bad: { 'vrai hasard': 'l’air obéit aux lois de la physique ; c’est la croissance des petites erreurs qui empêche de prévoir.' } },
+    { k: 'te', s: 'La position de la Terre autour du Soleil dans un an', a: PR, why: 'Sur un an (et même sur des milliers d’années), les astronomes la calculent très précisément. Le chaos du système solaire ne se voit qu’après des dizaines de millions d’années.' },
+    { k: 'ma', s: 'L’heure de la marée haute à Saint-Malo demain', a: PR, why: 'Les marées dépendent surtout de la Lune et du Soleil, dont on connaît très bien les mouvements. On publie les horaires des marées des années à l’avance.' },
+    { k: 'de', s: 'Le résultat d’un dé qu’on lance', a: CH, alt: [HZ], why: 'On l’utilise comme du hasard, et c’est bien pratique. Mais un dé obéit aux lois de la mécanique : c’est le chaos (rebonds, rotation, minuscules différences du lancer) qui le rend imprévisible. Les deux réponses sont acceptées.' },
+    { k: 'ro', s: 'Le moment où tombe la prochaine goutte d’un robinet qui goutte assez vite', a: CH, why: 'Des physiciens (Robert Shaw, dans les années 1980) ont montré que, pour certains débits, le rythme des gouttes devient irrégulier et chaotique. À faible débit, au contraire, les gouttes tombent très régulièrement.' },
+    { k: 'fl', s: 'Le trajet d’une bille de flipper après 10 rebonds', a: CH, why: 'Les rebonds sur les champignons ronds agrandissent les écarts, comme dans le billard de Sinaï de l’étape 6.' },
+    { k: 'bl', s: 'Une balle lancée dans un parc (sans vent)', a: PR, why: 'Elle suit une parabole. Une petite erreur sur la vitesse de départ donne une petite erreur sur le point d’arrivée : pas d’effet papillon.' },
+    { k: 'fu', s: 'La forme exacte de la fumée d’une bougie, 30 cm au-dessus de la flamme', a: CH, why: 'D’abord bien droite, la fumée devient turbulente : des tourbillons qui dépendent de minuscules courants d’air. La turbulence est un grand exemple de chaos.' },
+    { k: 'at', s: 'Le moment où un atome radioactif précis va se désintégrer', a: HZ, why: 'Selon la physique quantique, on ne peut connaître que la probabilité, jamais le moment exact, même en sachant tout sur l’atome. C’est du vrai hasard, pas du chaos.', bad: { 'chaotique': 'ici, ce n’est pas un problème de précision du départ : d’après la physique actuelle, aucune règle ne fixe le moment exact.' } },
+    { k: 'ec', s: 'La date de la prochaine éclipse de Soleil visible en Europe', a: PR, why: 'Les mouvements de la Terre et de la Lune sont si réguliers que les éclipses sont calculées des siècles à l’avance.' },
+    { k: 'co', s: 'Les petites variations du rythme de ton cœur au repos', a: CH, alt: [PR], why: 'Chez une personne en bonne santé, le temps entre deux battements varie un peu, de façon irrégulière. Des chercheurs pensent qu’une partie de ces variations est chaotique, mais c’est encore discuté. Les deux réponses sont acceptées.' }
+  ];
+  var soScore = scorer(CARDS);
+  makeSorter({ items: CARDS, names: null, order: [CH, PR, HZ], btns: 'soBtns', card: 'soCard', pos: 'soPos', out: 'soOut', score_: 'soScore', prev: 'soPrev', next: 'soNext', reset: 'soReset', word: 'Carte', score: soScore,
+    cardHtml: function (it) { return '<span class="ask">Situation</span><span class="expr">' + esc(it.s) + '</span><span class="ask">Chaotique, prévisible ou vrai hasard ?</span>'; } });
+
+  /* ---------- Exercices : corrections calculées ---------- */
+  var EXOS = (function () {
+    var a = 0.2, s1 = [];
+    for (var i = 0; i < 3; i++) { var b = logi(a); s1.push('4 × ' + nf(a, 4) + ' × ' + nf(1 - a, 4) + ' = <strong>' + nf(b, 4) + '</strong>'); a = b; }
+    var e = 1e-6, n = 0; while (e <= 1) { e *= 2; n++; }
+    var p3 = logi(0.3), p31 = logi(0.31), diff = 0.506127 - 0.506;
+    var z1 = 0, z2 = 0, f = 1; while (f <= 1000) { f *= 2; z1++; } f = 1; while (f <= 1e6) { f *= 2; z2++; }
+    return {
+      ex1: s1.map(function (x, i) { return '<span>' + (i + 1) + '<sup>e</sup> pas : ' + x + '</span>'; }).concat(['<span>Les nombres ont déjà l’air de sauter au hasard : 0,64, puis 0,9216, puis environ 0,289.</span>']),
+      ex2: ['<span>Après n pas, l’erreur vaut 0,000001 × 2<sup>n</sup>. Il faut 2<sup>n</sup> plus grand que 1 000 000.</span>', '<span>2<sup>19</sup> = 524 288 (pas assez), 2<sup>20</sup> = 1 048 576 (ça dépasse) : <strong>' + n + ' pas</strong>.</span>'],
+      ex3: ['<span>4 × 0,3 × 0,7 = <strong>' + nf(p3, 4) + '</strong> et 4 × 0,31 × 0,69 = <strong>' + nf(p31, 4) + '</strong>.</span>', '<span>L’écart passe de 0,01 à ' + nf(p31 - p3, 4) + ' : il a grandi (× ' + nf((p31 - p3) / 0.01, 2) + ') en un seul pas.</span>'],
+      ex4: ['<span>0,506127 − 0,506 = <strong>' + nf(diff, 6) + '</strong>.</span>', '<span>' + nf(diff, 6) + ' ÷ 0,506127 ≈ ' + nf(diff / 0.506127, 5) + ', soit environ <strong>' + nf(diff / 0.506127 * 100, 3) + ' %</strong> : une erreur de moins de 3 dix-millièmes, qui a pourtant tout changé.</span>'],
+      ex5: ['<span>14 sur 20 = 14 ÷ 20 = 0,7.</span>', '<span>On annonce <strong>' + nf(14 / 20 * 100, 0) + ' %</strong> de risque de pluie.</span>'],
+      ex6: ['<span>2<sup>9</sup> = 512, 2<sup>10</sup> = 1 024 : <strong>' + z1 + ' appuis</strong> pour dépasser 1 000.</span>', '<span>2<sup>19</sup> = 524 288, 2<sup>20</sup> = 1 048 576 : <strong>' + z2 + ' appuis</strong> pour dépasser un million.</span>']
+    };
+  })();
+  Object.keys(EXOS).forEach(function (k) { $(k).innerHTML = EXOS[k].join(''); });
+
+  /* ---------- Quiz ---------- */
+  var QZ = [
+    { q: 'Un système chaotique, c’est…', o: [['a', 'du pur hasard'], ['b', 'des règles exactes, mais très sensibles au départ'], ['c', 'une panne d’ordinateur']], a: 'b', how: 'Le chaos est déterministe : même départ exact, même résultat. Mais une erreur minuscule grandit très vite.' },
+    { q: 'Qui a découvert l’effet papillon en 1961 ?', o: [['a', 'Edward Lorenz'], ['b', 'Benoît Mandelbrot'], ['c', 'Henri Poincaré']], a: 'a', how: 'Le météorologue Edward Lorenz, grâce à un arrondi.' },
+    { q: 'Quel arrondi Lorenz a-t-il tapé ?', o: [['a', '0,5 au lieu de 0,51'], ['b', '0,506 au lieu de 0,506127'], ['c', '1 au lieu de 0,9']], a: 'b', how: 'Une différence de 0,000127 seulement.' },
+    { q: 'Une erreur double à chaque pas. En combien de pas passe-t-elle de 0,001 à plus de 1 ?', o: [['a', '10'], ['b', '100'], ['c', '1 000']], a: 'a', how: '0,001 × 2^{10} = 1,024 : il suffit de 10 pas.' },
+    { q: 'Prévoir le temps d’un jour précis dans un mois, c’est…', o: [['a', 'facile avec un bon ordinateur'], ['b', 'aussi fiable que pour demain'], ['c', 'impossible en pratique']], a: 'c', how: 'La limite est d’environ deux semaines en moyenne, à cause du chaos.' },
+    { q: 'Qui a inventé le mot « fractale » en 1975 ?', o: [['a', 'Gaston Julia'], ['b', 'Benoît Mandelbrot'], ['c', 'Edward Lorenz']], a: 'b', how: 'Mandelbrot, à partir du latin fractus, « brisé ».' },
+    { q: 'Si c est dans l’ensemble de Mandelbrot, l’ensemble de Julia est…', o: [['a', 'd’un seul morceau'], ['b', 'une poussière de points'], ['c', 'vide']], a: 'a', how: 'Dedans : connecté. Dehors : poussière.' },
+    { q: 'Lequel n’est PAS chaotique ?', o: [['a', 'le double pendule'], ['b', 'la météo dans un mois'], ['c', 'l’orbite de la Terre sur un an']], a: 'c', how: 'Sur un an, la position de la Terre se calcule très précisément.' }
+  ];
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + fmt(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(uni(o[1])) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + fmt(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + fmt(good) + ' ».<span>' + fmt(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__chaos = {
+    nf: nf, sci: sci, fmt: fmt, logi: logi, twins: twins, firstApart: firstApart, avgFactor: avgFactor,
+    LZ: LZ, lzDeriv: lzDeriv, lzStep: lzStep, lzSepTime: lzSepTime, lhSteps: lhSteps,
+    pdDeriv: pdDeriv, pdStep: pdStep, pdSepTime: pdSepTime,
+    BIL: BIL, bilAdvance: bilAdvance, bilRun: bilRun,
+    ensemble: ensemble, enStats: enStats, threeBody: threeBody,
+    escJ: escJ, inMandel: inMandel, JPRE: JPRE, zoomView: zoomView, ZALPHA: ZALPHA, ZC: ZC,
+    cards: CARDS, soScore: soScore, quiz: QZ, exos: EXOS
+  };
+})();
+</script>
+</body>
+</html>

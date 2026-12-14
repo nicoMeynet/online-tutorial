@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("le chaos et les fractales", "le-chaos-et-les-fractales.html"),
+    ("la théorie du chaos", "le-chaos-et-les-fractales.html"),
+    ("le chaos", "le-chaos-et-les-fractales.html"),
     ("la croissance logistique", "la-croissance-logistique.html"),
     ("les sommes et les séries", "les-sommes-et-les-series.html"),
     ("les suites célèbres", "les-suites-celebres.html"),
