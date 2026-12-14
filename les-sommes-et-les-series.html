@@ -1,0 +1,1307 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les sommes et les séries</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux et même marge rouge que la page sur l'exponentielle et le logarithme. Accent sarcelle (#0f766e, encre #115e59 pour le texte) ; orange (--two) pour les copies, les comparaisons et la tortue. */
+:root {
+  --paper: #f4f9f8;
+  --grid: #dbece8;
+  --card: #ffffff;
+  --ink: #10211f;
+  --ink-soft: #4a625e;
+  --acc: #0f766e;
+  --acc-ink: #115e59;
+  --acc-soft: #d7f2ee;
+  --two: #c2410c;
+  --two-soft: #fde5d6;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --warn: #b7791f;
+  --warn-soft: #fdf0d5;
+  --warn-ink: #8a5a00;
+  --hl: #fff0a3;
+  --line: #cde0db;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0a1514; --grid: #13221f; --card: #0f1d1b; --ink: #e2f2ef; --ink-soft: #9dbab4;
+    --acc: #2dd4bf; --acc-ink: #8ff0e0; --acc-soft: #10302c; --two: #ff9a5c; --two-soft: #3a2112;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+    --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #234039;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0a1514; --grid: #13221f; --card: #0f1d1b; --ink: #e2f2ef; --ink-soft: #9dbab4;
+  --acc: #2dd4bf; --acc-ink: #8ff0e0; --acc-soft: #10302c; --two: #ff9a5c; --two-soft: #3a2112;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+  --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #234039;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+@media (max-width: 520px) { .page { padding-block: 28px 64px; gap: 44px; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+sup { font-size: .74em; line-height: 0; vertical-align: .5em; font-weight: inherit; }
+sub { font-size: .74em; line-height: 0; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 180px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Curseurs faciles à prendre au pouce, avec des boutons − et + */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--acc); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+.param { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.param label { font-weight: 700; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; }
+.graph.sq svg { max-width: 460px; margin: 0 auto; }
+.graph.rule svg { max-width: 560px; margin: 0 auto; }
+.readout { font-family: var(--f-mono); font-size: .98rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.readout b { color: var(--acc-ink); }
+.c-acc { color: var(--acc-ink); font-weight: 700; }
+.c-two { color: var(--two); font-weight: 700; }
+.c-ok { color: var(--ok); font-weight: 700; }
+.c-red { color: var(--red); font-weight: 700; }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; background: var(--paper); overflow-wrap: anywhere; }
+.verdict.yes { background: var(--ok-soft); color: var(--ok); }
+.verdict.no { background: var(--two-soft); color: var(--two); }
+.verdict.flat { background: var(--acc-soft); color: var(--acc-ink); }
+.verdict span { font-weight: 400; color: var(--ink); }
+.formula { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.1rem, 4.4vw, 1.35rem); color: var(--acc-ink); overflow-wrap: anywhere; }
+/* Le grand Σ avec ses bornes en haut et en bas */
+.sig { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1; margin: 0 .15em; }
+.sig small { font-size: .55em; font-weight: 600; }
+.sig b { font-size: 1.6em; font-weight: 600; line-height: .95; }
+
+.scroll { overflow-x: auto; max-width: 100%; }
+table.tb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.tb th, table.tb td { border: 1.5px solid var(--line); padding: 6px 8px; text-align: center; font-family: var(--f-mono); font-size: .95rem; }
+table.tb thead th { font-family: var(--f-display); background: var(--acc-soft); }
+table.tb tbody th { font-family: var(--f-body); background: var(--paper); text-align: left; }
+table.tb td.al { text-align: left; font-family: var(--f-body); }
+table.tb tr.cur td, table.tb tr.cur th { background: var(--hl); font-weight: 600; }
+@media (max-width: 520px) { table.tb th, table.tb td { padding: 5px 3px; font-size: .84rem; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.ok { color: var(--ok); }
+.tag.no { color: var(--red); }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+
+/* Jeux « une carte à la fois » et dérouleurs pas à pas */
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.say { min-height: 4.2em; }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 130px; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .ask { font-family: var(--f-body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); }
+.card-big .expr { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.15rem, 5vw, 1.5rem); color: var(--acc-ink); }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+.stage { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.stage svg { width: 100%; height: auto; display: block; }
+.big { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.15rem, 5.4vw, 1.6rem); color: var(--acc-ink); overflow-wrap: anywhere; line-height: 1.5; }
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.chip { font-family: var(--f-mono); font-weight: 600; font-size: .98rem; padding: 3px 8px; border: 1.5px solid var(--acc); background: var(--acc-soft); border-radius: 6px; }
+.chip.goal { border-color: var(--two); background: var(--two-soft); }
+.chip.last { background: var(--hl); border-color: var(--ink); }
+.arr { font-family: var(--f-mono); color: var(--ink-soft); font-size: .85rem; }
+.badge { display: inline-block; font-family: var(--f-mono); font-weight: 600; background: var(--hl); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
+
+.errs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.errs li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.errs .bad { color: var(--red); text-decoration: line-through; overflow-wrap: anywhere; font-weight: 700; }
+.errs .good { color: var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: 1rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="maths.html">← <span class="tnav-long">Tous les tutoriels de maths</span><span class="tnav-short">Maths</span></a><span class="diff d3" title="Difficulté : difficile">Difficile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg viewBox="0 0 200 170" role="img" aria-label="Un carré coupé en moitiés de plus en plus petites : un demi, un quart, un huitième, un seizième">
+        <rect x="4" y="4" width="192" height="162" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="30" y="15" width="70" height="140" fill="var(--acc)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="100" y="15" width="70" height="70" fill="var(--acc-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="100" y="85" width="35" height="70" fill="var(--acc)" fill-opacity=".6" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="135" y="85" width="35" height="35" fill="var(--two-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="135" y="120" width="17.5" height="35" fill="var(--two)" fill-opacity=".55" stroke="var(--ink)" stroke-width="1.2"/>
+        <text x="65" y="91" font-size="17" text-anchor="middle" style="fill:var(--card);font-weight:600">1/2</text>
+        <text x="135" y="56" font-size="15" text-anchor="middle" style="font-weight:600">1/4</text>
+        <text x="117" y="125" font-size="12" text-anchor="middle" style="font-weight:600">1/8</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px">
+        <span class="eyebrow">Tutoriel de maths · avant-goût du secondaire II</span>
+        <h1>Additionner une infinité de nombres ?</h1>
+      </div>
+    </div>
+    <p class="lead">Ajouter 1 + 2 + 3 + … jusqu'à 100 en dix secondes ? Calculer ton épargne après 20 ans en une ligne ? Et surtout : peut-on additionner <strong>une infinité</strong> de nombres et trouver un résultat <strong>fini</strong> ? Bienvenue dans le monde des <strong>sommes</strong> et des <strong>séries</strong>.</p>
+    <p class="soft">Ici, on cherche surtout à comprendre. Tu joues avec des curseurs, des dessins et des cartes ; la page fait les calculs, souvent avec des fractions exactes.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Additionner beaucoup de nombres</span>
+    <h2>Le truc du petit Gauss</h2>
+    <p>On raconte qu'un instituteur, pour avoir la paix, demanda à sa classe d'additionner tous les nombres de 1 à 100. Quelques instants plus tard, un élève donnait la réponse : <strong>5 050</strong>. C'était Carl Friedrich Gauss (1777–1855), qui deviendra l'un des plus grands mathématiciens. L'histoire est sans doute embellie, mais son astuce est bien réelle.</p>
+    <p>L'idée : on associe le <strong>premier</strong> et le <strong>dernier</strong> nombre, puis le deuxième et l'avant-dernier… 1 + 100 = 101, 2 + 99 = 101, 3 + 98 = 101… Chaque paire vaut 101, et il y a 50 paires : 50 × 101 = 5 050. Le tutoriel sur <a class="tlink" href="les-suites-celebres.html">les suites célèbres</a> dessine la même somme avec des points en triangle.</p>
+    <div class="box">
+      <div class="graph"><svg id="gsSvg" viewBox="0 0 400 140" role="img" aria-label="Les nombres de 1 à n, reliés par paires : le premier avec le dernier, le deuxième avec l'avant-dernier"></svg></div>
+      <div class="param">
+        <label for="gsN">Jusqu'à n = <span class="mono" id="gsNOut">100</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="gsN" data-d="-1" aria-label="n plus petit">−</button><input id="gsN" type="range" min="2" max="100" step="1" value="100"><button type="button" class="pm" data-for="gsN" data-d="1" aria-label="n plus grand">+</button></div>
+      </div>
+      <div class="readout" id="gsOut" aria-live="polite"></div>
+      <div class="verdict" id="gsVerdict" aria-live="polite"></div>
+    </div>
+    <div class="box">
+      <h3>Une nouvelle écriture : le grand Σ</h3>
+      <p>Écrire « 1 + 2 + 3 + … + n », c'est long. Les mathématiciens utilisent la lettre grecque <strong>Σ</strong> (« sigma », le S de « somme ») :</p>
+      <p class="formula"><span class="sig"><small>n</small><b>Σ</b><small>k = 1</small></span> k = 1 + 2 + 3 + … + n = n × (n + 1) ÷ 2</p>
+      <p class="soft">On lit : « somme, pour k allant de 1 à n, de k ». Le k est un compteur : il prend les valeurs 1, puis 2, puis 3… jusqu'à n, et on additionne ce qui est écrit à droite du Σ. Par exemple, <span class="sig"><small>4</small><b>Σ</b><small>k = 1</small></span> k<sup>2</sup> = 1 + 4 + 9 + 16 = 30.</p>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · La somme d'une suite arithmétique</span>
+    <h2>Premier plus dernier, fois n, divisé par 2</h2>
+    <p>Dans une suite <strong>arithmétique</strong>, on ajoute toujours le même nombre (la <strong>raison</strong>) pour passer au terme suivant. Le tutoriel sur <a class="tlink" href="les-suites.html">les suites</a> l'explique en détail. L'astuce de Gauss marche pour toutes ces suites : la somme du premier et du dernier est égale à celle du deuxième et de l'avant-dernier, et ainsi de suite.</p>
+    <p class="formula">Somme = n × (premier + dernier) ÷ 2</p>
+    <p class="soft">Sur le dessin, chaque terme est une colonne (en sarcelle). On pose une <strong>copie à l'envers</strong> (en orange) par-dessus : ensemble, elles font un rectangle de n colonnes de hauteur « premier + dernier ». La somme, c'est la moitié du rectangle.</p>
+    <div class="box">
+      <div class="graph"><svg id="arSvg" viewBox="0 0 400 270" role="img" aria-label="Escalier des termes et sa copie à l'envers, qui forment ensemble un rectangle"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="arA">Premier terme : <span class="mono" id="arAOut">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="arA" data-d="-1" aria-label="Premier terme plus petit">−</button><input id="arA" type="range" min="1" max="30" step="1" value="2"><button type="button" class="pm" data-for="arA" data-d="1" aria-label="Premier terme plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="arR">Raison (on ajoute) : <span class="mono" id="arROut">3</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="arR" data-d="-1" aria-label="Raison plus petite">−</button><input id="arR" type="range" min="0" max="5" step="1" value="3"><button type="button" class="pm" data-for="arR" data-d="1" aria-label="Raison plus grande">+</button></div>
+        </div>
+        <div class="param">
+          <label for="arN">Nombre de termes n : <span class="mono" id="arNOut">6</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="arN" data-d="-1" aria-label="Un terme de moins">−</button><input id="arN" type="range" min="1" max="15" step="1" value="6"><button type="button" class="pm" data-for="arN" data-d="1" aria-label="Un terme de plus">+</button></div>
+        </div>
+      </div>
+      <div class="btns"><button type="button" id="arTheatre">Exemple : la salle de théâtre</button></div>
+      <div class="readout" id="arOut" aria-live="polite"></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">La salle de théâtre</span>
+      <span>Une salle a 15 rangées. La première compte 20 sièges, et chaque rangée en a 2 de plus que la précédente. La dernière en a donc 20 + 14 × 2 = 48. Nombre total de sièges : 15 × (20 + 48) ÷ 2 = <strong>510</strong>. Pas besoin de compter rangée par rangée !</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · La somme d'une suite géométrique</span>
+    <h2>1 + 2 + 4 + … : le truc du « fois q moins »</h2>
+    <p>Dans une suite <strong>géométrique</strong>, on <strong>multiplie</strong> toujours par le même nombre q (la raison). Additionnons 1 + 2 + 4 + 8 + 16. Il y a un joli truc : on appelle S la somme, et on calcule 2 × S.</p>
+    <div class="box">
+      <p class="formula">S &nbsp;&nbsp;&nbsp;= 1 + 2 + 4 + 8 + 16<br>2 × S = &nbsp;&nbsp;&nbsp;&nbsp;2 + 4 + 8 + 16 + 32</p>
+      <p>Presque tout est pareil ! Si on soustrait, il reste 2S − S = 32 − 1, donc <strong>S = 31</strong>. En général, <strong>1 + 2 + 4 + … + 2<sup>n</sup> = 2<sup>n+1</sup> − 1</strong> : la somme vaut toujours « le terme suivant moins 1 ».</p>
+      <p>Le même truc marche avec n'importe quel premier terme a et n'importe quelle raison q ≠ 1 :</p>
+      <p class="formula">a + aq + aq<sup>2</sup> + … + aq<sup>n−1</sup> = a × (1 − q<sup>n</sup>) ÷ (1 − q)</p>
+      <p class="soft">Il y a n termes. On peut aussi écrire a × (q<sup>n</sup> − 1) ÷ (q − 1) : c'est le même nombre (on a changé le signe en haut et en bas).</p>
+    </div>
+    <div class="box">
+      <div class="params">
+        <div class="param">
+          <label for="geA">Premier terme a = <span class="mono" id="geAOut">1</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="geA" data-d="-1" aria-label="a plus petit">−</button><input id="geA" type="range" min="1" max="5" step="1" value="1"><button type="button" class="pm" data-for="geA" data-d="1" aria-label="a plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="geQ">Raison q = <span class="mono" id="geQOut">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="geQ" data-d="-1" aria-label="q plus petit">−</button><input id="geQ" type="range" min="2" max="5" step="1" value="2"><button type="button" class="pm" data-for="geQ" data-d="1" aria-label="q plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="geN">Nombre de termes n = <span class="mono" id="geNOut">8</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="geN" data-d="-1" aria-label="Un terme de moins">−</button><input id="geN" type="range" min="1" max="12" step="1" value="8"><button type="button" class="pm" data-for="geN" data-d="1" aria-label="Un terme de plus">+</button></div>
+        </div>
+      </div>
+      <div class="chain" id="geChips" aria-label="Les termes de la somme"></div>
+      <div class="graph rule"><svg id="geSvg" viewBox="0 0 400 96" role="img" aria-label="Une barre découpée en morceaux proportionnels aux termes : le dernier terme prend une grosse part"></svg></div>
+      <div class="readout" id="geOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">L'échiquier, en une ligne</span>
+      <span id="chessTxt">La légende de l'échiquier (1 grain, puis 2, puis 4… sur 64 cases), racontée dans le tutoriel sur <a class="tlink" href="la-croissance-exponentielle.html">la croissance exponentielle</a>, est une somme géométrique : 1 + 2 + 4 + … + 2<sup>63</sup> = 2<sup>64</sup> − 1.</span>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · Épargner chaque mois</span>
+    <h2>50 fr. par mois, et les intérêts ?</h2>
+    <p>Tu mets <strong>50 fr.</strong> de côté à la fin de chaque mois sur un compte qui rapporte des intérêts. Exemple inventé : la banque verse chaque mois un douzième du taux annuel (les vrais taux changent, et il y a parfois des frais). Les intérêts eux-mêmes rapportent des intérêts : c'est le principe des intérêts composés, vu dans le tutoriel sur <a class="tlink" href="la-croissance-exponentielle.html">la croissance exponentielle</a>.</p>
+    <p>Au bout de m mois, le premier versement a été multiplié m − 1 fois par q = 1 + taux ÷ 12, le deuxième m − 2 fois… et le dernier pas du tout. Le total est une <strong>somme géométrique</strong> :</p>
+    <p class="formula">50 + 50q + 50q<sup>2</sup> + … + 50q<sup>m−1</sup> = 50 × (q<sup>m</sup> − 1) ÷ (q − 1)</p>
+    <div class="box">
+      <div class="graph"><svg id="svSvg" viewBox="0 0 400 300" role="img" aria-label="Argent sur le compte en fonction des années, avec et sans intérêts"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="svT">Taux annuel : <span class="mono" id="svTOut">3</span> %</label>
+          <div class="srow"><button type="button" class="pm" data-for="svT" data-d="-0.5" aria-label="Taux plus bas">−</button><input id="svT" type="range" min="0.5" max="8" step="0.5" value="3"><button type="button" class="pm" data-for="svT" data-d="0.5" aria-label="Taux plus haut">+</button></div>
+        </div>
+        <div class="param">
+          <label for="svY">Durée : <span class="mono" id="svYOut">10</span> ans</label>
+          <div class="srow"><button type="button" class="pm" data-for="svY" data-d="-1" aria-label="Une année de moins">−</button><input id="svY" type="range" min="1" max="40" step="1" value="10"><button type="button" class="pm" data-for="svY" data-d="1" aria-label="Une année de plus">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="svOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Le calcul est fait avec des fractions exactes, puis arrondi au centime une seule fois à la fin. Une vraie banque arrondit chaque mois : le résultat peut différer de quelques centimes.</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · Une somme infinie qui vaut 1</span>
+    <h2>½ + ¼ + ⅛ + … = 1</h2>
+    <p>Prends un carré d'aire 1. Colorie la <strong>moitié</strong>. Puis la moitié de ce qui reste (un quart du carré). Puis la moitié de ce qui reste encore (un huitième)… À chaque étape, tu ajoutes un morceau, mais il reste toujours un petit bout blanc : exactement la taille du dernier morceau colorié.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="hfSvg" viewBox="0 0 320 320" role="img" aria-label="Un carré colorié moitié par moitié"></svg></div>
+      <div class="param">
+        <label for="hfN">Nombre de morceaux coloriés : <span class="mono" id="hfNOut">3</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="hfN" data-d="-1" aria-label="Un morceau de moins">−</button><input id="hfN" type="range" min="0" max="20" step="1" value="3"><button type="button" class="pm" data-for="hfN" data-d="1" aria-label="Un morceau de plus">+</button></div>
+      </div>
+      <div class="readout" id="hfOut" aria-live="polite"></div>
+      <div class="verdict flat" id="hfVerdict" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Ce que veut dire « = 1 »</span>
+      <span>Après n morceaux, il manque toujours <strong>1/2<sup>n</sup></strong>. Ce manque devient plus petit que n'importe quel nombre que tu choisis (un millième, un milliardième…) si tu prends assez de morceaux. On dit que la somme <strong>converge</strong> vers 1, et on écrit ½ + ¼ + ⅛ + … = 1. La somme infinie, c'est la <strong>limite</strong> des sommes partielles.</span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · Achille et la tortue</span>
+    <h2>Le paradoxe de Zénon</h2>
+    <p>Zénon d'Élée, un philosophe grec du V<sup>e</sup> siècle av. J.-C., racontait (d'après Aristote) cette histoire : le héros Achille, très rapide, fait la course avec une tortue qui part avec de l'avance. Quand Achille arrive là où était la tortue, elle a un peu avancé. Quand il arrive à ce nouveau point, elle a encore avancé… Il y a une <strong>infinité</strong> d'étapes. Donc, disait Zénon, Achille ne la rattrape jamais ?!</p>
+    <div class="box">
+      <h3>La course, étape par étape</h3>
+      <p class="soft">Nos chiffres : la tortue a 100 m d'avance. Achille court à 5 m/s, la tortue à 0,5 m/s (10 fois moins vite).</p>
+      <div class="btns"><span class="score" id="acPos"></span></div>
+      <div class="stage" id="acVis" aria-live="polite"></div>
+      <div class="fbk info say" id="acSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="acPrev">← Précédent</button><button type="button" id="acNext" class="main">Suivant →</button><button type="button" id="acReset">Recommencer</button></div>
+    </div>
+    <div class="note ok">
+      <span class="note-title">Le paradoxe résolu</span>
+      <span>Une infinité d'étapes ne veut pas dire une durée infinie. Les durées 20 s + 2 s + 0,2 s + … forment une série <strong>convergente</strong> : leur somme vaut 200/9 s ≈ 22,2 s. Après ce moment, Achille passe devant. Les Grecs n'avaient pas encore les outils pour le dire ainsi ; il a fallu attendre la notion de limite.</span>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · Converge ou diverge ?</span>
+    <h2>La série géométrique 1 + q + q<sup>2</sup> + q<sup>3</sup> + …</h2>
+    <p>On ajoute un terme à la fois et on regarde les <strong>sommes partielles</strong> S<sub>1</sub>, S<sub>2</sub>, S<sub>3</sub>… Deux cas possibles :</p>
+    <div class="cards">
+      <div class="box"><span class="tag ok">Converge</span><span>Les sommes partielles s'approchent d'un nombre fixe : la somme infinie existe et vaut ce nombre.</span></div>
+      <div class="box"><span class="tag no">Diverge</span><span>Les sommes partielles grandissent sans limite, ou sautent sans se stabiliser : la somme infinie n'a pas de valeur.</span></div>
+    </div>
+    <div class="box">
+      <div class="graph"><svg id="cvSvg" viewBox="0 0 400 300" role="img" aria-label="Les 25 premières sommes partielles de la série géométrique de raison q"></svg></div>
+      <div class="param">
+        <label for="cvQ">Raison q = <span class="mono" id="cvQOut">0,5</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="cvQ" data-d="-0.1" aria-label="q plus petit">−</button><input id="cvQ" type="range" min="-0.9" max="1.2" step="0.1" value="0.5"><button type="button" class="pm" data-for="cvQ" data-d="0.1" aria-label="q plus grand">+</button></div>
+      </div>
+      <div class="readout" id="cvOut" aria-live="polite"></div>
+      <div class="verdict" id="cvVerdict" aria-live="polite"></div>
+    </div>
+    <div class="box">
+      <p class="formula">Si −1 &lt; q &lt; 1 : a + aq + aq<sup>2</sup> + … = a ÷ (1 − q)</p>
+      <p class="soft">C'est la formule de l'étape 3 avec n qui devient immense : q<sup>n</sup> devient minuscule quand −1 &lt; q &lt; 1, et a × (1 − q<sup>n</sup>) ÷ (1 − q) s'approche de a ÷ (1 − q). Si q ≥ 1 ou q ≤ −1, la série diverge. Exemple : ½ + ¼ + ⅛ + … a pour a = ½ et q = ½ : ½ ÷ ½ = 1.</p>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · La série harmonique</span>
+    <h2>1 + ½ + ⅓ + ¼ + … ne s'arrête jamais de grandir</h2>
+    <p>Ici, les termes deviennent aussi de plus en plus petits. On pourrait croire que la somme converge. Eh bien non : elle <strong>diverge</strong>, mais très, très lentement. Vers 1350, le savant français <strong>Nicole Oresme</strong> l'a montré avec un argument astucieux : regrouper les termes en paquets.</p>
+    <div class="box">
+      <h3>L'argument d'Oresme, pas à pas</h3>
+      <div class="btns"><span class="score" id="orPos"></span></div>
+      <div class="stage" id="orVis" aria-live="polite"></div>
+      <div class="fbk info say" id="orSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="orPrev">← Précédent</button><button type="button" id="orNext" class="main">Suivant →</button><button type="button" id="orReset">Recommencer</button></div>
+    </div>
+    <div class="box">
+      <h3>Combien de termes pour dépasser… ?</h3>
+      <div class="btns" id="hmBtns" role="group" aria-label="Valeur à dépasser"></div>
+      <div class="graph"><svg id="hmSvg" viewBox="0 0 400 300" role="img" aria-label="Sommes partielles de la série harmonique, avec une échelle logarithmique pour le nombre de termes"></svg></div>
+      <div class="readout" id="hmOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Sur le graphique, l'axe horizontal est une échelle logarithmique : chaque graduation vaut 10 fois la précédente. La courbe y devient presque une droite : pour gagner + 2,3 environ, il faut multiplier le nombre de termes par 10.</p>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Des séries pour π et e</span>
+    <h2>Calculer π et e avec des additions</h2>
+    <p>Certaines séries convergent vers des nombres célèbres. Trois exemples :</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Série de Leibniz</span><strong>1 − 1/3 + 1/5 − 1/7 + … = π/4</strong><span class="soft">Publiée par Leibniz en 1673 (et par Gregory un peu avant), mais connue bien plus tôt en Inde : on l'attribue à Madhava ou à son école du Kerala, vers les XIV<sup>e</sup>–XV<sup>e</sup> siècles. Elle converge très lentement.</span></div>
+      <div class="box"><span class="tag acc">Problème de Bâle</span><strong>1 + 1/4 + 1/9 + 1/16 + … = π<sup>2</sup>/6</strong><span class="soft">Posé en 1650 par Pietro Mengoli, résolu par Leonhard Euler en 1734 (présenté en 1735). On l'appelle ainsi d'après Bâle, la ville d'Euler et des Bernoulli, qui l'avaient cherché sans succès.</span></div>
+      <div class="box"><span class="tag two">Le nombre e</span><strong>1 + 1/1! + 1/2! + 1/3! + … = e</strong><span class="soft">n! (« factorielle n ») = 1 × 2 × … × n, et 0! = 1. Les termes rapetissent si vite que quelques termes suffisent. Voir le tutoriel sur <a class="tlink" href="le-nombre-e.html">le nombre e</a>.</span></div>
+    </div>
+    <div class="box">
+      <div class="btns" id="psBtns" role="group" aria-label="Choix de la série"></div>
+      <div class="graph"><svg id="psSvg" viewBox="0 0 400 280" role="img" aria-label="Approximation donnée par la série selon le nombre de termes, et la vraie valeur"></svg></div>
+      <div class="param">
+        <label for="psI">Nombre de termes : <span class="mono" id="psIOut">10</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="psI" data-d="-1" aria-label="Moins de termes">−</button><input id="psI" type="range" min="0" max="11" step="1" value="5"><button type="button" class="pm" data-for="psI" data-d="1" aria-label="Plus de termes">+</button></div>
+      </div>
+      <div class="readout" id="psOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Pour le problème de Bâle, la page calcule √(6 × somme) pour retrouver π. D'autres façons de calculer π sont dans le tutoriel sur le nombre pi.</p>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · 0,999… = 1</span>
+    <h2>Trois preuves qu'ils sont égaux</h2>
+    <p>0,999… (avec une infinité de 9) n'est <strong>pas</strong> « un tout petit peu moins que 1 ». C'est exactement 1, écrit autrement. Trois arguments :</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Avec les fractions</span><span>1/3 = 0,333… Multiplie par 3 : 3 × 1/3 = 1, et 3 × 0,333… = 0,999… Donc 0,999… = 1.</span></div>
+      <div class="box"><span class="tag acc">Avec × 10</span><span>Appelle x = 0,999… Alors 10x = 9,999… On soustrait : 10x − x = 9,999… − 0,999… = 9. Donc 9x = 9 et x = 1.</span></div>
+      <div class="box"><span class="tag acc">Avec une série</span><span>0,999… = 9/10 + 9/100 + 9/1 000 + … C'est une série géométrique avec a = 9/10 et q = 1/10 : a ÷ (1 − q) = (9/10) ÷ (9/10) = 1.</span></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Encore un argument</span>
+      <span>Si 0,999… était plus petit que 1, il y aurait un nombre entre les deux (leur moyenne, par exemple). Essaie d'en écrire un : impossible, car tous les chiffres de 0,999… sont déjà des 9. Les fractions comme 1/3 et leurs écritures décimales qui ne s'arrêtent pas sont dans le tutoriel sur <a class="tlink" href="les-fractions.html">les fractions</a>.</span>
+    </div>
+    <div class="box">
+      <h3>Vrai ou faux ?</h3>
+      <div class="btns"><span class="score" id="tfScore">Question 1 / 12</span><span class="step-n" id="tfPos"></span></div>
+      <div class="card-big" id="tfCard" aria-live="polite"></div>
+      <div class="btns choice" id="tfBtns" role="group" aria-label="Ta réponse"></div>
+      <div class="fbk" id="tfOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="tfPrev">← Précédent</button><button type="button" id="tfNext">Suivant →</button><button type="button" id="tfReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Aires et sommes</span>
+    <h2>Un flocon au périmètre infini</h2>
+    <p>Les séries servent aussi à calculer des <strong>aires</strong>. Pour l'aire sous une courbe, on additionne les aires de rectangles de plus en plus fins : une somme qui devient infinie, c'est l'idée du tutoriel sur <a class="tlink" href="l-integrale.html">l'intégrale</a>. Ici, un exemple étonnant : le <strong>flocon de Koch</strong> (Helge von Koch, 1904).</p>
+    <p>On part d'un triangle équilatéral. À chaque étape, on coupe chaque côté en 3 et on pose un petit triangle sur le morceau du milieu. Le nombre de côtés est multiplié par 4, leur longueur divisée par 3 : le <strong>périmètre</strong> est multiplié par 4/3 à chaque fois.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="kcSvg" viewBox="0 0 400 380" role="img" aria-label="Flocon de Koch à l'étape choisie"></svg></div>
+      <div class="param">
+        <label for="kcN">Étape : <span class="mono" id="kcNOut">2</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="kcN" data-d="-1" aria-label="Étape précédente">−</button><input id="kcN" type="range" min="0" max="5" step="1" value="2"><button type="button" class="pm" data-for="kcN" data-d="1" aria-label="Étape suivante">+</button></div>
+      </div>
+      <div class="readout" id="kcOut" aria-live="polite"></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">Fini et infini à la fois</span>
+      <span>Le périmètre est multiplié par 4/3 sans fin : il <strong>diverge</strong>. Mais l'aire ajoutée à chaque étape forme une série géométrique de raison 4/9 : elle <strong>converge</strong>. L'aire finale vaut exactement <strong>8/5</strong> de l'aire du triangle de départ. Une figure d'aire finie avec un bord de longueur infinie !</span>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · Atelier</span>
+    <h2>Finie, convergente ou divergente ?</h2>
+    <p>Pour chaque somme, choisis : une somme <strong>finie</strong> (un nombre fixe de termes, on peut la calculer), une série infinie qui <strong>converge</strong>, ou une série infinie qui <strong>diverge</strong>. L'explication donne la valeur.</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="atScore">Somme 1 / 8</span><span class="step-n" id="atPos"></span></div>
+      <div class="card-big" id="atCard" aria-live="polite"></div>
+      <div class="btns choice" id="atBtns" role="group" aria-label="Ta réponse"></div>
+      <div class="fbk" id="atOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="atPrev">← Précédent</button><button type="button" id="atNext">Suivant →</button><button type="button" id="atReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Les idées reçues</span>
+    <h2>Attention aux pièges</h2>
+    <div class="box">
+      <ul class="errs">
+        <li><span class="bad">« Une somme infinie est forcément infinie. »</span><span class="good">Une somme infinie peut avoir une valeur finie.</span><span class="soft">½ + ¼ + ⅛ + … = 1 : le carré de l'étape 5 ne déborde jamais. Une infinité de morceaux peut tenir dans un espace fini, s'ils rapetissent assez vite.</span></li>
+        <li><span class="bad">« Si les termes tendent vers 0, la somme converge. »</span><span class="good">C'est nécessaire, mais pas suffisant.</span><span class="soft">Contre-exemple : la série harmonique 1 + ½ + ⅓ + … Ses termes tendent vers 0, et pourtant elle diverge (étape 8). Par contre, si les termes ne tendent <strong>pas</strong> vers 0, la série diverge à coup sûr.</span></li>
+        <li><span class="bad">« 0,999… est un tout petit peu plus petit que 1. »</span><span class="good">0,999… = 1 exactement.</span><span class="soft">C'est le même nombre écrit de deux façons, comme 1/2 et 0,5. Les trois preuves sont à l'étape 10.</span></li>
+        <li><span class="bad">« Une infinité d'étapes prend un temps infini. »</span><span class="good">Pas si les durées forment une série convergente.</span><span class="soft">Achille fait une infinité d'étapes en 200/9 s ≈ 22,2 s (étape 6).</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le savais-tu ?</span>
+    <h2>Petites histoires de sommes</h2>
+    <div class="cards">
+      <div class="box"><span class="tag two">Lent, très lent</span><span>Pour que la série harmonique dépasse 20, il faut <strong>272 400 600</strong> termes. À un terme par seconde, ça prendrait plus de 8 ans sans dormir.</span></div>
+      <div class="box"><span class="tag acc">Bâle et la Suisse</span><span>Le « problème de Bâle » doit son nom à la ville de Leonhard Euler et de la famille Bernoulli. Jacob Bernoulli l'avait popularisé sans réussir à le résoudre.</span></div>
+      <div class="box"><span class="tag acc">Avant l'Europe</span><span>Des mathématiciens du Kerala, en Inde, connaissaient des séries pour π des siècles avant Leibniz. Les historiens les attribuent à Madhava ou à ses élèves.</span></div>
+      <div class="box"><span class="tag ok">Notation Σ</span><span>C'est Euler qui a popularisé la lettre Σ pour les sommes, au XVIII<sup>e</sup> siècle. La même notation sert encore aujourd'hui dans les tableurs et les programmes : la fonction SOMME, c'est un Σ.</span></div>
+      <div class="box"><span class="tag two">Infinis différents</span><span>Les séries montrent que l'infini se manipule avec soin. Le tutoriel sur <a class="tlink" href="les-grands-nombres-et-l-infini.html">les grands nombres et l'infini</a> raconte d'autres surprises.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Quiz</span>
+    <h2>Huit questions pour t'entraîner</h2>
+    <p>Choisis ta réponse, puis vérifie.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Recommencer</button>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">À toi de jouer</span>
+    <h2>Six exercices</h2>
+    <p>Fais chaque exercice sur une feuille (calculatrice autorisée), puis ouvre la correction.</p>
+    <div class="exos">
+      <details>
+        <summary>Gauss, en plus grand<span class="q">Calcule 1 + 2 + 3 + … + 200.</span></summary>
+        <div>
+          <span>Avec la formule n × (n + 1) ÷ 2 : 200 × 201 ÷ 2 = <strong>20 100</strong>.</span>
+          <span>Ou avec les paires : 100 paires qui valent chacune 1 + 200 = 201.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Le stade<span class="q">Une tribune a 20 rangées. La première a 30 places, et chaque rangée en a 3 de plus que la précédente. Combien de places en tout ?</span></summary>
+        <div>
+          <span>Dernière rangée : 30 + 19 × 3 = 87 places.</span>
+          <span>Total : 20 × (30 + 87) ÷ 2 = 20 × 117 ÷ 2 = <strong>1 170 places</strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Une somme géométrique<span class="q">Calcule 3 + 6 + 12 + 24 + … + 384.</span></summary>
+        <div>
+          <span>On multiplie par 2 à chaque fois. 384 = 3 × 128 = 3 × 2<sup>7</sup> : il y a 8 termes (de 2<sup>0</sup> à 2<sup>7</sup>).</span>
+          <span>Somme : 3 × (2<sup>8</sup> − 1) ÷ (2 − 1) = 3 × 255 = <strong>765</strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Une écriture qui se répète<span class="q">Écris 0,272727… sous forme de fraction, en utilisant une série géométrique.</span></summary>
+        <div>
+          <span>0,2727… = 27/100 + 27/10 000 + 27/1 000 000 + … : a = 27/100 et q = 1/100.</span>
+          <span>Somme : (27/100) ÷ (99/100) = 27/99 = <strong>3/11</strong>. Vérifie : 3 ÷ 11 = 0,272727…</span>
+        </div>
+      </details>
+      <details>
+        <summary>La balle qui rebondit<span class="q">On lâche une balle de 2 m de haut. À chaque rebond, elle remonte à 60 % de la hauteur précédente. Quelle distance totale parcourt-elle (en montant et en descendant), si elle rebondit sans fin ?</span></summary>
+        <div>
+          <span>Descente : 2 m. Puis chaque rebond fait une montée et une descente : 1,2 m, puis 0,72 m, puis 0,432 m…</span>
+          <span>Montées : 1,2 + 0,72 + … = 1,2 ÷ (1 − 0,6) = 3 m. Les descentes après rebond aussi : 3 m.</span>
+          <span>Total : 2 + 3 + 3 = <strong>8 m</strong>. (Une vraie balle s'arrête après un nombre fini de rebonds, mais le modèle donne une très bonne estimation.)</span>
+        </div>
+      </details>
+      <details>
+        <summary>Oresme et la série harmonique<span class="q">Avec 2<sup>k</sup> termes, la série harmonique dépasse 1 + k/2. Combien de termes suffisent pour être <strong>sûr</strong> qu'elle dépasse 6 ?</span></summary>
+        <div>
+          <span>Il faut 1 + k/2 &gt; 6, donc k/2 &gt; 5, donc k = 11 suffit : 2<sup>11</sup> = <strong>2 048 termes</strong> (la somme dépasse alors 6,5).</span>
+          <span>En réalité, 227 termes suffisent déjà : l'argument d'Oresme donne une borne prudente, pas le nombre exact.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · Additionner une infinité de nombres ?</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <span>• <strong>1 + 2 + … + n = n × (n + 1) ÷ 2</strong>. Pour toute suite arithmétique : Somme = n × (premier + dernier) ÷ 2. On écrit aussi <span class="sig"><small>n</small><b>Σ</b><small>k = 1</small></span> k.</span>
+      <span>• <strong>Somme géométrique</strong> de n termes : a + aq + … + aq<sup>n−1</sup> = a × (1 − q<sup>n</sup>) ÷ (1 − q), pour q ≠ 1. Exemple : 1 + 2 + … + 2<sup>n</sup> = 2<sup>n+1</sup> − 1.</span>
+      <span>• <strong>Série géométrique infinie</strong> : si −1 &lt; q &lt; 1, a + aq + aq<sup>2</sup> + … = a ÷ (1 − q). Sinon, elle diverge.</span>
+      <span>• Une série <strong>converge</strong> si ses sommes partielles s'approchent d'un nombre (sa somme) ; sinon elle <strong>diverge</strong>. ½ + ¼ + ⅛ + … = 1.</span>
+      <span>• Des termes qui tendent vers 0 ne suffisent pas : la <strong>série harmonique</strong> 1 + ½ + ⅓ + … diverge (Oresme, vers 1350).</span>
+      <span>• <strong>0,999… = 1</strong>. Des séries donnent π (Leibniz, problème de Bâle : 1 + 1/4 + 1/9 + … = π<sup>2</sup>/6) et e (somme des 1/n!).</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="les-suites.html"><span>← Précédent</span><strong>Les suites</strong></a><a class="next" href="la-derivee.html"><span>Suivant →</span><strong>La dérivée</strong></a></div><div class="tnav-end"><a class="tnav-home" href="maths.html">⌂ Tous les tutoriels de maths</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · Les sommes et les séries<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 14 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+(function () {
+  /* Test hooks (window.__series) :
+     nf(x, d?), fmt(s), uni(s)  -> nombres à la française, balisage « ^ » et « _ » -> HTML ou Unicode
+     fr(n, d), fadd, fmul, fstr(f), fdec(f, k) -> fractions exactes en BigInt ({ n, d } réduites), texte « n/d », écriture décimale (k chiffres, « … » si non exacte)
+     gaussSum(n), gaussPairs(n)  -> étape 1 : n(n+1)/2 et les paires (premier + dernier)
+     arithSum(a, r, n)           -> étape 2 : { last, sum } (entiers)
+     geoTerms(a, q, n), geoSum(a, q, n) -> étape 3 : termes et somme exacts (BigInt)
+     saveCents(t, years)         -> étape 4 : épargne de 50 fr./mois à t % par an (t/12 % par mois), en centimes (BigInt, arrondi au centime)
+     halfPartial(n)              -> étape 5 : { sum, miss } fractions exactes de 1/2 + … + 1/2^n
+     achData()                   -> étape 6 : positions exactes d’Achille et de la tortue
+     partial(q, n), limitQ(q)    -> étape 7 : somme partielle 1 + q + … + q^(n−1), limite exacte 1/(1−q) ou null
+     harmFirst(T), harm(n)       -> étape 8 : premier n tel que 1 + 1/2 + … + 1/n > T ; somme harmonique
+     SER, approx(key, N)         -> étape 9 : séries de Leibniz, de Bâle et de e
+     tfItems, atItems            -> étapes 10 et 12 : cartes des trieurs
+     kochPoints(n), kochStats(n) -> étape 11 : sommets du flocon, périmètre et aire exacts (fractions)
+     quiz                        -> les 8 questions du quiz
+  */
+  var NS = 'http://www.w3.org/2000/svg', NB = ' ', MI = '−';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ci(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+  function log10(x) { return Math.log(x) / Math.LN10; }
+
+  /* ---------- Nombres à la française ---------- */
+  function grp(s) { return s.length > 3 ?s.replace(/\B(?=(\d{3})+(?!\d))/g, NB) : s; }
+  function nf(x, d) {
+    x = Number(x); if (!isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    if (Math.abs(x) >= 1e15) return sci(x, 2);
+    var p = Math.pow(10, d), r = Math.round(x * p) / p;
+    if (Object.is(r, -0) || r === 0) r = 0;
+    var neg = r < 0, s = Math.abs(r).toFixed(d);
+    if (d > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var pr = s.split('.');
+    return (neg ? MI : '') + grp(pr[0]) + (pr[1] ? ',' + pr[1] : '');
+  }
+  function sci(x, d) {
+    if (!x) return '0';
+    var e = Math.floor(log10(Math.abs(x))), m = x / Math.pow(10, e), p = Math.pow(10, d == null ? 2 : d);
+    m = Math.round(m * p) / p; if (Math.abs(m) >= 10) { m /= 10; e++; }
+    return nf(m, d == null ? 2 : d) + ' × 10<sup>' + (e < 0 ? MI + (-e) : e) + '</sup>';
+  }
+
+  /* ---------- Exposants et indices : balisage « ^ » et « _ » ---------- */
+  var SUPU = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', '-': '⁻', '+': '⁺', 'x': 'ˣ', 'n': 'ⁿ', 'k': 'ᵏ' };
+  var SUBU = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', 'n': 'ₙ' };
+  function fmt(s) { return esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(−?\d+|[a-z+])/g, '<sup>$1</sup>').replace(/_(\d+|[a-z])/g, '<sub>$1</sub>'); }
+  function mapU(g, T) { return g.split('').map(function (ch) { return T[ch] || ch; }).join(''); }
+  function uni(s) { return String(s).replace(/\^\{([^}]*)\}/g, function (m, g) { return mapU(g, SUPU); }).replace(/\^(−?\d+|[a-z+])/g, function (m, g) { return mapU(g, SUPU); }).replace(/_(\d+|[a-z])/g, function (m, g) { return mapU(g, SUBU); }); }
+
+  /* ---------- Fractions exactes (BigInt) ---------- */
+  var B0 = BigInt(0), B1 = BigInt(1), B2 = BigInt(2), B10 = BigInt(10);
+  function babs(a) { return a < B0 ? -a : a; }
+  function gcd(a, b) { a = babs(a); b = babs(b); while (b !== B0) { var t = a % b; a = b; b = t; } return a; }
+  function fr(n, d) { n = BigInt(n); d = d == null ? B1 : BigInt(d); if (d < B0) { n = -n; d = -d; } var g = gcd(n, d); if (g === B0) g = B1; return { n: n / g, d: d / g }; }
+  function fadd(a, b) { return fr(a.n * b.d + b.n * a.d, a.d * b.d); }
+  function fsub(a, b) { return fr(a.n * b.d - b.n * a.d, a.d * b.d); }
+  function fmul(a, b) { return fr(a.n * b.n, a.d * b.d); }
+  function fpow(a, k) { var r = fr(1); for (var i = 0; i < k; i++) r = fmul(r, a); return r; }
+  function bgrp(b) { return (b < B0 ? MI : '') + grp(babs(b).toString()); }
+  function fstr(f) { return f.d === B1 ? bgrp(f.n) : bgrp(f.n) + '/' + bgrp(f.d); }
+  function fnum(f) { return Number(f.n) / Number(f.d); }
+  /* écriture décimale avec k chiffres après la virgule (tronquée, « … » si elle continue) */
+  function fdec(f, k) {
+    var neg = f.n < B0, n = babs(f.n), ip = n / f.d, rem = n % f.d, ds = '';
+    for (var i = 0; i < k && rem !== B0; i++) { rem *= B10; ds += (rem / f.d).toString(); rem %= f.d; }
+    return (neg ? MI : '') + grp(ip.toString()) + (ds ? ',' + ds : '') + (rem !== B0 ? '…' : '');
+  }
+
+  /* ---------- Repère SVG (même style que la page sur l’exponentielle et le logarithme) ---------- */
+  var FS = 15;
+  function mk(parent, name, attrs, text) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function niceStep(span, n) { var raw = span / (n || 5), mag = Math.pow(10, Math.floor(log10(raw))), f = raw / mag; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag; }
+  function frame(svg, v) {
+    clear(svg);
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+    var L = v.L != null ? v.L : 40, R = 12, T = v.yl ? 30 : 10, B = v.xl ? 50 : 30;
+    var pw = W - L - R, ph = H - T - B;
+    function X(x) { return L + (x - v.x0) / (v.x1 - v.x0) * pw; }
+    function Y(y) { return T + (v.y1 - y) / (v.y1 - v.y0) * ph; }
+    var cid = svg.id + '-clip';
+    var defs = mk(svg, 'defs', {}), cp = mk(defs, 'clipPath', { id: cid });
+    mk(cp, 'rect', { x: L, y: T, width: pw, height: ph });
+    mk(svg, 'rect', { x: L, y: T, width: pw, height: ph, fill: 'var(--card)', stroke: 'var(--line)' });
+    var i, sx = v.sx || 1, sy = v.sy || 1, lx = v.lx || sx, ly = v.ly || sy, fy = v.fy || function (y) { return nf(y, 2); }, fx = v.fx || function (x) { return nf(x, 2); };
+    for (i = Math.ceil(v.x0 / sx - 1e-9); i * sx <= v.x1 + 1e-9; i++) {
+      var gx = i * sx;
+      mk(svg, 'line', { x1: X(gx), y1: T, x2: X(gx), y2: T + ph, stroke: 'var(--line)', 'stroke-width': 1 });
+      if (!v.noxlab && Math.abs(gx / lx - Math.round(gx / lx)) < 1e-9) mk(svg, 'text', { x: X(gx), y: T + ph + 20, 'text-anchor': 'middle', 'font-size': FS }, fx(gx));
+    }
+    for (i = Math.ceil(v.y0 / sy - 1e-9); i * sy <= v.y1 + 1e-9; i++) {
+      var gy = i * sy;
+      mk(svg, 'line', { x1: L, y1: Y(gy), x2: L + pw, y2: Y(gy), stroke: 'var(--line)', 'stroke-width': 1 });
+      if (Math.abs(gy / ly - Math.round(gy / ly)) < 1e-9) mk(svg, 'text', { x: L - 5, y: Y(gy) + 5, 'text-anchor': 'end', 'font-size': FS }, fy(gy));
+    }
+    if (v.y0 <= 0 && v.y1 >= 0) mk(svg, 'line', { x1: L, y1: Y(0), x2: L + pw, y2: Y(0), stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    if (v.x0 <= 0 && v.x1 >= 0) mk(svg, 'line', { x1: X(0), y1: T, x2: X(0), y2: T + ph, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    if (v.xl) mk(svg, 'text', { x: L + pw, y: H - 6, 'text-anchor': 'end', 'font-size': FS }, v.xl);
+    if (v.yl) mk(svg, 'text', { x: 4, y: 19, 'font-size': FS }, v.yl);
+    var g = mk(svg, 'g', { 'clip-path': 'url(#' + cid + ')' });
+    return { X: X, Y: Y, g: g, v: v, L: L, T: T, pw: pw, ph: ph };
+  }
+  function curvePath(fn, lo, hi, P, n) {
+    var d = '', k = n || 200, started = false;
+    for (var i = 0; i <= k; i++) {
+      var x = lo + (hi - lo) * i / k, y = fn(x);
+      if (!isFinite(y)) { started = false; continue; }
+      y = clamp(y, P.v.y0 - 10 * (P.v.y1 - P.v.y0), P.v.y1 + 10 * (P.v.y1 - P.v.y0));
+      d += (started ? 'L' : 'M') + P.X(x).toFixed(2) + ' ' + P.Y(y).toFixed(2) + ' '; started = true;
+    }
+    return d;
+  }
+  function dot(P, x, y, color, r) { return mk(P.g, 'circle', { cx: P.X(x), cy: P.Y(y), r: r || 6, fill: color, stroke: 'var(--card)', 'stroke-width': 2 }); }
+  function setRange(inp, x) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    x = clamp(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(Math.round(x * 1e6) / 1e6);
+    inp.dispatchEvent(new Event('input'));
+  }
+  /* Boutons − et + à côté des curseurs */
+  Array.prototype.forEach.call(document.querySelectorAll('.pm'), function (b) {
+    b.addEventListener('click', function () { var inp = $(b.getAttribute('data-for')); setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d'))); });
+  });
+  /* Petit constructeur SVG en texte (pour les dérouleurs) */
+  function el(name, attrs, text) { var s = '<' + name; for (var a in attrs) s += ' ' + a + '="' + esc(attrs[a]) + '"'; return s + (text == null ? '/>' : '>' + esc(text) + '</' + name + '>'); }
+
+  /* ---------- Étape 1 : le truc de Gauss ---------- */
+  function gaussSum(n) { return n * (n + 1) / 2; }
+  function gaussPairs(n) { var P = []; for (var i = 1; i <= Math.floor(n / 2); i++) P.push([i, n + 1 - i]); return { pairs: P, middle: n % 2 ? (n + 1) / 2 : null }; }
+  var gsN = $('gsN');
+  function drawGauss() {
+    var n = Math.round(Number(gsN.value)), svg = $('gsSvg'), G = gaussPairs(n);
+    $('gsNOut').textContent = n;
+    clear(svg);
+    var slots = [];
+    if (n <= 10) { for (var i = 1; i <= n; i++) slots.push(i); }
+    else slots = [1, 2, 3, '…', n - 2, n - 1, n];
+    var m = slots.length, x0 = 28, x1 = 372;
+    function SX(j) { return m === 1 ? 200 : x0 + j * (x1 - x0) / (m - 1); }
+    var pos = {}; slots.forEach(function (v, j) { if (v !== '…') pos[v] = SX(j); });
+    var arcs = G.pairs.filter(function (p) { return pos[p[0]] != null && pos[p[1]] != null; }).slice(0, 5);
+    arcs.forEach(function (p, k) {
+      var xa = pos[p[0]], xb = pos[p[1]], h = 70 - k * 13, col = k % 2 ? 'var(--two)' : 'var(--acc)';
+      mk(svg, 'path', { d: 'M' + xa + ' 94 Q ' + ((xa + xb) / 2) + ' ' + (94 - 2 * h) + ' ' + xb + ' 94', fill: 'none', stroke: col, 'stroke-width': 2.5 });
+    });
+    if (arcs.length) mk(svg, 'text', { x: 200, y: 20, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, 'chaque paire = ' + (n + 1));
+    slots.forEach(function (v, j) {
+      var x = SX(j);
+      if (v === '…') { mk(svg, 'text', { x: x, y: 116, 'text-anchor': 'middle', 'font-size': 18 }, '…'); return; }
+      var mid = G.middle === v;
+      mk(svg, 'rect', { x: x - 17, y: 98, width: 34, height: 28, rx: 5, fill: mid ? 'var(--hl)' : 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+      mk(svg, 'text', { x: x, y: 117, 'text-anchor': 'middle', 'font-size': v >= 100 ? 13 : 15, 'font-weight': 600 }, String(v));
+    });
+    var np = G.pairs.length, S = gaussSum(n);
+    var shown = G.pairs.slice(0, 3).map(function (p) { return p[0] + ' + ' + p[1]; }).join(' = ') + ' = ' + (n + 1);
+    var lines = ['<span>' + shown + (np > 3 ? ' = …' : '') + '</span>',
+      '<span>Nombre de paires : ' + np + (G.middle ? ', et le nombre du milieu, ' + G.middle + ', reste seul' : '') + '.</span>'];
+    lines.push(G.middle ? '<span>Somme : ' + np + ' × ' + (n + 1) + ' + ' + G.middle + ' = ' + nf(S, 0) + '</span>' : '<span>Somme : ' + np + ' × ' + (n + 1) + ' = ' + nf(S, 0) + '</span>');
+    lines.push('<span><b>Formule : ' + n + ' × ' + (n + 1) + ' ÷ 2 = ' + nf(S, 0) + '</b></span>');
+    $('gsOut').innerHTML = lines.join('');
+    var vd = $('gsVerdict');
+    if (n === 100) { vd.className = 'verdict yes'; vd.innerHTML = '1 + 2 + … + 100 = 5 050<span>La réponse du petit Gauss : 50 paires de 101.</span>'; }
+    else { vd.className = 'verdict flat'; vd.innerHTML = '1 + 2 + … + ' + n + ' = ' + nf(S, 0) + '<span>' + (G.middle ? 'Avec n impair, le nombre du milieu n’a pas de partenaire, mais la formule n × (n + 1) ÷ 2 marche quand même.' : 'Avance jusqu’à 100 pour retrouver la réponse de Gauss.') + '</span>'; }
+  }
+  gsN.addEventListener('input', drawGauss); drawGauss();
+
+  /* ---------- Étape 2 : somme arithmétique ---------- */
+  function arithSum(a, r, n) { var last = a + (n - 1) * r; return { last: last, sum: n * (a + last) / 2 }; }
+  var arA = $('arA'), arR = $('arR'), arN = $('arN');
+  function drawArith() {
+    var a = Number(arA.value), r = Number(arR.value), n = Number(arN.value), R = arithSum(a, r, n), svg = $('arSvg');
+    $('arAOut').textContent = a; $('arROut').textContent = r; $('arNOut').textContent = n;
+    clear(svg);
+    var L = 30, W = 340, T = 28, Hh = 200, top = a + R.last, sc = Hh / top, cw = W / n;
+    mk(svg, 'rect', { x: L, y: T, width: W, height: Hh, fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    for (var k = 0; k < n; k++) {
+      var t = a + k * r, tc = a + (n - 1 - k) * r, x = L + k * cw, h = t * sc, hc = tc * sc;
+      mk(svg, 'rect', { x: x + 1, y: T + Hh - h, width: cw - 2, height: h, fill: 'var(--acc)', 'fill-opacity': 0.85, stroke: 'var(--ink)', 'stroke-width': 1 });
+      mk(svg, 'rect', { x: x + 1, y: T, width: cw - 2, height: hc, fill: 'var(--two-soft)', stroke: 'var(--two)', 'stroke-width': 1 });
+      if (cw >= 20) {
+        var inside = h >= 22;
+        mk(svg, 'text', { x: x + cw / 2, y: inside ? T + Hh - 7 : T + Hh - h - 5, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, style: inside ? 'fill:var(--card)' : 'fill:var(--acc-ink)' }, String(t));
+      }
+    }
+    mk(svg, 'text', { x: 200, y: 18, 'text-anchor': 'middle', 'font-size': 14, style: 'fill:var(--two)' }, 'copie à l’envers');
+    mk(svg, 'text', { x: 200, y: 254, 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 600 }, n + ' colonnes × (' + a + ' + ' + R.last + ') = ' + nf(n * top, 0));
+    var terms = []; for (k = 0; k < Math.min(n, 15); k++) terms.push(a + k * r);
+    $('arOut').innerHTML = '<span>' + terms.join(' + ') + '</span>' +
+      '<span>Dernier terme : ' + a + ' + (' + n + ' − 1) × ' + r + ' = ' + R.last + '</span>' +
+      '<span>Le rectangle : ' + n + ' × (' + a + ' + ' + R.last + ') = ' + nf(n * top, 0) + '</span>' +
+      '<span><b>Somme = ' + n + ' × (' + a + ' + ' + R.last + ') ÷ 2 = ' + nf(R.sum, 0) + '</b></span>' +
+      (r === 0 ? '<span class="soft">Raison 0 : tous les termes sont égaux, la somme vaut simplement ' + n + ' × ' + a + '.</span>' : '');
+  }
+  [arA, arR, arN].forEach(function (i) { i.addEventListener('input', drawArith); });
+  $('arTheatre').addEventListener('click', function () { arA.value = '20'; arR.value = '2'; setRange(arN, 15); });
+  drawArith();
+
+  /* ---------- Étape 3 : somme géométrique ---------- */
+  function geoTerms(a, q, n) { var T = [], t = BigInt(a), Q = BigInt(q); for (var k = 0; k < n; k++) { T.push(t); t *= Q; } return T; }
+  function geoSum(a, q, n) { var A = BigInt(a), Q = BigInt(q); return A * (Q ** BigInt(n) - B1) / (Q - B1); }
+  var geA = $('geA'), geQ = $('geQ'), geN = $('geN');
+  function drawGeo() {
+    var a = Number(geA.value), q = Number(geQ.value), n = Number(geN.value), T = geoTerms(a, q, n), S = geoSum(a, q, n);
+    $('geAOut').textContent = a; $('geQOut').textContent = q; $('geNOut').textContent = n;
+    var direct = T.reduce(function (s, t) { return s + t; }, B0);
+    $('geChips').innerHTML = T.map(function (t, i) { return (i ? '<span class="arr">+</span>' : '') + '<span class="chip' + (i === n - 1 ? ' last' : '') + '">' + bgrp(t) + '</span>'; }).join('');
+    var svg = $('geSvg'); clear(svg);
+    var x = 20, W = 360, tot = Number(S);
+    T.forEach(function (t, i) {
+      var w = Number(t) / tot * W;
+      mk(svg, 'rect', { x: x, y: 16, width: Math.max(w, 0.5), height: 40, fill: i === n - 1 ? 'var(--two)' : (i % 2 ? 'var(--acc)' : 'var(--acc-soft)'), 'fill-opacity': i === n - 1 ? 0.75 : 1, stroke: 'var(--ink)', 'stroke-width': 1 });
+      if (w > 34) mk(svg, 'text', { x: x + w / 2, y: 41, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600 }, bgrp(t));
+      x += w;
+    });
+    var lastShare = Number(T[n - 1]) / tot;
+    mk(svg, 'text', { x: 200, y: 82, 'text-anchor': 'middle', 'font-size': 15 }, 'le dernier terme ≈ ' + nf(100 * lastShare, 0) + ' % du total');
+    var Qn = BigInt(q) ** BigInt(n);
+    $('geOut').innerHTML = '<span>Addition directe : ' + bgrp(direct) + '</span>' +
+      '<span><b>Formule : ' + a + ' × (' + q + '<sup>' + n + '</sup> − 1) ÷ (' + q + ' − 1) = ' + a + ' × (' + bgrp(Qn) + ' − 1) ÷ ' + (q - 1) + ' = ' + bgrp(S) + '</b></span>' +
+      '<span class="c-ok">' + (direct === S ? '✓ Les deux calculs donnent le même résultat.' : 'Différence ?!') + '</span>' +
+      (q === 2 && a === 1 ? '<span class="soft">Avec a = 1 et q = 2 : la somme vaut 2<sup>' + n + '</sup> − 1 = « le terme suivant moins 1 ».</span>' : '<span class="soft">Le dernier terme pèse lourd : quand on multiplie, c’est toujours le dernier qui domine.</span>');
+  }
+  [geA, geQ, geN].forEach(function (i) { i.addEventListener('input', drawGeo); });
+  drawGeo();
+  function chess() { return bgrp(B2 ** BigInt(64) - B1); }
+  $('chessTxt').innerHTML += ' Soit exactement <strong>' + chess() + '</strong> grains.';
+
+  /* ---------- Étape 4 : épargne mensuelle ---------- */
+  /* t en %, multiple de 0,5 : q = 1 + t/1200 = (2400 + p)/2400 avec p = 2t. Somme = 50 × (N^m − D^m) / (D^(m−1) × p). */
+  function saveCents(t, years) {
+    var m = Math.round(years * 12), p = BigInt(Math.round(t * 2)), D = BigInt(2400), N = D + p;
+    if (p === B0) return BigInt(5000 * m);
+    var num = BigInt(5000) * (N ** BigInt(m) - D ** BigInt(m)), den = D ** BigInt(m - 1) * p;
+    return (B2 * num + den) / (B2 * den);
+  }
+  function chf(c) { var neg = c < B0; c = babs(c); var s = (c / BigInt(100)).toString(), r = (c % BigInt(100)).toString(); return (neg ? MI : '') + grp(s) + ',' + (r.length < 2 ? '0' + r : r) + ' fr.'; }
+  function saveFloat(t, months) { var q = 1 + t / 1200; return 50 * (Math.pow(q, months) - 1) / (q - 1); }
+  var svT = $('svT'), svY = $('svY');
+  function drawSave() {
+    var t = Number(svT.value), Yr = Number(svY.value), m = Yr * 12, C = saveCents(t, Yr), dep = BigInt(5000 * m), q = 1 + t / 1200;
+    $('svTOut').textContent = nf(t, 1); $('svYOut').textContent = Yr;
+    var top = saveFloat(t, m) * 1.12, sy = niceStep(top, 5);
+    var P = frame($('svSvg'), { x0: 0, x1: Yr, y0: 0, y1: top, sx: niceStep(Yr, 5), sy: sy, L: 66, xl: 'années', yl: 'fr. sur le compte', fy: function (y) { return nf(y, 0); } });
+    mk(P.g, 'path', { d: curvePath(function (x) { return 600 * x; }, 0, Yr, P, 2), fill: 'none', stroke: 'var(--two)', 'stroke-width': 3, 'stroke-dasharray': '8 5' });
+    mk(P.g, 'path', { d: curvePath(function (x) { return saveFloat(t, 12 * x); }, 0, Yr, P), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5 });
+    dot(P, Yr, saveFloat(t, m), 'var(--acc)', 7); dot(P, Yr, 600 * Yr, 'var(--two)', 6);
+    $('svOut').innerHTML = '<span>Raison : q = 1 + ' + nf(t, 1) + ' ÷ 1 200 = ' + nf(q, 6) + ' ; nombre de mois : m = ' + m + '</span>' +
+      '<span class="c-two">Sans intérêts (pointillés) : ' + m + ' × 50 = ' + chf(dep) + '</span>' +
+      '<span class="c-acc">Avec intérêts : 50 × (q<sup>' + m + '</sup> − 1) ÷ (q − 1) = ' + chf(C) + '</span>' +
+      '<span><b>Les intérêts t’ont rapporté ' + chf(C - dep) + '</b></span>' +
+      '<span class="soft">Le premier versement a été multiplié ' + (m - 1) + ' fois par q, le dernier jamais.</span>';
+  }
+  svT.addEventListener('input', drawSave); svY.addEventListener('input', drawSave); drawSave();
+
+  /* ---------- Étape 5 : le carré rempli moitié par moitié ---------- */
+  function halfPartial(n) { var D = B2 ** BigInt(n); return { sum: fr(D - B1, D), miss: fr(B1, D) }; }
+  var hfN = $('hfN');
+  function drawHalf() {
+    var n = Number(hfN.value), svg = $('hfSvg'), H = halfPartial(n);
+    $('hfNOut').textContent = n;
+    clear(svg);
+    var x = 10, y = 10, w = 300, h = 300;
+    mk(svg, 'rect', { x: 10, y: 10, width: 300, height: 300, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 2 });
+    for (var k = 1; k <= n; k++) {
+      var px, py, pw, ph;
+      if (k % 2) { px = x; py = y; pw = w / 2; ph = h; x += w / 2; w /= 2; }
+      else { px = x; py = y; pw = w; ph = h / 2; y += h / 2; h /= 2; }
+      mk(svg, 'rect', { x: px, y: py, width: pw, height: ph, fill: k % 2 ? 'var(--acc)' : 'var(--acc-soft)', 'fill-opacity': k % 2 ? 0.8 : 1, stroke: 'var(--ink)', 'stroke-width': k < 10 ? 1.5 : 0.6 });
+      if (k <= 6) mk(svg, 'text', { x: px + pw / 2, y: py + ph / 2 + 6, 'text-anchor': 'middle', 'font-size': k <= 3 ? 18 : k <= 5 ? 14 : 12, 'font-weight': 600, style: k % 2 ? 'fill:var(--card)' : 'fill:var(--acc-ink)' }, '1/' + Math.pow(2, k));
+    }
+    if (n >= 1) mk(svg, 'rect', { x: x, y: y, width: w, height: h, fill: 'var(--red-soft)', stroke: 'var(--red)', 'stroke-width': n < 10 ? 2 : 1.2, 'stroke-dasharray': n < 8 ? '5 3' : 'none' });
+    if (n >= 1 && n <= 4) mk(svg, 'text', { x: x + w / 2, y: y + h / 2 + 5, 'text-anchor': 'middle', 'font-size': n <= 3 ? 15 : 12, style: 'fill:var(--red)' }, 'manque');
+    var terms = [];
+    for (k = 1; k <= Math.min(n, 5); k++) terms.push('1/' + Math.pow(2, k));
+    var line = n === 0 ? 'Rien n’est colorié : la somme vaut 0.' : terms.join(' + ') + (n > 5 ? ' + … + 1/' + bgrp(B2 ** BigInt(n)) : '');
+    $('hfOut').innerHTML = '<span>' + line + '</span>' +
+      '<span><b>Somme partielle = ' + fstr(H.sum) + ' = ' + fdec(H.sum, 22) + '</b></span>' +
+      '<span class="c-red">Il manque 1/2<sup>' + n + '</sup> = ' + fstr(H.miss) + ' = ' + fdec(H.miss, 22) + '</span>';
+    var vd = $('hfVerdict');
+    if (n < 10) vd.innerHTML = 'Il manque toujours un morceau.<span>Il a exactement la taille du dernier morceau colorié. Continue avec + : il devient vite minuscule.</span>';
+    else vd.innerHTML = 'Le manque est devenu plus petit qu’un millième.<span>Avec ' + n + ' morceaux, il manque 1/' + bgrp(B2 ** BigInt(n)) + '. On ne le voit plus, mais il n’est pas nul : seule la somme infinie vaut exactement 1.</span>';
+  }
+  hfN.addEventListener('input', drawHalf); drawHalf();
+
+  /* ---------- Moteur « pas à pas » (comme dans la page sur l’exponentielle et le logarithme) ---------- */
+  function makeStepper(o) {
+    var idx = 0;
+    function render() {
+      var S = o.get(); idx = ci(idx, S.length);
+      var st = S[idx], last = idx === S.length - 1;
+      $(o.id + 'Pos').textContent = 'Étape ' + (idx + 1) + ' / ' + S.length;
+      $(o.id + 'Vis').innerHTML = st.vis;
+      var say = $(o.id + 'Say');
+      say.className = 'fbk say ' + (st.done ? 'ok' : 'info');
+      say.innerHTML = (st.done ? '<strong>' + (o.doneTitle || 'Terminé !') + '</strong>' : '') + '<span>' + st.say + '</span>';
+      $(o.id + 'Prev').disabled = idx === 0;
+      $(o.id + 'Next').disabled = last;
+      $(o.id + 'Next').style.display = last ? 'none' : '';
+    }
+    $(o.id + 'Prev').addEventListener('click', function () { idx--; render(); });
+    $(o.id + 'Next').addEventListener('click', function () { idx++; render(); });
+    $(o.id + 'Reset').addEventListener('click', function () { idx = 0; render(); });
+    render();
+    return { render: render, restart: function () { idx = 0; render(); } };
+  }
+
+  /* ---------- Étape 6 : Achille et la tortue ---------- */
+  var ACK = 6;
+  function achData() {
+    var D = [], A = fr(0), gap = fr(100), time = fr(0);
+    for (var k = 0; k <= ACK; k++) {
+      D.push({ k: k, A: A, T: fadd(A, gap), gap: gap, time: time });
+      time = fadd(time, fmul(gap, fr(1, 5)));
+      A = fadd(A, gap); gap = fmul(gap, fr(1, 10));
+    }
+    return D;
+  }
+  var ACH = achData(), ALIM = fr(1000, 9), TLIM = fr(200, 9);
+  function achSvg(st, showLim) {
+    function X(m) { return 20 + m / 120 * 360; }
+    var s = '<svg viewBox="0 0 400 130" role="img" aria-label="Positions d’Achille et de la tortue sur la piste">';
+    s += el('line', { x1: X(0), y1: 96, x2: X(120), y2: 96, stroke: 'var(--ink)', 'stroke-width': 2 });
+    for (var m = 0; m <= 120; m += 20) { s += el('line', { x1: X(m), y1: 90, x2: X(m), y2: 102, stroke: 'var(--ink)', 'stroke-width': 1.5 }); s += el('text', { x: X(m), y: 122, 'text-anchor': 'middle', 'font-size': 14 }, String(m)); }
+    if (showLim) { s += el('line', { x1: X(1000 / 9), y1: 14, x2: X(1000 / 9), y2: 104, stroke: 'var(--red)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' }); }
+    for (var j = 0; j < st.k; j++) s += el('circle', { cx: X(fnum(ACH[j].A)), cy: 96, r: 3, fill: 'var(--acc)' });
+    var xa = X(fnum(st.A)), xt = X(fnum(st.T));
+    s += el('circle', { cx: xa, cy: 66, r: 10, fill: 'var(--acc)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += el('text', { x: xa, y: 71, 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 600, style: 'fill:var(--card)' }, 'A');
+    s += el('rect', { x: xt - 9, y: 32, width: 18, height: 18, rx: 6, fill: 'var(--two)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += el('text', { x: xt, y: 46, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 600, style: 'fill:var(--card)' }, 'T');
+    s += el('text', { x: 20, y: 20, 'font-size': 14, style: 'fill:var(--ink-soft)' }, 'mètres');
+    return s + '</svg>';
+  }
+  function achSteps() {
+    var S = [];
+    ACH.forEach(function (st, k) {
+      var vis = achSvg(st, k >= 3) + '<div class="chain"><span class="chip">Achille : ' + fdec(st.A, 6) + ' m</span><span class="chip goal">tortue : ' + fdec(st.T, 6) + ' m</span><span class="badge">écart : ' + fdec(st.gap, 6) + ' m</span></div>';
+      var say;
+      if (k === 0) say = 'Départ : Achille est au mètre 0, la tortue au mètre 100. Achille court 10 fois plus vite qu’elle.';
+      else {
+        var prev = ACH[k - 1];
+        say = 'Achille court ' + fdec(prev.gap, 6) + ' m en ' + fdec(fmul(prev.gap, fr(1, 5)), 6) + ' s, jusqu’à l’endroit où était la tortue. Pendant ce temps, elle avance de ' + fdec(st.gap, 6) + ' m (10 fois moins). Temps total : ' + fdec(st.time, 6) + ' s.';
+        if (k >= 3) say += ' La ligne rouge pointillée marque 111,1… m : Achille s’en approche sans la dépasser… pour l’instant.';
+      }
+      S.push({ vis: vis, say: say });
+    });
+    var fin = { k: ACK + 1, A: ALIM, T: ALIM, gap: fr(0), time: TLIM };
+    S.push({ done: true, vis: achSvg(fin, true) + '<div class="big">100 + 10 + 1 + 0,1 + … = ' + fstr(ALIM) + ' ≈ ' + nf(fnum(ALIM), 2) + ' m</div><div class="big">20 + 2 + 0,2 + … = ' + fstr(TLIM) + ' ≈ ' + nf(fnum(TLIM), 2) + ' s</div>',
+      say: 'Les distances forment une série géométrique de raison 1/10 : 100 ÷ (1 − 1/10) = 1 000/9 m. Les durées aussi : 20 ÷ (1 − 1/10) = 200/9 s. Une infinité d’étapes, mais un temps fini : après environ 22,2 s, Achille rattrape la tortue, puis la dépasse. Vérification : 5 × 200/9 = 1 000/9 et 100 + 0,5 × 200/9 = 1 000/9.' });
+    return S;
+  }
+  var ACS = achSteps();
+  makeStepper({ id: 'ac', doneTitle: 'Rattrapée !', get: function () { return ACS; } });
+
+  /* ---------- Étape 7 : converge ou diverge ? ---------- */
+  function partial(q, n) { var s = 0, t = 1; for (var k = 0; k < n; k++) { s += t; t *= q; } return s; }
+  function limitQ(q) { var k = Math.round(q * 10); return Math.abs(k) < 10 ? fr(10, 10 - k) : null; }
+  var cvQ = $('cvQ'), CVN = 25;
+  function drawCv() {
+    var q = Math.round(Number(cvQ.value) * 10) / 10, lim = limitQ(q), S = [];
+    $('cvQOut').textContent = nf(q, 1);
+    for (var n = 1; n <= CVN; n++) S.push(partial(q, n));
+    var mx = Math.max.apply(null, S.concat(lim ? [fnum(lim)] : [])), mn = Math.min.apply(null, S.concat([0]));
+    var top = mx * 1.15 + 0.1, bot = mn < 0 ? mn * 1.2 : 0, sy = niceStep(top - bot, 5);
+    var P = frame($('cvSvg'), { x0: 0, x1: CVN, y0: bot, y1: top, sx: 5, sy: sy, L: 52, xl: 'nombre de termes', yl: 'somme partielle', fy: function (y) { return nf(y, 2); } });
+    if (lim) {
+      mk(P.g, 'line', { x1: P.X(0), y1: P.Y(fnum(lim)), x2: P.X(CVN), y2: P.Y(fnum(lim)), stroke: 'var(--ok)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+      mk(P.g, 'text', { x: P.X(CVN) - 4, y: P.Y(fnum(lim)) - 6, 'text-anchor': 'end', 'font-size': 14, style: 'fill:var(--ok)' }, 'limite ' + fstr(lim));
+    }
+    var pts = S.map(function (s, i) { return P.X(i + 1).toFixed(1) + ',' + P.Y(s).toFixed(1); });
+    mk(P.g, 'polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-opacity': 0.6 });
+    S.forEach(function (s, i) { dot(P, i + 1, s, 'var(--acc)', 4.5); });
+    var tt = [1, q, q * q, q * q * q].map(function (v) { return nf(v, 3); });
+    $('cvOut').innerHTML = '<span>Série : ' + tt.join(' + ').replace(/\+ −/g, '− ') + ' + …</span>' +
+      '<span>S<sub>5</sub> ≈ ' + nf(S[4], 4) + ' ; S<sub>10</sub> ≈ ' + nf(S[9], 4) + ' ; S<sub>25</sub> ≈ ' + nf(S[24], 4) + '</span>';
+    var vd = $('cvVerdict');
+    if (lim) {
+      vd.className = 'verdict yes';
+      vd.innerHTML = 'q = ' + nf(q, 1) + ' : la série converge.<span>Les sommes partielles s’approchent de 1 ÷ (1 − ' + (q < 0 ? '(' + nf(q, 1) + ')' : nf(q, 1)) + ') = ' + fstr(lim) + (lim.d !== B1 ? ' ≈ ' + nf(fnum(lim), 4) : '') + '.' + (q < 0 ? ' Comme q est négatif, les termes changent de signe : les sommes font des zigzags de plus en plus petits autour de la limite.' : q === 0 ? ' Avec q = 0, seul le premier terme compte.' : '') + '</span>';
+    } else {
+      vd.className = 'verdict no';
+      vd.innerHTML = 'q = ' + nf(q, 1) + ' : la série diverge.<span>' + (q === 1 ? '1 + 1 + 1 + … : on ajoute 1 à chaque fois, les sommes partielles valent 1, 2, 3… sans fin.' : 'Les termes grandissent : les sommes partielles explosent (S<sub>25</sub> ≈ ' + nf(S[24], 0) + ').') + '</span>';
+    }
+  }
+  cvQ.addEventListener('input', drawCv); drawCv();
+
+  /* ---------- Étape 8 : la série harmonique ---------- */
+  function harm(n) { var s = 0; for (var k = n; k >= 1; k--) s += 1 / k; return s; }
+  function harmFirst(T) { var s = 0, n = 0; while (s <= T && n < 1e8) { n++; s += 1 / n; } return n; }
+  var OR = [
+    { g: '1', n: 1, b: '1', say: 'On part du premier terme : 1. La somme vaut déjà au moins 1.' },
+    { g: '½', n: 2, b: '1,5', say: 'On ajoute ½. Somme : 1,5. Avec 2 termes, on dépasse 1 + 1/2.' },
+    { g: '(⅓ + ¼)', n: 4, b: '2', say: 'Paquet de 2 termes : ⅓ est plus grand que ¼, donc ⅓ + ¼ &gt; ¼ + ¼ = ½. Avec 4 termes, on dépasse 2.' },
+    { g: '(1/5 + 1/6 + 1/7 + 1/8)', n: 8, b: '2,5', say: 'Paquet de 4 termes, chacun au moins égal à 1/8 : la somme du paquet est au moins 4 × 1/8 = ½. Avec 8 termes, on dépasse 2,5.' },
+    { g: '(1/9 + … + 1/16)', n: 16, b: '3', say: 'Paquet de 8 termes, chacun au moins égal à 1/16 : au moins 8 × 1/16 = ½. Avec 16 termes, on dépasse 3.' },
+    { g: '(1/17 + … + 1/32)', n: 32, b: '3,5', say: 'Paquet de 16 termes, chacun au moins 1/32 : encore au moins ½. Avec 32 termes, on dépasse 3,5.' }
+  ];
+  function orSteps() {
+    var S = OR.map(function (o, i) {
+      var chips = OR.slice(0, i + 1).map(function (p, j) { return (j ? '<span class="arr">+</span>' : '') + '<span class="chip' + (j === i ? ' last' : '') + '">' + p.g + '</span>'; }).join('');
+      return { vis: '<div class="chain">' + chips + '</div><div><span class="badge">' + o.n + ' terme' + (o.n > 1 ? 's' : '') + ' : somme ≥ ' + o.b + '</span> <span class="step-n">(vraie valeur ≈ ' + nf(harm(o.n), 3) + ')</span></div>', say: o.say };
+    });
+    S.push({ done: true, vis: '<div class="big">2<sup>k</sup> termes → somme ≥ 1 + k/2</div><div class="chain"><span class="chip">2<sup>10</sup> = 1 024 termes : ≥ 6</span><span class="chip">2<sup>20</sup> ≈ 1 million : ≥ 11</span><span class="chip goal">2<sup>198</sup> termes : ≥ 100</span></div>',
+      say: 'Chaque nouveau paquet, deux fois plus long que le précédent, vaut au moins ½. On peut ajouter autant de ½ qu’on veut : la somme dépasse n’importe quel nombre. La série harmonique <strong>diverge</strong>. C’est l’argument de Nicole Oresme, vers 1350.' });
+    return S;
+  }
+  makeStepper({ id: 'or', doneTitle: 'Divergence prouvée !', get: orSteps });
+
+  var HMT = [2, 3, 4, 5, 6, 7, 8, 10], hmCur = 3, HMAX = 20000, HC = [0];
+  (function () { var s = 0; for (var k = 1; k <= HMAX; k++) { s += 1 / k; HC.push(s); } })();
+  function hmButtons() { $('hmBtns').innerHTML = '<span class="step-n">Dépasser :</span>' + HMT.map(function (t) { return '<button type="button" data-t="' + t + '" aria-pressed="' + (t === hmCur ? 'true' : 'false') + '">' + t + '</button>'; }).join(''); }
+  function drawHm() {
+    var T = hmCur, n = harmFirst(T);
+    var P = frame($('hmSvg'), { x0: 0, x1: 4.4, y0: 0, y1: 11, sx: 1, sy: 1, ly: 2, L: 40, xl: 'nombre de termes', yl: 'somme', fx: function (x) { return nf(Math.pow(10, x), 0); }, fy: function (y) { return nf(y, 0); } });
+    var d = '', first = true;
+    for (var i = 0; i <= 300; i++) { var lx = 4.3 * i / 300, k = Math.max(1, Math.round(Math.pow(10, lx))); d += (first ? 'M' : 'L') + P.X(log10(k)).toFixed(1) + ' ' + P.Y(HC[k]).toFixed(1) + ' '; first = false; }
+    mk(P.g, 'path', { d: d, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3 });
+    mk(P.g, 'line', { x1: P.X(0), y1: P.Y(T), x2: P.X(4.4), y2: P.Y(T), stroke: 'var(--two)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+    mk(P.g, 'line', { x1: P.X(log10(n)), y1: P.Y(0), x2: P.X(log10(n)), y2: P.Y(T), stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    dot(P, log10(n), HC[n], 'var(--two)', 7);
+    var sec = n, hh = Math.floor(sec / 3600), mm = Math.floor((sec % 3600) / 60), ss = sec % 60;
+    var dur = (hh ? hh + ' h ' : '') + (hh || mm ? mm + ' min ' : '') + ss + ' s';
+    $('hmOut').innerHTML = '<span><b>Il faut ' + nf(n, 0) + ' termes pour dépasser ' + T + '.</b></span>' +
+      '<span>Avec ' + nf(n - 1, 0) + ' termes : ' + nf(HC[n - 1], 5) + ' ; avec ' + nf(n, 0) + ' termes : ' + nf(HC[n], 5) + '</span>' +
+      '<span class="soft">À un terme par seconde : ' + dur + '. Pour dépasser 20, il en faudrait 272 400 600 (plus de 8 ans).</span>';
+  }
+  $('hmBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; hmCur = Number(b.getAttribute('data-t')); hmButtons(); drawHm(); });
+  hmButtons(); drawHm();
+
+  /* ---------- Étape 9 : des séries pour π et e ---------- */
+  function fact(k) { var f = 1; for (var i = 2; i <= k; i++) f *= i; return f; }
+  var SER = {
+    leib: { b: 'Leibniz → π', name: 'π', val: Math.PI, Ns: [1, 2, 3, 4, 5, 10, 20, 50, 100, 1000, 10000, 100000], y0: 2.6, y1: 4.2, sy: 0.2, ly: 0.4,
+      f: function (N) { var s = 0; for (var k = 0; k < N; k++) s += (k % 2 ? -1 : 1) / (2 * k + 1); return 4 * s; }, how: '4 × (1 − 1/3 + 1/5 − …)' },
+    bale: { b: 'Bâle → π', name: 'π', val: Math.PI, Ns: [1, 2, 3, 4, 5, 10, 20, 50, 100, 1000, 10000, 100000], y0: 2.4, y1: 3.4, sy: 0.1, ly: 0.2,
+      f: function (N) { var s = 0; for (var k = N; k >= 1; k--) s += 1 / (k * k); return Math.sqrt(6 * s); }, how: '√(6 × (1 + 1/4 + 1/9 + …))' },
+    e: { b: 'Somme des 1/n! → e', name: 'e', val: Math.E, Ns: [1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 15, 18], y0: 0.8, y1: 3, sy: 0.2, ly: 0.4,
+      f: function (N) { var s = 0; for (var k = 0; k < N; k++) s += 1 / fact(k); return s; }, how: '1 + 1/1! + 1/2! + 1/3! + …' }
+  };
+  function approx(key, N) { return SER[key].f(N); }
+  function goodDigits(a, v) { var sa = a.toFixed(12), sv = v.toFixed(13).slice(0, -1), k = 0; var i = sv.indexOf('.') + 1; if (sa.slice(0, i) !== sv.slice(0, i)) return 0; while (i + k < sa.length && sa[i + k] === sv[i + k]) k++; return k; }
+  var psKey = 'leib', psI = $('psI');
+  function psButtons() { $('psBtns').innerHTML = Object.keys(SER).map(function (k) { return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === psKey ? 'true' : 'false') + '">' + SER[k].b + '</button>'; }).join(''); }
+  function drawPs() {
+    var S = SER[psKey], i = ci(psI.value, S.Ns.length), N = S.Ns[i], a = approx(psKey, N), err = Math.abs(a - S.val);
+    $('psIOut').textContent = nf(N, 0);
+    var P = frame($('psSvg'), { x0: -0.5, x1: S.Ns.length - 0.5, y0: S.y0, y1: S.y1, sx: 1, sy: S.sy, ly: S.ly, L: 46, noxlab: true, yl: 'valeur', fy: function (y) { return nf(y, 1); } });
+    mk(P.g, 'line', { x1: P.X(-0.5), y1: P.Y(S.val), x2: P.X(S.Ns.length), y2: P.Y(S.val), stroke: 'var(--two)', 'stroke-width': 2, 'stroke-dasharray': '6 4' });
+    mk(P.g, 'text', { x: P.X(-0.3), y: P.Y(S.val) - 7, 'font-size': 15, 'font-weight': 600, style: 'fill:var(--two)' }, S.name + ' ≈ ' + nf(S.val, 5));
+    var pts = [];
+    for (var j = 0; j <= i; j++) pts.push(P.X(j).toFixed(1) + ',' + P.Y(clamp(approx(psKey, S.Ns[j]), S.y0 - 1, S.y1 + 1)).toFixed(1));
+    if (pts.length > 1) mk(P.g, 'polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2 });
+    for (j = 0; j <= i; j++) dot(P, j, approx(psKey, S.Ns[j]), 'var(--acc)', j === i ? 7 : 4.5);
+    [0, 4, 8, 11].forEach(function (j) { if (j < S.Ns.length) mk($('psSvg'), 'text', { x: P.X(j), y: P.T + P.ph + 20, 'text-anchor': 'middle', 'font-size': 14 }, nf(S.Ns[j], 0)); });
+    var gd = goodDigits(a, S.val);
+    $('psOut').innerHTML = '<span>' + S.how + ', avec ' + nf(N, 0) + ' terme' + (N > 1 ? 's' : '') + '</span>' +
+      '<span><b>Approximation : ' + nf(a, 10) + '</b></span>' +
+      '<span>Vraie valeur : ' + S.name + ' = ' + nf(S.val, 10) + '…</span>' +
+      '<span class="c-two">Écart : ' + (err < 1e-4 ? sci(err, 1) : nf(err, 5)) + ' — ' + gd + ' décimale' + (gd > 1 ? 's' : '') + ' juste' + (gd > 1 ? 's' : '') + '</span>' +
+      '<span class="soft">' + (psKey === 'leib' ? 'Très lent : il faut environ 10 fois plus de termes pour gagner une décimale.' : psKey === 'bale' ? 'Lent aussi : l’écart est d’environ 1 ÷ (nombre de termes).' : 'Très rapide : les factorielles grandissent si vite que chaque terme apporte environ une décimale de plus.') + '</span>';
+  }
+  psI.addEventListener('input', drawPs);
+  $('psBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; psKey = b.getAttribute('data-k'); psButtons(); drawPs(); });
+  psButtons(); drawPs();
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels.
+     Si un item a sa propre liste o (options), elle remplace les boutons communs.
+     Si un item a un objet bad, l’explication de la mauvaise réponse choisie s’ajoute.
+     Les textes passent par fmt() pour afficher les exposants. ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + fmt(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + fmt(name(it.a)) + '.') + '</strong>' + (!ok && it.bad && it.bad[a] ? '<span>Ton choix : ' + fmt(it.bad[a]) + '</span>' : '') + '<span>' + fmt(it.why) + '</span>';
+      }
+      var s = o.score(ans), last = idx === o.items.length - 1, left = s.total - s.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + s.total;
+      $(o.pos).textContent = s.answered ? 'Bonnes réponses : ' + s.correct + ' sur ' + s.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = s.correct / s.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + s.correct + ' / ' + s.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = ci(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = ci(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+  }
+  function scorer(items) {
+    return function (ans) { var correct = 0, answered = 0; items.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: items.length }; };
+  }
+
+  /* ---------- Étape 10 : vrai ou faux ? ---------- */
+  var V = 'Vrai', F = 'Faux';
+  var TF = [
+    { k: 'nines', s: '0,999… = 1', a: V, why: 'Exactement égaux : 0,999… = 9/10 + 9/100 + … = (9/10) ÷ (1 − 1/10) = 1.', bad: { 'Faux': 'il n’y a aucun nombre entre 0,999… et 1 : ce sont deux écritures du même nombre.' } },
+    { k: 'inf', s: 'Une somme d’une infinité de nombres positifs est toujours infinie.', a: F, why: 'Contre-exemple : 1/2 + 1/4 + 1/8 + … = 1.', bad: { 'Vrai': 'si les nombres rapetissent assez vite, la somme peut rester finie (le carré de l’étape 5).' } },
+    { k: 'half', s: '1/2 + 1/4 + 1/8 + 1/16 + … = 1', a: V, why: 'Série géométrique : a = 1/2, q = 1/2, somme = (1/2) ÷ (1/2) = 1.' },
+    { k: 'zero', s: 'Si les termes deviennent de plus en plus petits (vers 0), la somme infinie est forcément finie.', a: F, why: 'La série harmonique 1 + 1/2 + 1/3 + … a des termes qui tendent vers 0, et pourtant elle diverge.', bad: { 'Vrai': 'c’est le piège classique ! Pense à l’argument d’Oresme : des paquets qui valent chacun au moins 1/2.' } },
+    { k: 'ones', s: '1 + 1 + 1 + 1 + … converge.', a: F, why: 'Les sommes partielles valent 1, 2, 3, 4… : elles grandissent sans limite. C’est la série géométrique avec q = 1.' },
+    { k: 'tenth', s: '0,1 + 0,01 + 0,001 + … = 1/9', a: V, why: '0,111… = (1/10) ÷ (1 − 1/10) = (1/10) ÷ (9/10) = 1/9. Vérifie : 1 ÷ 9 = 0,111…' },
+    { k: 'achille', s: 'Achille ne rattrape jamais la tortue, car il y a une infinité d’étapes.', a: F, why: 'Les durées 20 + 2 + 0,2 + … s forment une série convergente : 200/9 s ≈ 22,2 s. Après, il la dépasse.', bad: { 'Vrai': 'c’est ce que disait Zénon, mais une infinité d’étapes peut durer un temps fini.' } },
+    { k: 'pow2', s: '1 + 2 + 4 + 8 + … converge, puisque la règle est simple.', a: F, why: 'q = 2 : les termes grandissent, la somme explose. Une série géométrique converge seulement si −1 < q < 1.' },
+    { k: 'third', s: '0,333… est exactement égal à 1/3.', a: V, why: '3/10 + 3/100 + … = (3/10) ÷ (9/10) = 1/3. Ce n’est pas une valeur approchée : avec une infinité de 3, c’est exact.' },
+    { k: 'leib', s: '1 − 1/3 + 1/5 − 1/7 + … = π/4', a: V, why: 'C’est la série de Leibniz (connue avant lui en Inde, à l’école de Madhava). Elle converge, mais très lentement.' },
+    { k: 'harm100', s: '1 + 1/2 + 1/3 + 1/4 + … finit par dépasser 100, si on prend assez de termes.', a: V, why: 'Elle diverge : elle dépasse n’importe quel nombre. Mais pour 100, il faut un nombre astronomique de termes (plus de 10^{43}).', bad: { 'Faux': 'elle grandit très lentement, mais sans limite (argument d’Oresme).' } },
+    { k: 'basel', s: '1 + 1/4 + 1/9 + 1/16 + … = π^2/6', a: V, why: 'C’est le problème de Bâle, résolu par Euler en 1734 : π^2/6 ≈ 1,6449.' }
+  ];
+  var tfScore = scorer(TF);
+  makeSorter({ items: TF, names: null, order: [V, F], btns: 'tfBtns', card: 'tfCard', pos: 'tfPos', out: 'tfOut', score_: 'tfScore', prev: 'tfPrev', next: 'tfNext', reset: 'tfReset', word: 'Question', score: tfScore,
+    cardHtml: function (it) { return '<span class="ask">Vrai ou faux ?</span><span class="expr">' + fmt(it.s) + '</span>'; } });
+
+  /* ---------- Étape 11 : flocon de Koch ---------- */
+  function kochPoints(n) {
+    var h = Math.sqrt(3) / 2, P = [[0.5, 0], [1, h], [0, h]];
+    var c = Math.cos(-Math.PI / 3), s = Math.sin(-Math.PI / 3);
+    for (var it = 0; it < n; it++) {
+      var Q = [];
+      for (var i = 0; i < P.length; i++) {
+        var A = P[i], Bp = P[(i + 1) % P.length], dx = (Bp[0] - A[0]) / 3, dy = (Bp[1] - A[1]) / 3;
+        var p1 = [A[0] + dx, A[1] + dy], p3 = [A[0] + 2 * dx, A[1] + 2 * dy];
+        var p2 = [p1[0] + dx * c - dy * s, p1[1] + dx * s + dy * c];
+        Q.push(A, p1, p2, p3);
+      }
+      P = Q;
+    }
+    return P;
+  }
+  function polyArea(P) { var s = 0; for (var i = 0; i < P.length; i++) { var a = P[i], b = P[(i + 1) % P.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2; }
+  function kochStats(n) {
+    return { sides: 3 * Math.pow(4, n), perim: fmul(fr(3), fpow(fr(4, 3), n)), area: fsub(fr(8, 5), fmul(fr(3, 5), fpow(fr(4, 9), n))) };
+  }
+  var kcN = $('kcN');
+  function drawKoch() {
+    var n = Number(kcN.value), svg = $('kcSvg'), P = kochPoints(n), K = kochStats(n);
+    $('kcNOut').textContent = n;
+    clear(svg);
+    var sc = 300, ox = 50, oy = 18;
+    var tri = kochPoints(0).map(function (p) { return (ox + p[0] * sc).toFixed(1) + ',' + (oy + p[1] * sc).toFixed(1); }).join(' ');
+    mk(svg, 'polygon', { points: P.map(function (p) { return (ox + p[0] * sc).toFixed(2) + ',' + (oy + p[1] * sc).toFixed(2); }).join(' '), fill: 'var(--acc-soft)', stroke: 'var(--acc)', 'stroke-width': n >= 4 ? 1.2 : 2, 'stroke-linejoin': 'round' });
+    mk(svg, 'polygon', { points: tri, fill: 'none', stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    $('kcOut').innerHTML = '<span>Nombre de côtés : 3 × 4<sup>' + n + '</sup> = ' + nf(K.sides, 0) + '</span>' +
+      '<span class="c-red">Périmètre (côté de départ = 1) : 3 × (4/3)<sup>' + n + '</sup> = ' + fstr(K.perim) + ' ≈ ' + nf(fnum(K.perim), 3) + '</span>' +
+      '<span class="c-acc">Aire : ' + fstr(K.area) + ' ≈ ' + nf(fnum(K.area), 4) + ' fois l’aire du triangle orange</span>' +
+      '<span class="soft">' + (n < 5 ? 'Continue : le périmètre grandit toujours, l’aire presque plus.' : 'À l’infini : périmètre infini, aire 8/5 = 1,6 fois le triangle.') + '</span>';
+  }
+  kcN.addEventListener('input', drawKoch); drawKoch();
+
+  /* ---------- Étape 12 : atelier ---------- */
+  var FI = 'finie', CV = 'converge', DV = 'diverge';
+  var ATN = { 'finie': 'Somme finie', 'converge': 'Infinie, converge', 'diverge': 'Infinie, diverge' };
+  var AT = [
+    { k: 'g50', s: '1 + 2 + 3 + … + 50', a: FI, why: '50 termes : 50 × 51 ÷ 2 = 1 275.', bad: { 'diverge': 'les « … » cachent des termes, mais la somme s’arrête à 50 : il y en a un nombre fini.' } },
+    { k: 'odd', s: '3 + 5 + 7 + … + 21', a: FI, why: 'Suite arithmétique de raison 2, avec 10 termes : 10 × (3 + 21) ÷ 2 = 120.' },
+    { k: 'p3', s: '1 + 3 + 9 + … + 3^5', a: FI, why: '6 termes, q = 3 : (3^6 − 1) ÷ (3 − 1) = 728 ÷ 2 = 364.', bad: { 'diverge': 'q = 3 ferait diverger la série infinie, mais ici elle s’arrête à 3^5.' } },
+    { k: 'third', s: '1/3 + 1/9 + 1/27 + …', a: CV, why: 'a = 1/3, q = 1/3 : (1/3) ÷ (2/3) = 1/2.' },
+    { k: 'harm', s: '1 + 1/2 + 1/3 + 1/4 + …', a: DV, why: 'La série harmonique diverge (Oresme), même si ses termes tendent vers 0.', bad: { 'converge': 'les termes tendent vers 0, mais pas assez vite : les paquets d’Oresme valent chacun au moins 1/2.' } },
+    { k: 'alt', s: '1 − 1 + 1 − 1 + …', a: DV, why: 'Les sommes partielles valent 1, 0, 1, 0… : elles ne se stabilisent pas. Pas de limite, donc la série diverge (q = −1).', bad: { 'converge': 'les sommes ne grandissent pas, mais elles sautent entre 1 et 0 sans s’approcher d’un seul nombre.' } },
+    { k: 'nine', s: '0,9 + 0,09 + 0,009 + …', a: CV, why: 'a = 0,9, q = 0,1 : 0,9 ÷ 0,9 = 1. C’est 0,999… = 1.' },
+    { k: 'q11', s: '1 + 1,1 + 1,21 + 1,331 + …', a: DV, why: 'Série géométrique de raison q = 1,1 > 1 : les termes grandissent, la somme explose.', bad: { 'converge': 'les termes augmentent lentement, mais ils augmentent : une série converge seulement si −1 < q < 1.' } }
+  ];
+  var atScore = scorer(AT);
+  makeSorter({ items: AT, names: ATN, order: [FI, CV, DV], btns: 'atBtns', card: 'atCard', pos: 'atPos', out: 'atOut', score_: 'atScore', prev: 'atPrev', next: 'atNext', reset: 'atReset', word: 'Somme', score: atScore,
+    cardHtml: function (it) { return '<span class="ask">Finie, convergente ou divergente ?</span><span class="expr">' + fmt(it.s) + '</span>'; } });
+
+  /* ---------- Quiz ---------- */
+  var QZ = [
+    { q: '1 + 2 + 3 + … + 10 = ?', o: [['a', '45'], ['b', '55'], ['c', '100']], a: 'b', how: '10 × 11 ÷ 2 = 55.' },
+    { q: '1 + 2 + 4 + … + 2^9 = ?', o: [['a', '1 023'], ['b', '512'], ['c', '1 024']], a: 'a', how: '2^{10} − 1 = 1 023 : le terme suivant moins 1.' },
+    { q: '1/2 + 1/4 + 1/8 + 1/16 + 1/32 = ?', o: [['a', '1'], ['b', '31/32'], ['c', '5/32']], a: 'b', how: 'Il manque encore 1/32 pour arriver à 1.' },
+    { q: '1 + 1/3 + 1/9 + 1/27 + … = ?', o: [['a', '3/2'], ['b', '4/3'], ['c', 'infini']], a: 'a', how: 'a = 1, q = 1/3 : 1 ÷ (2/3) = 3/2.' },
+    { q: 'La série géométrique 1 + q + q^2 + … converge quand…', o: [['a', 'q > 0'], ['b', '−1 < q < 1'], ['c', 'q > 1']], a: 'b', how: 'Il faut que q^n devienne minuscule : −1 < q < 1.' },
+    { q: 'La série 1 + 1/2 + 1/3 + 1/4 + …', o: [['a', 'converge vers 2'], ['b', 'converge vers π'], ['c', 'diverge']], a: 'c', how: 'C’est la série harmonique : elle diverge (Oresme, vers 1350).' },
+    { q: '0,999… est…', o: [['a', 'égal à 1'], ['b', 'un peu plus petit que 1'], ['c', 'impossible à comparer']], a: 'a', how: '9/10 + 9/100 + … = 1 exactement.' },
+    { q: '1 + 1/1! + 1/2! + 1/3! + … = ?', o: [['a', 'π'], ['b', '2'], ['c', 'e']], a: 'c', how: 'La somme des 1/n! vaut e ≈ 2,718.' }
+  ];
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + fmt(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(uni(o[1])) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + fmt(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + fmt(good) + ' ».<span>' + fmt(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__series = {
+    nf: nf, fmt: fmt, uni: uni, fr: fr, fadd: fadd, fmul: fmul, fstr: fstr, fdec: fdec,
+    gaussSum: gaussSum, gaussPairs: gaussPairs, arithSum: arithSum, geoTerms: geoTerms, geoSum: geoSum, chess: chess,
+    saveCents: saveCents, chf: chf, halfPartial: halfPartial, achData: achData, achSteps: achSteps,
+    partial: partial, limitQ: limitQ, harm: harm, harmFirst: harmFirst, orSteps: orSteps,
+    SER: SER, approx: approx, goodDigits: goodDigits, kochPoints: kochPoints, kochStats: kochStats, polyArea: polyArea,
+    tfItems: TF, atItems: AT, quiz: QZ
+  };
+})();
+</script>
+</body>
+</html>
