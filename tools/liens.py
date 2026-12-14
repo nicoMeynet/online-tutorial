@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la forme exponentielle", "la-forme-exponentielle.html"),
+    ("la formule d'Euler", "la-forme-exponentielle.html"),
+    ("la formule d’Euler", "la-forme-exponentielle.html"),
     ("les complexes et la géométrie", "les-complexes-et-la-geometrie.html"),
     ("le chaos et les fractales", "le-chaos-et-les-fractales.html"),
     ("la théorie du chaos", "le-chaos-et-les-fractales.html"),

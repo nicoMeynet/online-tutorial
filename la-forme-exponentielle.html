@@ -1,0 +1,1463 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La forme exponentielle et la formule d’Euler</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux et même marge rouge que la page sur la croissance logistique. Accent bleu-sarcelle (#0e7490, encre #155e75 pour le texte) pour le cosinus et la partie réelle ; orange (--two) pour le sinus et la partie imaginaire ; violet (--three) pour le deuxième nombre et les résultats. */
+:root {
+  --paper: #f1f7f8;
+  --grid: #d9e8ec;
+  --card: #ffffff;
+  --ink: #0f1d22;
+  --ink-soft: #4a5f66;
+  --acc: #0e7490;
+  --acc-ink: #155e75;
+  --acc-soft: #d5eef3;
+  --two: #c2410c;
+  --two-soft: #fde5d6;
+  --three: #7c3aed;
+  --three-soft: #ede4fd;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --warn: #b7791f;
+  --warn-soft: #fdf0d5;
+  --warn-ink: #8a5a00;
+  --hl: #fff0a3;
+  --line: #c6dbe0;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #071216; --grid: #0f1f25; --card: #0b1a1f; --ink: #e1f1f4; --ink-soft: #9bb5bc;
+    --acc: #38bdd8; --acc-ink: #7fdcef; --acc-soft: #0e2f38; --two: #ff9a5c; --two-soft: #3a2112;
+    --three: #b79bff; --three-soft: #261a40;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+    --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #1f3940;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #071216; --grid: #0f1f25; --card: #0b1a1f; --ink: #e1f1f4; --ink-soft: #9bb5bc;
+  --acc: #38bdd8; --acc-ink: #7fdcef; --acc-soft: #0e2f38; --two: #ff9a5c; --two-soft: #3a2112;
+  --three: #b79bff; --three-soft: #261a40;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+  --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #1f3940;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+@media (max-width: 520px) { .page { padding-block: 28px 64px; gap: 44px; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+sup { font-size: .74em; line-height: 0; vertical-align: .5em; font-weight: inherit; }
+sub { font-size: .74em; line-height: 0; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 180px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Curseurs faciles à prendre au pouce, avec des boutons − et + */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--acc); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]:disabled { opacity: .45; cursor: default; }
+.param { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.param label { font-weight: 700; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; touch-action: manipulation; }
+.graph.sq { max-width: 460px; width: 100%; margin: 0 auto; }
+.graph svg.tap { cursor: crosshair; }
+.readout { font-family: var(--f-mono); font-size: .98rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.readout b { color: var(--acc-ink); }
+.c-acc { color: var(--acc-ink); font-weight: 700; }
+.c-two { color: var(--two); font-weight: 700; }
+.c-three { color: var(--three); font-weight: 700; }
+.c-ok { color: var(--ok); font-weight: 700; }
+.c-red { color: var(--red); font-weight: 700; }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; background: var(--paper); overflow-wrap: anywhere; }
+.verdict.yes { background: var(--ok-soft); color: var(--ok); }
+.verdict.no { background: var(--red-soft); color: var(--red); }
+.verdict.mid { background: var(--two-soft); color: var(--two); }
+.verdict.flat { background: var(--acc-soft); color: var(--acc-ink); }
+.verdict span { font-weight: 400; color: var(--ink); }
+.formula { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.05rem, 4.4vw, 1.35rem); color: var(--acc-ink); overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .92rem; }
+.legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.ok { color: var(--ok); }
+.tag.no { color: var(--red); }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+
+/* Jeux « une carte à la fois » et dérouleurs pas à pas */
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.say { min-height: 4.2em; }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 130px; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .ask { font-family: var(--f-body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); }
+.card-big .expr { font-family: var(--f-body); font-weight: 700; font-size: clamp(1.05rem, 4.6vw, 1.25rem); color: var(--acc-ink); }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+.stage { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.stage svg { width: 100%; height: auto; display: block; }
+.big { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.05rem, 5vw, 1.45rem); color: var(--acc-ink); overflow-wrap: anywhere; line-height: 1.5; }
+.big .l { display: block; }
+
+.errs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.errs li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.errs .bad { color: var(--red); text-decoration: line-through; overflow-wrap: anywhere; font-weight: 700; }
+.errs .good { color: var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: 1rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="maths.html">← <span class="tnav-long">Tous les tutoriels de maths</span><span class="tnav-short">Maths</span></a><span class="diff d3" title="Difficulté : difficile">Difficile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg viewBox="0 0 200 170" role="img" aria-label="Le cercle de rayon 1 dans le plan complexe : un point tourne dessus ; au demi-tour, il arrive en −1">
+        <rect x="4" y="4" width="192" height="162" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="20" y1="88" x2="180" y2="88" stroke="var(--ink)" stroke-width="1.5"/>
+        <line x1="100" y1="16" x2="100" y2="158" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="100" cy="88" r="58" fill="none" stroke="var(--acc)" stroke-width="3"/>
+        <path d="M 120 88 A 20 20 0 0 0 85.9 73.9" fill="none" stroke="var(--red)" stroke-width="2.5"/>
+        <path d="M 141 88 A 41 41 0 1 0 59 88" fill="none" stroke="var(--two)" stroke-width="2" stroke-dasharray="5 4"/>
+        <line x1="100" y1="88" x2="59" y2="47" stroke="var(--ink)" stroke-width="2.5"/>
+        <circle cx="59" cy="47" r="7" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>
+        <circle cx="42" cy="88" r="8" fill="var(--hl)" stroke="var(--ink)" stroke-width="2"/>
+        <text x="30" y="112" font-size="16" style="font-weight:600">−1</text>
+        <text x="148" y="40" font-size="20" style="fill:var(--acc-ink);font-weight:600">e<tspan dy="-9" font-size="13">iθ</tspan></text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px">
+        <span class="eyebrow">Tutoriel de maths · avant-goût du secondaire II</span>
+        <h1>e<sup>iπ</sup> + 1 = 0</h1>
+      </div>
+    </div>
+    <p class="lead">Une exponentielle qui ne grandit pas, mais qui <strong>tourne</strong> ! Avec le nombre e, le nombre i et un angle, on obtient une façon magique d’écrire les nombres complexes : la <strong>forme exponentielle</strong>. Multiplier devient tourner, les puissances deviennent faciles, et une formule relie cinq nombres célèbres.</p>
+    <p class="soft">Tu as besoin des bases sur i, le plan complexe, le module et l’argument : elles sont dans le tutoriel sur <a class="tlink" href="les-nombres-complexes.html">les nombres complexes</a>. Ici, tu bouges des curseurs et tu touches des dessins ; la page fait les calculs.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Module et argument</span>
+    <h2>Un point, une longueur, un angle</h2>
+    <p>Un nombre complexe z = a + ib est un point du plan. On peut aussi le repérer autrement : par sa <strong>distance à 0</strong>, le <strong>module r</strong>, et par l’<strong>angle θ</strong> (la lettre grecque « thêta ») que fait la flèche avec l’axe réel, l’<strong>argument</strong>. Comme a = r cos θ et b = r sin θ :</p>
+    <p class="formula">z = r(cos θ + i sin θ)</p>
+    <p>C’est la <strong>forme trigonométrique</strong>. Touche le dessin pour placer le point, ou règle r et θ.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="pfSvg" class="tap" viewBox="0 0 400 400" role="img" aria-label="Plan complexe : le point z, sa flèche de longueur r, son angle θ et ses deux coordonnées a et b"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="pfR">Module r = <span class="mono" id="pfROut">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="pfR" data-d="-0.5" aria-label="r plus petit">−</button><input id="pfR" type="range" min="0.5" max="4" step="0.5" value="2"><button type="button" class="pm" data-for="pfR" data-d="0.5" aria-label="r plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="pfT">Argument θ = <span class="mono" id="pfTOut">60°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="pfT" data-d="-15" aria-label="Angle plus petit">−</button><input id="pfT" type="range" min="0" max="345" step="15" value="60"><button type="button" class="pm" data-for="pfT" data-d="15" aria-label="Angle plus grand">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="pfOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · Les radians</span>
+    <h2>Mesurer un angle avec le rayon</h2>
+    <p>Sur un cercle de rayon 1, un angle découpe un <strong>arc</strong>. Sa longueur est la mesure de l’angle en <strong>radians</strong>. Un tour complet mesure 2π ≈ 6,28 rayons, donc <span class="hl">360° = 2π rad</span> et <span class="hl">180° = π rad</span>. Pour convertir : θ en radians = θ en degrés × π/180.</p>
+    <p>Pourquoi changer d’unité ? Parce que la formule d’Euler ne marche qu’avec les radians : c’est l’unité « naturelle » des angles (le tutoriel sur <a class="tlink" href="la-trigonometrie.html">la trigonométrie</a> utilise surtout les degrés).</p>
+    <div class="box">
+      <div class="graph"><svg id="rdSvg" viewBox="0 0 400 300" role="img" aria-label="Cercle de rayon 1 : l’arc découpé par l’angle choisi, et des repères tous les 1 radian"></svg></div>
+      <div class="param">
+        <label for="rdD">Angle = <span class="mono" id="rdDOut">60°</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="rdD" data-d="-15" aria-label="Angle plus petit">−</button><input id="rdD" type="range" min="0" max="360" step="15" value="60"><button type="button" class="pm" data-for="rdD" data-d="15" aria-label="Angle plus grand">+</button></div>
+      </div>
+      <div class="btns" id="rdPre" role="group" aria-label="Angles à essayer"></div>
+      <div class="readout" id="rdOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · Le point qui tourne</span>
+    <h2>e<sup>iθ</sup> : un point sur le cercle</h2>
+    <p>Voici la grande définition de ce tutoriel. Pour un angle θ en radians, on pose :</p>
+    <p class="formula">e<sup>iθ</sup> = cos θ + i sin θ</p>
+    <p>C’est le point du cercle de rayon 1 qui fait l’angle θ. Quand θ augmente, il <strong>tourne</strong>. Son ombre sur l’axe réel est cos θ (en bleu), son ombre sur l’axe imaginaire est sin θ (en orange). En les dessinant au fil de θ, on obtient deux <strong>vagues</strong> : les courbes du cosinus et du sinus.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="wvSvg" viewBox="0 0 400 400" role="img" aria-label="Un point tourne sur le cercle ; à droite la courbe du sinus, en dessous la courbe du cosinus se dessinent"></svg></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>cos θ (partie réelle)</span><span><i style="background:var(--two)"></i>sin θ (partie imaginaire)</span></div>
+      <div class="btns"><button type="button" id="wvPlay" aria-pressed="false">Lecture</button></div>
+      <div class="param">
+        <label for="wvT">Angle θ = <span class="mono" id="wvTOut">45°</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="wvT" data-d="-15" aria-label="Angle plus petit">−</button><input id="wvT" type="range" min="0" max="360" step="15" value="45"><button type="button" class="pm" data-for="wvT" data-d="15" aria-label="Angle plus grand">+</button></div>
+      </div>
+      <div class="readout" id="wvOut"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Toujours sur le cercle</span>
+      <span>Comme cos²θ + sin²θ = 1 (Pythagore), le module de e<sup>iθ</sup> vaut toujours <strong>1</strong>. Ce n’est pas une exponentielle qui grandit : c’est une exponentielle qui tourne.</span>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · Pourquoi « exponentielle » ?</span>
+    <h2>Multiplier, c’est additionner les angles</h2>
+    <p>Pour les puissances, on sait que e<sup>a</sup> × e<sup>b</sup> = e<sup>a+b</sup> : les exposants s’additionnent (voir le tutoriel sur <a class="tlink" href="l-exponentielle-et-le-logarithme.html">l’exponentielle et le logarithme</a>). Et pour nos points qui tournent ? Multiplier deux nombres de module 1, c’est <strong>additionner leurs angles</strong> (le tutoriel sur <a class="tlink" href="les-nombres-complexes.html">les nombres complexes</a> l’a montré). Donc :</p>
+    <p class="formula">e<sup>ia</sup> × e<sup>ib</sup> = e<sup>i(a+b)</sup></p>
+    <p>Exactement la même règle que pour les puissances ! C’est la première bonne raison d’écrire cos θ + i sin θ sous forme d’exponentielle.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="mlSvg" viewBox="0 0 400 400" role="img" aria-label="Deux points du cercle et leur produit, dont l’angle est la somme des deux angles"></svg></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>e<sup>ia</sup></span><span><i style="background:var(--three)"></i>e<sup>ib</sup></span><span><i style="background:var(--two)"></i>produit</span></div>
+      <div class="params">
+        <div class="param">
+          <label for="mlA">Angle a = <span class="mono" id="mlAOut">30°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="mlA" data-d="-15" aria-label="a plus petit">−</button><input id="mlA" type="range" min="0" max="360" step="15" value="30"><button type="button" class="pm" data-for="mlA" data-d="15" aria-label="a plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="mlB">Angle b = <span class="mono" id="mlBOut">60°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="mlB" data-d="-15" aria-label="b plus petit">−</button><input id="mlB" type="range" min="0" max="360" step="15" value="60"><button type="button" class="pm" data-for="mlB" data-d="15" aria-label="b plus grand">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="mlOut" aria-live="polite"></div>
+    </div>
+    <h3>Une deuxième raison : la série de e<sup>x</sup></h3>
+    <p>Le nombre e<sup>x</sup> peut se calculer comme une somme infinie (voir le tutoriel sur <a class="tlink" href="les-sommes-et-les-series.html">les sommes et les séries</a>) :</p>
+    <p class="formula">e<sup>x</sup> = 1 + x + x²/2 + x³/6 + x⁴/24 + …</p>
+    <p>On divise x<sup>n</sup> par n! = 1 × 2 × … × n. Mettons x = iθ. Comme i² = −1, les termes <strong>tournent d’un quart de tour</strong> à chaque fois : 1, iθ, −θ²/2, −iθ³/6, θ⁴/24… En les mettant bout à bout, on dessine une spirale carrée qui tombe… exactement sur le point e<sup>iθ</sup> du cercle !</p>
+    <div class="box">
+      <div class="graph sq"><svg id="srSvg" viewBox="0 0 400 400" role="img" aria-label="Les termes de la série mis bout à bout forment une spirale qui arrive sur le point du cercle"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="srT">Angle θ = <span class="mono" id="srTOut">π/2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="srT" data-d="-15" aria-label="Angle plus petit">−</button><input id="srT" type="range" min="0" max="180" step="15" value="90"><button type="button" class="pm" data-for="srT" data-d="15" aria-label="Angle plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="srN">Nombre de termes : <span class="mono" id="srNOut">3</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="srN" data-d="-1" aria-label="Moins de termes">−</button><input id="srN" type="range" min="1" max="16" step="1" value="3"><button type="button" class="pm" data-for="srN" data-d="1" aria-label="Plus de termes">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="srOut" aria-live="polite"></div>
+      <div class="verdict" id="srVerdict" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · La formule d’Euler</span>
+    <h2>Un demi-tour qui relie cinq nombres</h2>
+    <p>La formule e<sup>iθ</sup> = cos θ + i sin θ s’appelle la <strong>formule d’Euler</strong>, du nom du mathématicien <strong>Leonhard Euler</strong>, né à Bâle en 1707. Elle a été publiée en <strong>1748</strong> dans son livre <em>Introductio in analysin infinitorum</em> (« Introduction à l’analyse des infinis »). Suis-la pas à pas jusqu’au demi-tour.</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="euPos"></span></div>
+      <div class="stage" id="euVis" aria-live="polite"></div>
+      <div class="fbk info say" id="euSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="euPrev">← Précédent</button><button type="button" id="euNext" class="main">Suivant →</button><button type="button" id="euReset">Recommencer</button></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">Qui l’a écrite en premier ?</span>
+      <span>L’égalité e<sup>iπ</sup> + 1 = 0 découle directement de la formule d’Euler. Pourtant, d’après les historiens, on ne la trouve écrite sous cette forme dans aucune publication connue d’Euler, et on ne sait pas vraiment qui l’a écrite le premier. On l’appelle quand même l’<strong>identité d’Euler</strong>.</span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · La forme exponentielle</span>
+    <h2>z = r e<sup>iθ</sup></h2>
+    <p>Un nombre complexe de module r et d’argument θ s’écrit maintenant en très court :</p>
+    <p class="formula">z = r(cos θ + i sin θ) = r e<sup>iθ</sup></p>
+    <p>Avec cette écriture, les calculs deviennent des règles de puissances :</p>
+    <div class="box">
+      <p class="formula">r e<sup>ia</sup> × s e<sup>ib</sup> = (r × s) e<sup>i(a+b)</sup></p>
+      <p class="formula">r e<sup>ia</sup> ÷ s e<sup>ib</sup> = (r ÷ s) e<sup>i(a−b)</sup></p>
+      <p>En mots : pour <strong>multiplier</strong>, on multiplie les modules et on additionne les arguments. Pour <strong>diviser</strong>, on divise les modules et on soustrait les arguments.</p>
+    </div>
+    <div class="box">
+      <div class="graph sq"><svg id="prSvg" viewBox="0 0 400 400" role="img" aria-label="Deux nombres complexes et leur produit ou leur quotient"></svg></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>z<sub>1</sub></span><span><i style="background:var(--three)"></i>z<sub>2</sub></span><span><i style="background:var(--two)"></i>résultat</span></div>
+      <div class="btns" role="group" aria-label="Opération"><button type="button" id="prMul" aria-pressed="true">Produit z₁ × z₂</button><button type="button" id="prDiv" aria-pressed="false">Quotient z₁ ÷ z₂</button></div>
+      <div class="params">
+        <div class="param">
+          <label for="prR1">Module de z₁ : <span class="mono" id="prR1Out">1,5</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="prR1" data-d="-0.25" aria-label="Module de z1 plus petit">−</button><input id="prR1" type="range" min="0.5" max="2" step="0.25" value="1.5"><button type="button" class="pm" data-for="prR1" data-d="0.25" aria-label="Module de z1 plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="prT1">Argument de z₁ : <span class="mono" id="prT1Out">30°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="prT1" data-d="-15" aria-label="Argument de z1 plus petit">−</button><input id="prT1" type="range" min="0" max="345" step="15" value="30"><button type="button" class="pm" data-for="prT1" data-d="15" aria-label="Argument de z1 plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="prR2">Module de z₂ : <span class="mono" id="prR2Out">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="prR2" data-d="-0.25" aria-label="Module de z2 plus petit">−</button><input id="prR2" type="range" min="0.5" max="2" step="0.25" value="2"><button type="button" class="pm" data-for="prR2" data-d="0.25" aria-label="Module de z2 plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="prT2">Argument de z₂ : <span class="mono" id="prT2Out">60°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="prT2" data-d="-15" aria-label="Argument de z2 plus petit">−</button><input id="prT2" type="range" min="0" max="345" step="15" value="60"><button type="button" class="pm" data-for="prT2" data-d="15" aria-label="Argument de z2 plus grand">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="prOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Le tutoriel sur <a class="tlink" href="les-complexes-et-la-geometrie.html">les complexes et la géométrie</a> se sert de ces règles pour faire tourner et agrandir des figures entières.</p>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · Puissances et formule de Moivre</span>
+    <h2>Élever à la puissance n : n fois l’angle</h2>
+    <p>Multiplier z par lui-même n fois, c’est multiplier n fois le module et additionner n fois l’angle :</p>
+    <p class="formula">(r e<sup>iθ</sup>)<sup>n</sup> = r<sup>n</sup> e<sup>inθ</sup></p>
+    <p>Avec r = 1, cela donne la <strong>formule de Moivre</strong> : (cos θ + i sin θ)<sup>n</sup> = cos nθ + i sin nθ. Si r = 1, les puissances <strong>tournent</strong> sur le cercle ; si r &gt; 1, elles s’éloignent en <strong>spirale</strong> ; si r &lt; 1, elles s’enroulent vers 0.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="pwSvg" viewBox="0 0 400 400" role="img" aria-label="Les puissances successives de z, reliées : un polygone sur le cercle ou une spirale"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="pwR">Module r = <span class="mono" id="pwROut">1</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="pwR" data-d="-0.05" aria-label="r plus petit">−</button><input id="pwR" type="range" min="0.85" max="1.15" step="0.05" value="1"><button type="button" class="pm" data-for="pwR" data-d="0.05" aria-label="r plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="pwT">Argument θ = <span class="mono" id="pwTOut">30°</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="pwT" data-d="-5" aria-label="Angle plus petit">−</button><input id="pwT" type="range" min="5" max="180" step="5" value="30"><button type="button" class="pm" data-for="pwT" data-d="5" aria-label="Angle plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="pwN">Exposant n = <span class="mono" id="pwNOut">6</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="pwN" data-d="-1" aria-label="n plus petit">−</button><input id="pwN" type="range" min="1" max="12" step="1" value="6"><button type="button" class="pm" data-for="pwN" data-d="1" aria-label="n plus grand">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="pwOut" aria-live="polite"></div>
+      <div class="verdict" id="pwVerdict" aria-live="polite"></div>
+    </div>
+    <h3>Application : les formules de l’angle double</h3>
+    <p>Avec n = 2, la formule de Moivre fabrique deux formules de trigonométrie, sans rien apprendre par cœur.</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="dbPos"></span></div>
+      <div class="stage" id="dbVis" aria-live="polite"></div>
+      <div class="fbk info say" id="dbSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="dbPrev">← Précédent</button><button type="button" id="dbNext" class="main">Suivant →</button><button type="button" id="dbReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · Les racines n-ièmes</span>
+    <h2>Résoudre z<sup>n</sup> = 1</h2>
+    <p>Cherchons z = e<sup>iθ</sup> tel que z<sup>n</sup> = 1. Il faut e<sup>inθ</sup> = 1, donc nθ doit être un <strong>nombre entier de tours</strong> : nθ = 2kπ. On trouve <strong>n solutions</strong> différentes, les <strong>racines n-ièmes de l’unité</strong> :</p>
+    <p class="formula">z<sub>k</sub> = e<sup>2ikπ/n</sup>, pour k = 0, 1, …, n − 1</p>
+    <p>Elles sont réparties régulièrement sur le cercle : elles forment un polygone régulier (le tutoriel sur <a class="tlink" href="les-complexes-et-la-geometrie.html">les complexes et la géométrie</a> en dessine beaucoup). Et si on les additionne, on trouve <strong>0</strong> : mises bout à bout, les flèches font le tour du polygone et reviennent au départ.</p>
+    <div class="box">
+      <div class="graph sq"><svg id="rtSvg" viewBox="0 0 400 400" role="img" aria-label="Les solutions de l’équation, réparties sur un cercle, et leurs flèches"></svg></div>
+      <div class="btns" role="group" aria-label="Équation"><button type="button" id="rtOne" aria-pressed="true">zⁿ = 1</button><button type="button" id="rtW" aria-pressed="false">z³ = 8i</button><button type="button" id="rtChain" aria-pressed="false">Mettre les flèches bout à bout</button></div>
+      <div class="param">
+        <label for="rtN">n = <span class="mono" id="rtNOut">5</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="rtN" data-d="-1" aria-label="n plus petit">−</button><input id="rtN" type="range" min="2" max="12" step="1" value="5"><button type="button" class="pm" data-for="rtN" data-d="1" aria-label="n plus grand">+</button></div>
+      </div>
+      <div class="readout" id="rtOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Et z³ = 8i ?</span>
+      <span>On écrit 8i = 8e<sup>iπ/2</sup>. Si z = r e<sup>iθ</sup>, alors z³ = r³ e<sup>3iθ</sup>. Il faut r³ = 8, donc r = 2, et 3θ = π/2 + 2kπ, donc θ = π/6 + 2kπ/3. Trois solutions : 2e<sup>iπ/6</sup> = √3 + i, 2e<sup>5iπ/6</sup> = −√3 + i et 2e<sup>3iπ/2</sup> = −2i. Choisis « z³ = 8i » pour les voir.</span>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Cosinus et sinus à partir d’e<sup>iθ</sup></span>
+    <h2>Deux flèches qui tournent en sens contraire</h2>
+    <p>e<sup>iθ</sup> tourne dans un sens, e<sup>−iθ</sup> = cos θ − i sin θ tourne dans l’autre. Quand on les additionne, les parties imaginaires s’annulent : la somme reste <strong>sur l’axe réel</strong>. Quand on les soustrait, ce sont les parties réelles qui s’annulent.</p>
+    <div class="box">
+      <p class="formula">cos θ = (e<sup>iθ</sup> + e<sup>−iθ</sup>) / 2</p>
+      <p class="formula">sin θ = (e<sup>iθ</sup> − e<sup>−iθ</sup>) / (2i)</p>
+    </div>
+    <div class="box">
+      <div class="graph sq"><svg id="csSvg" viewBox="0 0 400 400" role="img" aria-label="Deux flèches de longueur 1 tournent en sens contraire ; leur somme reste sur l’axe réel"></svg></div>
+      <div class="legend"><span><i style="background:var(--acc)"></i>e<sup>iθ</sup></span><span><i style="background:var(--two)"></i>e<sup>−iθ</sup></span><span><i style="background:var(--three)"></i>somme ou différence</span></div>
+      <div class="btns"><button type="button" id="csPlay" aria-pressed="false">Lecture</button><button type="button" id="csSum" aria-pressed="true">Somme</button><button type="button" id="csDif" aria-pressed="false">Différence</button></div>
+      <div class="param">
+        <label for="csT">Angle θ = <span class="mono" id="csTOut">40°</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="csT" data-d="-5" aria-label="Angle plus petit">−</button><input id="csT" type="range" min="0" max="360" step="5" value="40"><button type="button" class="pm" data-for="csT" data-d="5" aria-label="Angle plus grand">+</button></div>
+      </div>
+      <div class="readout" id="csOut"></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · Les cercles qui tournent</span>
+    <h2>Dessiner avec des flèches qui tournent</h2>
+    <p>Accrochons des flèches bout à bout : chacune tourne à sa vitesse (c × e<sup>ikt</sup>, avec k tours pendant que la première en fait un). Le bout de la dernière flèche dessine une courbe. Avec les bonnes longueurs, on peut approcher presque n’importe quel dessin, ou n’importe quel signal. C’est l’idée des <strong>séries de Fourier</strong>.</p>
+    <div class="box">
+      <div class="graph"><svg id="foSvg" viewBox="0 0 400 300" role="img" aria-label="Des flèches qui tournent, accrochées bout à bout, dessinent un signal carré ou une étoile"></svg></div>
+      <div class="btns" role="group" aria-label="Dessin"><button type="button" id="foPlay" aria-pressed="false">Lecture</button><button type="button" id="foSq" aria-pressed="true">Signal carré</button><button type="button" id="foSt" aria-pressed="false">Étoile</button></div>
+      <div class="param">
+        <label for="foN">Nombre de flèches : <span class="mono" id="foNOut">3</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="foN" data-d="-1" aria-label="Moins de flèches">−</button><input id="foN" type="range" min="1" max="6" step="1" value="3"><button type="button" class="pm" data-for="foN" data-d="1" aria-label="Plus de flèches">+</button></div>
+      </div>
+      <div class="readout" id="foOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Le son et les signaux</span>
+      <span>Un son musical est une somme de vibrations simples, des sinusoïdes (voir le tutoriel sur <a class="tlink" href="le-son.html">le son</a>). Pour envoyer de la musique, des images ou du wifi, on découpe les signaux en fréquences avec ces mêmes flèches qui tournent (voir le tutoriel sur <a class="tlink" href="les-signaux-et-la-communication.html">les signaux et la communication</a>).</span>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Jeu</span>
+    <h2>Calcule avec la forme exponentielle</h2>
+    <p class="soft">Une carte à la fois : choisis la bonne réponse, lis l’explication, puis passe à la suivante.</p>
+    <div class="box">
+      <div class="btns"><span class="score" id="gmScore">Question 1 / 14</span><span class="step-n" id="gmPos"></span></div>
+      <div class="card-big" id="gmCard" aria-live="polite"></div>
+      <div class="btns choice" id="gmBtns" role="group" aria-label="Ta réponse"></div>
+      <div class="fbk" id="gmOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="gmPrev">← Précédent</button><button type="button" id="gmNext">Suivant →</button><button type="button" id="gmReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · Un peu d’histoire</span>
+    <h2>De Moivre à Fourier</h2>
+    <div class="box">
+      <div class="btns"><span class="score" id="hiPos"></span></div>
+      <div class="stage" id="hiVis" aria-live="polite"></div>
+      <div class="fbk info say" id="hiSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="hiPrev">← Précédent</button><button type="button" id="hiNext" class="main">Suivant →</button><button type="button" id="hiReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Les idées reçues</span>
+    <h2>Attention aux pièges</h2>
+    <div class="box">
+      <ul class="errs">
+        <li><span class="bad">« i est imaginaire, donc inutile. »</span><span class="good">Les complexes servent tous les jours.</span><span class="soft">Le mot « imaginaire » est un vieux nom. Les ingénieurs utilisent e<sup>iθ</sup> pour l’électricité, le son, les images, la radio, le wifi… Tourner est beaucoup plus simple à calculer avec e<sup>iθ</sup> qu’avec des sinus et des cosinus.</span></li>
+        <li><span class="bad">« e<sup>iθ</sup> grandit très vite, comme e<sup>x</sup>. »</span><span class="good">Le module de e<sup>iθ</sup> vaut toujours 1.</span><span class="soft">e<sup>x</sup> (x réel) grandit, mais e<sup>iθ</sup> tourne sur le cercle de rayon 1 sans jamais s’en éloigner.</span></li>
+        <li><span class="bad">« L’argument d’un nombre complexe est unique. »</span><span class="good">Il est défini à 2π près.</span><span class="soft">e<sup>iπ/2</sup> = e<sup>5iπ/2</sup> = e<sup>−3iπ/2</sup> = i : ajouter ou enlever un tour complet (2π) ne change pas le point. On choisit souvent l’angle entre −π et π, ou entre 0 et 2π.</span></li>
+        <li><span class="bad">« Dans e<sup>iθ</sup>, θ peut être en degrés. »</span><span class="good">θ doit être en radians.</span><span class="soft">La série 1 + iθ − θ²/2 − … ne tombe sur le bon point qu’avec les radians. e<sup>i·180</sup> n’est pas −1 !</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le savais-tu ?</span>
+    <h2>Petites surprises</h2>
+    <div class="cards">
+      <div class="box"><span class="tag acc">La plus belle ?</span><span>Lors d’un sondage auprès des lecteurs d’une revue de mathématiques (<em>The Mathematical Intelligencer</em>, résultats publiés en 1990), e<sup>iπ</sup> + 1 = 0 a été élue « plus beau théorème ». On l’appelle souvent « la plus belle formule des mathématiques ».</span></div>
+      <div class="box"><span class="tag two">i puissance i</span><span>Comme i = e<sup>iπ/2</sup>, on peut calculer i<sup>i</sup> = e<sup>i·iπ/2</sup> = e<sup>−π/2</sup> ≈ 0,2079. Un nombre « imaginaire » puissance lui-même peut donner un nombre réel ! (C’est une des valeurs possibles, à cause des tours en plus.)</span></div>
+      <div class="box"><span class="tag acc">j au lieu de i</span><span>En électricité, la lettre i désigne déjà l’intensité du courant. Les électriciens écrivent donc <strong>j</strong> pour le nombre complexe tel que j² = −1, et e<sup>jωt</sup> pour un courant alternatif.</span></div>
+      <div class="box"><span class="tag ok">Un physicien aussi</span><span>En 2004, des lecteurs de la revue <em>Physics World</em> ont classé l’identité d’Euler à égalité avec les équations de Maxwell (celles de l’électricité et de la lumière) comme « la plus grande équation ».</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Quiz</span>
+    <h2>Huit questions pour t’entraîner</h2>
+    <p>Choisis ta réponse, puis vérifie.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Recommencer</button>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">À toi de jouer</span>
+    <h2>Six exercices</h2>
+    <p>Fais chaque exercice sur une feuille, puis ouvre la correction. Rappel : cos π/3 = ½, sin π/3 = √3/2, cos π/4 = sin π/4 = √2/2.</p>
+    <div class="exos">
+      <details>
+        <summary>Vers la forme exponentielle<span class="q">Écris −2i, puis 1 − i, sous la forme r e<sup>iθ</sup>.</span></summary>
+        <div>
+          <span>−2i est à distance 2 de 0, tout en bas : r = 2 et θ = −π/2. Donc <strong>−2i = 2e<sup>−iπ/2</sup></strong> (ou 2e<sup>3iπ/2</sup>, c’est le même point).</span>
+          <span>1 − i : r = √(1² + 1²) = √2, et le point est en bas à droite, à 45° sous l’axe : θ = −π/4. Donc <strong>1 − i = √2 e<sup>−iπ/4</sup></strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Vers la forme algébrique<span class="q">Écris e<sup>iπ/3</sup> et 4e<sup>3iπ/4</sup> sous la forme a + ib.</span></summary>
+        <div>
+          <span>e<sup>iπ/3</sup> = cos π/3 + i sin π/3 = <strong>½ + i√3/2</strong>.</span>
+          <span>4e<sup>3iπ/4</sup> = 4(cos 3π/4 + i sin 3π/4) = 4(−√2/2 + i√2/2) = <strong>−2√2 + 2√2 i</strong> ≈ −2,83 + 2,83i.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Produit et quotient<span class="q">z = 4e<sup>iπ/3</sup> et w = 2e<sup>iπ/6</sup>. Calcule z × w et z ÷ w, puis écris-les sous la forme a + ib.</span></summary>
+        <div>
+          <span>z × w = (4 × 2) e<sup>i(π/3 + π/6)</sup> = 8e<sup>iπ/2</sup> = <strong>8i</strong>.</span>
+          <span>z ÷ w = (4 ÷ 2) e<sup>i(π/3 − π/6)</sup> = 2e<sup>iπ/6</sup> = 2(√3/2 + i·½) = <strong>√3 + i</strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Une grande puissance<span class="q">Calcule (1 + i√3)<sup>6</sup> sans développer.</span></summary>
+        <div>
+          <span>1 + i√3 a pour module √(1 + 3) = 2 et pour argument π/3 (car cos = ½ et sin = √3/2) : 1 + i√3 = 2e<sup>iπ/3</sup>.</span>
+          <span>(2e<sup>iπ/3</sup>)<sup>6</sup> = 2<sup>6</sup> e<sup>6iπ/3</sup> = 64e<sup>2iπ</sup> = <strong>64</strong> (un tour complet).</span>
+        </div>
+      </details>
+      <details>
+        <summary>Les racines cubiques de −8<span class="q">Trouve les trois solutions de z³ = −8.</span></summary>
+        <div>
+          <span>−8 = 8e<sup>iπ</sup>. Avec z = r e<sup>iθ</sup> : r³ = 8 donc r = 2, et 3θ = π + 2kπ, donc θ = π/3, π ou 5π/3.</span>
+          <span>Solutions : <strong>2e<sup>iπ/3</sup> = 1 + i√3</strong>, <strong>2e<sup>iπ</sup> = −2</strong> et <strong>2e<sup>5iπ/3</sup> = 1 − i√3</strong>. Vérification : leur somme vaut 0.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Linéariser cos²θ<span class="q">Avec cos θ = (e<sup>iθ</sup> + e<sup>−iθ</sup>)/2, montre que cos²θ = (1 + cos 2θ)/2.</span></summary>
+        <div>
+          <span>cos²θ = (e<sup>iθ</sup> + e<sup>−iθ</sup>)²/4 = (e<sup>2iθ</sup> + 2 + e<sup>−2iθ</sup>)/4, car e<sup>iθ</sup> × e<sup>−iθ</sup> = e<sup>0</sup> = 1.</span>
+          <span>Or e<sup>2iθ</sup> + e<sup>−2iθ</sup> = 2 cos 2θ. Donc cos²θ = (2 cos 2θ + 2)/4 = <strong>(1 + cos 2θ)/2</strong>. Vérification avec θ = π/3 : cos² = ¼ et (1 + cos 2π/3)/2 = (1 − ½)/2 = ¼.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · eiπ + 1 = 0</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <span>• <strong>Radians</strong> : 180° = π rad, 360° = 2π rad. Dans e<sup>iθ</sup>, l’angle θ est toujours en radians.</span>
+      <span>• <strong>Formule d’Euler</strong> (publiée en 1748) : <strong>e<sup>iθ</sup> = cos θ + i sin θ</strong>, un point du cercle de rayon 1. Avec θ = π : <strong>e<sup>iπ</sup> + 1 = 0</strong>.</span>
+      <span>• <strong>Forme exponentielle</strong> : z = r(cos θ + i sin θ) = <strong>r e<sup>iθ</sup></strong>, avec r le module et θ l’argument (défini à 2π près).</span>
+      <span>• <strong>Calculs</strong> : r e<sup>ia</sup> × s e<sup>ib</sup> = rs e<sup>i(a+b)</sup> ; r e<sup>ia</sup> ÷ s e<sup>ib</sup> = (r/s) e<sup>i(a−b)</sup> ; (r e<sup>iθ</sup>)<sup>n</sup> = r<sup>n</sup> e<sup>inθ</sup> (Moivre).</span>
+      <span>• <strong>Racines n-ièmes de 1</strong> : e<sup>2ikπ/n</sup> pour k = 0, …, n − 1 ; elles forment un polygone régulier et leur somme vaut 0.</span>
+      <span>• <strong>cos θ = (e<sup>iθ</sup> + e<sup>−iθ</sup>)/2</strong> et <strong>sin θ = (e<sup>iθ</sup> − e<sup>−iθ</sup>)/(2i)</strong>. Des flèches qui tournent, additionnées, dessinent des signaux (Fourier).</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="les-complexes-et-la-geometrie.html"><span>← Précédent</span><strong>Les complexes et la géométrie</strong></a><a class="next" href="la-cryptographie.html"><span>Suivant →</span><strong>La cryptographie</strong></a></div><div class="tnav-end"><a class="tnav-home" href="maths.html">⌂ Tous les tutoriels de maths</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · La forme exponentielle<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 14 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+(function () {
+  /* Test hooks (window.__euler) :
+     nf(x, d?), fmt(s), uni(s)              -> nombres à la française, balisage « ^ » et « _ » -> HTML ou Unicode
+     fracPi(deg), radStr(deg), expStr(deg), ePow(r, deg) -> angles en radians écrits avec π (« π/3 », « 2iπ/3 », « 2e^{iπ/3} »)
+     exactCS(deg), cplx(c, s), cnum(a, b, d) -> valeurs exactes (½, √2/2, √3/2…) et écriture a + ib
+     polar(r, deg)                           -> { x, y } ; mulPolar / divPolar / powPolar -> { r, t } (t en degrés)
+     series(theta, N)                        -> étape 4 : sommes partielles de Σ (iθ)^n/n! (liste de points [x, y])
+     euSteps(), dbSteps()                    -> étapes 5 et 7 (dérouleurs)
+     rootsOf(n, R, phiDeg)                   -> étape 8 : solutions de z^n = R e^{iφ}
+     sqArrows(N), starArrows(N), foPoint(arrows, t) -> étape 10 : flèches de Fourier (rayon, fréquence) et bout de la chaîne
+     gmItems, hiSteps(), quiz                -> jeu, histoire, les 8 questions du quiz
+     Animations (étapes 3, 9, 10) : requestAnimationFrame, en pause hors écran (IntersectionObserver),
+     pas de départ automatique si « mouvement réduit » est demandé (image fixe, bouton Lecture).
+  */
+  var NS = 'http://www.w3.org/2000/svg', NB = ' ', MI = '−', TAU = 2 * Math.PI, DEG = Math.PI / 180;
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ci(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+  function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { var t = a % b; a = b; b = t; } return a || 1; }
+  function norm(d) { return ((d % 360) + 360) % 360; }
+
+  /* ---------- Nombres à la française ---------- */
+  function grp(s) { return s.length > 3 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, NB) : s; }
+  function nf(x, d) {
+    x = Number(x); if (!isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    var p = Math.pow(10, d), r = Math.round(x * p) / p;
+    if (Object.is(r, -0) || r === 0) r = 0;
+    var neg = r < 0, s = Math.abs(r).toFixed(d);
+    if (d > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var pr = s.split('.');
+    return (neg ? MI : '') + grp(pr[0]) + (pr[1] ? ',' + pr[1] : '');
+  }
+  function isRound(x, d) { var p = Math.pow(10, d == null ? 2 : d); return Math.abs(x * p - Math.round(x * p)) < 1e-7; }
+  function eqs(x, d) { return (isRound(x, d) ? '= ' : '≈ ') + nf(x, d); }
+
+  /* ---------- Exposants et indices : balisage « ^ » et « _ » ---------- */
+  var SUPU = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', '-': '⁻', '+': '⁺', 'n': 'ⁿ', 'i': 'ⁱ' };
+  var SUBU = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', 'n': 'ₙ', '+': '₊', 'k': 'ₖ' };
+  function fmt(s) { return esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(−?\d+|[a-z+])/g, '<sup>$1</sup>').replace(/_\{([^}]*)\}/g, '<sub>$1</sub>').replace(/_(\d+|[a-z])/g, '<sub>$1</sub>'); }
+  function mapU(g, T) { return g.split('').map(function (ch) { return T[ch] || ch; }).join(''); }
+  function uni(s) { return String(s).replace(/\^\{([^}]*)\}/g, function (m, g) { return mapU(g, SUPU); }).replace(/\^(−?\d+|[a-z+])/g, function (m, g) { return mapU(g, SUPU); }).replace(/_\{([^}]*)\}/g, function (m, g) { return mapU(g, SUBU); }).replace(/_(\d+|[a-z])/g, function (m, g) { return mapU(g, SUBU); }); }
+
+  /* ---------- Angles en radians, valeurs exactes ---------- */
+  function fracPi(deg) { var d = Math.round(deg); if (!d) return { p: 0, q: 1 }; var g = gcd(d, 180); return { p: d / g, q: 180 / g }; }
+  function piStr(p, q, unit) { if (!p) return '0'; var g = gcd(p, q); p /= g; q /= g; var a = Math.abs(p); return (p < 0 ? MI : '') + (a === 1 ? '' : a) + unit + (q === 1 ? '' : '/' + q); }
+  function radStr(deg) { var f = fracPi(deg); return piStr(f.p, f.q, 'π'); }
+  function expStr(deg) { var f = fracPi(deg); return piStr(f.p, f.q, 'iπ'); }
+  function modStr(r) { return r === 1 ? '' : nf(r, 2); }
+  function ePow(r, deg) { return modStr(r) + 'e^{' + expStr(deg) + '}'; }
+  function sgn180(d) { d = norm(d); return d > 180 ? d - 360 : d; }
+  var EXT = { 0: ['1', '0'], 30: ['√3/2', '½'], 45: ['√2/2', '√2/2'], 60: ['½', '√3/2'], 90: ['0', '1'], 120: [MI + '½', '√3/2'], 135: [MI + '√2/2', '√2/2'], 150: [MI + '√3/2', '½'], 180: [MI + '1', '0'], 210: [MI + '√3/2', MI + '½'], 225: [MI + '√2/2', MI + '√2/2'], 240: [MI + '½', MI + '√3/2'], 270: ['0', MI + '1'], 300: ['½', MI + '√3/2'], 315: ['√2/2', MI + '√2/2'], 330: ['√3/2', MI + '½'] };
+  function exactCS(deg) {
+    var d = norm(Math.round(deg * 1e6) / 1e6);
+    if (Math.abs(d - Math.round(d)) < 1e-9 && EXT[Math.round(d)]) { var e = EXT[Math.round(d)]; return { ex: true, c: e[0], s: e[1] }; }
+    return { ex: false, c: nf(Math.cos(deg * DEG), 3), s: nf(Math.sin(deg * DEG), 3) };
+  }
+  function cplx(c, s) {
+    if (s === '0') return c;
+    var neg = s.charAt(0) === MI, sa = neg ? s.slice(1) : s, im = sa === '1' ? 'i' : 'i·' + sa;
+    if (c === '0') return (neg ? MI : '') + im;
+    return c + (neg ? ' − ' : ' + ') + im;
+  }
+  function cnum(a, b, d) {
+    d = d == null ? 2 : d;
+    var A = nf(a, d), Bs = nf(b, d), B = nf(Math.abs(b), d);
+    if (Bs === '0') return A;
+    var im = (B === '1' ? '' : B) + 'i';
+    if (A === '0') return (b < 0 ? MI : '') + im;
+    return A + (b < 0 ? ' − ' : ' + ') + im;
+  }
+  function polar(r, deg) { return { x: r * Math.cos(deg * DEG), y: r * Math.sin(deg * DEG) }; }
+  function mulPolar(r1, t1, r2, t2) { return { r: r1 * r2, t: t1 + t2 }; }
+  function divPolar(r1, t1, r2, t2) { return { r: r1 / r2, t: t1 - t2 }; }
+  function powPolar(r, t, n) { return { r: Math.pow(r, n), t: n * t }; }
+
+  /* ---------- Dessin SVG ---------- */
+  function mk(parent, name, attrs, text) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function el(name, attrs, text) { var s = '<' + name; for (var a in attrs) s += ' ' + a + '="' + esc(attrs[a]) + '"'; return s + (text == null ? '/>' : '>' + esc(text) + '</' + name + '>'); }
+  function val(inp) { return Math.round(Number(inp.value) * 1000) / 1000; }
+  function f1(n) { return n.toFixed(1); }
+  /* Plan complexe à échelle égale : grille, axes Re et Im, cercle de rayon 1 en option */
+  function cplane(svg, o) {
+    clear(svg);
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height, m = 12;
+    var s = Math.min((W - 2 * m) / (o.x1 - o.x0), (H - 2 * m) / (o.y1 - o.y0));
+    var cx = W / 2 - (o.x0 + o.x1) / 2 * s, cy = H / 2 + (o.y0 + o.y1) / 2 * s;
+    function X(x) { return cx + x * s; } function Y(y) { return cy - y * s; }
+    mk(svg, 'rect', { x: 0, y: 0, width: W, height: H, fill: 'var(--card)' });
+    var st = o.step || 1, lab = o.lab || 1, i;
+    var gx0 = Math.ceil(o.x0 / st - 1e-9), gy0 = Math.ceil(o.y0 / st - 1e-9);
+    for (i = gx0; i * st <= o.x1 + 1e-9; i++) mk(svg, 'line', { x1: f1(X(i * st)), y1: f1(Y(o.y0)), x2: f1(X(i * st)), y2: f1(Y(o.y1)), stroke: 'var(--line)', 'stroke-width': 1 });
+    for (i = gy0; i * st <= o.y1 + 1e-9; i++) mk(svg, 'line', { x1: f1(X(o.x0)), y1: f1(Y(i * st)), x2: f1(X(o.x1)), y2: f1(Y(i * st)), stroke: 'var(--line)', 'stroke-width': 1 });
+    if (o.y0 <= 0 && o.y1 >= 0) mk(svg, 'line', { x1: f1(X(o.x0)), y1: f1(Y(0)), x2: f1(X(o.x1)), y2: f1(Y(0)), stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    if (o.x0 <= 0 && o.x1 >= 0) mk(svg, 'line', { x1: f1(X(0)), y1: f1(Y(o.y0)), x2: f1(X(0)), y2: f1(Y(o.y1)), stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    for (i = Math.ceil(o.x0 / lab - 1e-9); i * lab <= o.x1 + 1e-9; i++) {
+      var gx = i * lab; if (Math.abs(gx) < 1e-9) continue;
+      mk(svg, 'text', { x: f1(X(gx)), y: f1(Y(0) + 16), 'text-anchor': 'middle', 'font-size': 16, style: 'fill:var(--ink-soft)' }, nf(gx, 1));
+    }
+    for (i = Math.ceil(o.y0 / lab - 1e-9); i * lab <= o.y1 + 1e-9; i++) {
+      var gy = i * lab; if (Math.abs(gy) < 1e-9) continue;
+      var t = gy === 1 ? 'i' : gy === -1 ? MI + 'i' : nf(gy, 1) + 'i';
+      mk(svg, 'text', { x: f1(X(0) - 5), y: f1(Y(gy) + 5), 'text-anchor': 'end', 'font-size': 16, style: 'fill:var(--ink-soft)' }, t);
+    }
+    mk(svg, 'text', { x: f1(X(o.x1) - 2), y: f1(Y(0) - 6), 'text-anchor': 'end', 'font-size': 16, 'font-weight': 600 }, 'Re');
+    mk(svg, 'text', { x: f1(X(0) + 6), y: f1(Y(o.y1) + 14), 'font-size': 16, 'font-weight': 600 }, 'Im');
+    if (o.unit) mk(svg, 'circle', { cx: f1(X(0)), cy: f1(Y(0)), r: f1(s), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    var g = mk(svg, 'g', {});
+    return { X: X, Y: Y, s: s, g: g, svg: svg, ix: function (px) { return (px - cx) / s; }, iy: function (py) { return (cy - py) / s; } };
+  }
+  /* Flèche (en coordonnées du dessin) */
+  function arrowPx(g, x1, y1, x2, y2, col, w, dash) {
+    var dx = x2 - x1, dy = y2 - y1, L = Math.sqrt(dx * dx + dy * dy);
+    if (L < 1) return;
+    var ux = dx / L, uy = dy / L, h = Math.min(13, L * 0.45), b = h * 0.5;
+    mk(g, 'line', { x1: f1(x1), y1: f1(y1), x2: f1(x2 - ux * h * 0.6), y2: f1(y2 - uy * h * 0.6), stroke: col, 'stroke-width': w || 3, 'stroke-linecap': 'round', 'stroke-dasharray': dash || 'none' });
+    mk(g, 'polygon', { points: [x2, y2, x2 - ux * h - uy * b, y2 - uy * h + ux * b, x2 - ux * h + uy * b, y2 - uy * h - ux * b].map(f1).join(' '), fill: col });
+  }
+  function arrow(P, x1, y1, x2, y2, col, w, dash) { arrowPx(P.g, P.X(x1), P.Y(y1), P.X(x2), P.Y(y2), col, w, dash); }
+  function arc(P, r, d0, d1, col, w) {
+    var n = Math.max(2, Math.ceil(Math.abs(d1 - d0) / 4)), pts = [];
+    for (var k = 0; k <= n; k++) { var a = (d0 + (d1 - d0) * k / n) * DEG; pts.push(f1(P.X(r * Math.cos(a))) + ',' + f1(P.Y(r * Math.sin(a)))); }
+    mk(P.g, 'polyline', { points: pts.join(' '), fill: 'none', stroke: col, 'stroke-width': w || 2.5 });
+  }
+  function pdot(P, x, y, fill, r) { return mk(P.g, 'circle', { cx: f1(P.X(x)), cy: f1(P.Y(y)), r: r || 6, fill: fill, stroke: 'var(--ink)', 'stroke-width': 1.5 }); }
+  /* Étiquette « base + exposant » (ex. e puis iθ en exposant) */
+  function lbl(g, x, y, base, sup, col, anchor) {
+    var t = mk(g, 'text', { x: f1(x), y: f1(y), 'font-size': 17, 'font-weight': 600, 'text-anchor': anchor || 'start', style: 'fill:' + (col || 'var(--ink)') }, base);
+    if (sup) mk(t, 'tspan', { dy: -7, 'font-size': 13 }, sup);
+    return t;
+  }
+  /* Étiquette placée un peu au-delà d’un point, dans la direction de l’angle */
+  function lblAt(P, x, y, base, sup, col) {
+    var a = Math.atan2(y, x), dx = Math.cos(a), dy = Math.sin(a), px = P.X(x) + dx * 16, py = P.Y(y) - dy * 16 + 5;
+    var anchor = dx > 0.35 ? 'start' : dx < -0.35 ? 'end' : 'middle';
+    var vb = P.svg.viewBox.baseVal;
+    px = clamp(px, 6, vb.width - 6); py = clamp(py, 16, vb.height - 6);
+    if (anchor === 'start') px = Math.min(px, vb.width - 46); if (anchor === 'end') px = Math.max(px, 46);
+    return lbl(P.g, px, py, base, sup, col, anchor);
+  }
+  function setRange(inp, x) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    x = clamp(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(Math.round(x * 1e6) / 1e6);
+    inp.dispatchEvent(new Event('input'));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pm'), function (b) {
+    b.addEventListener('click', function () { var inp = $(b.getAttribute('data-for')); if (inp.disabled) return; setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d'))); });
+  });
+  function svgPt(svg, ev) {
+    var m = svg.getScreenCTM(); if (!m) return null;
+    var pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    return pt.matrixTransform(m.inverse());
+  }
+  function press(a, b, on) { a.setAttribute('aria-pressed', on ? 'true' : 'false'); b.setAttribute('aria-pressed', on ? 'false' : 'true'); }
+
+  /* ---------- Moteur d’animation : requestAnimationFrame, pause hors écran, pas de départ automatique si « mouvement réduit » ---------- */
+  var RM = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  var HAS_IO = 'IntersectionObserver' in window;
+  function makeAnim(o) {
+    var want = !RM, vis = !HAS_IO, raf = 0, last = 0;
+    function label() { o.btn.textContent = want ? 'Pause' : 'Lecture'; o.btn.setAttribute('aria-pressed', want ? 'true' : 'false'); }
+    function loop(ts) {
+      raf = 0;
+      if (!want || !vis) { last = 0; return; }
+      var dt = last ? Math.min(0.05, (ts - last) / 1000) : 0; last = ts;
+      o.tick(dt);
+      raf = requestAnimationFrame(loop);
+    }
+    function kick() { if (want && vis && !raf) { last = 0; raf = requestAnimationFrame(loop); } }
+    if (HAS_IO) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; kick(); }).observe(o.el);
+    o.btn.addEventListener('click', function () { want = !want; label(); kick(); });
+    label(); kick();
+    return { pause: function () { if (want) { want = false; label(); } } };
+  }
+
+  /* ---------- Étape 1 : module et argument ---------- */
+  var pfR = $('pfR'), pfT = $('pfT'), PF = null;
+  function trigForm(r, d) { var a = radStr(d); return modStr(r) + '(cos ' + a + ' + i sin ' + a + ')'; }
+  function drawPf() {
+    var r = val(pfR), d = val(pfT), p = polar(r, d), cs = exactCS(d);
+    $('pfROut').textContent = nf(r, 1); $('pfTOut').textContent = nf(d, 0) + '°';
+    var P = PF = cplane($('pfSvg'), { x0: -4.4, x1: 4.4, y0: -4.4, y1: 4.4, step: 1, lab: 1 });
+    mk(P.g, 'line', { x1: f1(P.X(p.x)), y1: f1(P.Y(0)), x2: f1(P.X(p.x)), y2: f1(P.Y(p.y)), stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    mk(P.g, 'line', { x1: f1(P.X(0)), y1: f1(P.Y(p.y)), x2: f1(P.X(p.x)), y2: f1(P.Y(p.y)), stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    mk(P.g, 'line', { x1: f1(P.X(0)), y1: f1(P.Y(0)), x2: f1(P.X(p.x)), y2: f1(P.Y(0)), stroke: 'var(--acc)', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-opacity': 0.85 });
+    mk(P.g, 'line', { x1: f1(P.X(0)), y1: f1(P.Y(0)), x2: f1(P.X(0)), y2: f1(P.Y(p.y)), stroke: 'var(--two)', 'stroke-width': 6, 'stroke-linecap': 'round', 'stroke-opacity': 0.85 });
+    if (d > 0) arc(P, 0.75, 0, d, 'var(--red)', 2.5);
+    var mid = d / 2 * DEG;
+    if (d > 0) mk(P.g, 'text', { x: f1(P.X(1.15 * Math.cos(mid))), y: f1(P.Y(1.15 * Math.sin(mid)) + 5), 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600, style: 'fill:var(--red)' }, 'θ');
+    arrow(P, 0, 0, p.x, p.y, 'var(--ink)', 3);
+    pdot(P, p.x, p.y, 'var(--hl)', 8);
+    lblAt(P, p.x, p.y, 'z', '', 'var(--ink)');
+    var lr = polar(r / 2, d), nx = -Math.sin(d * DEG), ny = Math.cos(d * DEG);
+    mk(P.g, 'text', { x: f1(P.X(lr.x + 0.35 * nx)), y: f1(P.Y(lr.y + 0.35 * ny) + 5), 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600 }, 'r');
+    var rad = radStr(d), exact = isRound(p.x) && isRound(p.y);
+    $('pfOut').innerHTML =
+      '<span>Module : <b>r = ' + nf(r, 1) + '</b> (la longueur de la flèche)</span>' +
+      '<span>Argument : <b>θ = ' + nf(d, 0) + '° = ' + rad + ' rad</b>' + (d ? ' ≈ ' + nf(d * DEG, 3) + ' rad' : '') + '</span>' +
+      '<span class="c-acc">a = r cos θ = ' + nf(r, 1) + ' × ' + (cs.ex ? cs.c : 'cos ' + nf(d, 0) + '°') + ' ' + eqs(p.x) + '</span>' +
+      '<span class="c-two">b = r sin θ = ' + nf(r, 1) + ' × ' + (cs.ex ? cs.s : 'sin ' + nf(d, 0) + '°') + ' ' + eqs(p.y) + '</span>' +
+      '<span><b>Forme algébrique : z ' + (exact ? '= ' : '≈ ') + cnum(p.x, p.y) + '</b></span>' +
+      '<span><b>Forme trigonométrique : z = ' + trigForm(r, d) + '</b></span>';
+  }
+  pfR.addEventListener('input', drawPf); pfT.addEventListener('input', drawPf);
+  $('pfSvg').addEventListener('click', function (ev) {
+    if (!PF) return; var q = svgPt($('pfSvg'), ev); if (!q) return;
+    var x = PF.ix(q.x), y = PF.iy(q.y), r = clamp(Math.round(Math.sqrt(x * x + y * y) * 2) / 2, 0.5, 4);
+    var d = norm(Math.round(Math.atan2(y, x) / DEG / 15) * 15); if (d >= 360) d = 0;
+    pfR.value = String(r); pfT.value = String(d); drawPf();
+  });
+  drawPf();
+
+  /* ---------- Étape 2 : les radians ---------- */
+  var rdD = $('rdD');
+  [30, 45, 60, 90, 180, 270, 360].forEach(function (d) { $('rdPre').insertAdjacentHTML('beforeend', '<button type="button" data-d="' + d + '">' + d + '° = ' + radStr(d) + '</button>'); });
+  $('rdPre').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; setRange(rdD, Number(b.getAttribute('data-d'))); });
+  function drawRd() {
+    var d = val(rdD), t = d * DEG, svg = $('rdSvg'), cx = 200, cy = 150, R = 108;
+    $('rdDOut').textContent = nf(d, 0) + '°';
+    clear(svg);
+    mk(svg, 'rect', { x: 0, y: 0, width: 400, height: 300, fill: 'var(--card)' });
+    mk(svg, 'line', { x1: 60, y1: cy, x2: 340, y2: cy, stroke: 'var(--line)', 'stroke-width': 1.5 });
+    mk(svg, 'line', { x1: cx, y1: 20, x2: cx, y2: 280, stroke: 'var(--line)', 'stroke-width': 1.5 });
+    mk(svg, 'circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 2 });
+    mk(svg, 'line', { x1: cx, y1: cy, x2: cx + R, y2: cy, stroke: 'var(--three)', 'stroke-width': 3 });
+    mk(svg, 'text', { x: cx + R / 2, y: cy + 20, 'text-anchor': 'middle', 'font-size': 16, style: 'fill:var(--three)' }, 'rayon 1');
+    if (d > 0) {
+      var n = Math.max(2, Math.ceil(d / 3)), pts = [];
+      for (var k = 0; k <= n; k++) { var a = t * k / n; pts.push(f1(cx + R * Math.cos(a)) + ',' + f1(cy - R * Math.sin(a))); }
+      mk(svg, 'polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 7, 'stroke-linecap': 'round' });
+    }
+    for (var j = 1; j <= 6; j++) {
+      var ex = cx + R * Math.cos(j), ey = cy - R * Math.sin(j);
+      mk(svg, 'circle', { cx: f1(ex), cy: f1(ey), r: 4, fill: 'var(--two)' });
+      mk(svg, 'text', { x: f1(cx + (R + 26) * Math.cos(j)), y: f1(cy - (R + 26) * Math.sin(j) + 5), 'text-anchor': 'middle', 'font-size': 16, style: 'fill:var(--two)' }, j + ' rad');
+    }
+    mk(svg, 'line', { x1: cx, y1: cy, x2: f1(cx + R * Math.cos(t)), y2: f1(cy - R * Math.sin(t)), stroke: 'var(--ink)', 'stroke-width': 2.5 });
+    mk(svg, 'circle', { cx: f1(cx + R * Math.cos(t)), cy: f1(cy - R * Math.sin(t)), r: 7, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    var cmp = t < 0.98 ? 'moins d’un rayon' : t < 1.02 ? 'environ un rayon' : 'environ ' + nf(t, 2) + ' rayon' + (t >= 2 ? 's' : '');
+    $('rdOut').innerHTML = '<span><b>' + nf(d, 0) + '° = ' + nf(d, 0) + ' × π/180 = ' + radStr(d) + ' rad</b>' + (d ? ' ≈ ' + nf(t, 3) + ' rad' : '') + '</span>' +
+      '<span class="c-acc">Longueur de l’arc bleu (rayon 1) ≈ ' + nf(t, 3) + ' : ' + (d ? cmp : 'aucun arc') + '</span>' +
+      '<span class="soft">' + (d === 360 ? 'Un tour complet : 2π ≈ 6,283 rayons. Un peu plus de 6 repères orange.' : d === 180 ? 'Un demi-tour : π ≈ 3,14 rayons.' : 'Les repères orange sont placés tous les 1 radian (≈ 57,3°).') + '</span>';
+  }
+  rdD.addEventListener('input', drawRd); drawRd();
+
+  /* ---------- Étape 3 : le point qui tourne (animation) ---------- */
+  var WC = 95, WR = 72, WX0 = 190, WY0 = 190, WL = 200;
+  var wv = { th: 45 * DEG, exact: true, dyn: null, lastTxt: '' }, wvT = $('wvT');
+  function wvBase() {
+    var svg = $('wvSvg'); clear(svg);
+    mk(svg, 'rect', { x: 0, y: 0, width: 400, height: 400, fill: 'var(--card)' });
+    mk(svg, 'line', { x1: 12, y1: WC, x2: 178, y2: WC, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    mk(svg, 'line', { x1: WC, y1: 12, x2: WC, y2: 178, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    mk(svg, 'circle', { cx: WC, cy: WC, r: WR, fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 2 });
+    mk(svg, 'text', { x: WC + WR + 3, y: WC + 16, 'font-size': 16, style: 'fill:var(--ink-soft)' }, '1');
+    mk(svg, 'text', { x: WC + 5, y: WC - WR - 4, 'font-size': 16, style: 'fill:var(--ink-soft)' }, 'i');
+    /* axe de la vague du sinus (à droite) et du cosinus (en bas) */
+    mk(svg, 'line', { x1: WX0, y1: WC, x2: WX0 + WL + 5, y2: WC, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    mk(svg, 'line', { x1: WX0, y1: WC - WR - 6, x2: WX0, y2: WC + WR + 6, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    mk(svg, 'line', { x1: WC, y1: WY0, x2: WC, y2: WY0 + WL + 5, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    mk(svg, 'line', { x1: WC - WR - 6, y1: WY0, x2: WC + WR + 6, y2: WY0, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+    [[0.5, 'π/2'], [1, 'π'], [1.5, '3π/2'], [2, '2π']].forEach(function (q) {
+      var x = WX0 + q[0] / 2 * WL, y = WY0 + q[0] / 2 * WL;
+      mk(svg, 'line', { x1: x, y1: WC - 4, x2: x, y2: WC + 4, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+      mk(svg, 'text', { x: Math.min(x, 386), y: WC + 20, 'text-anchor': 'middle', 'font-size': 16, style: 'fill:var(--ink-soft)' }, q[1]);
+      mk(svg, 'line', { x1: WC - 4, y1: y, x2: WC + 4, y2: y, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+      mk(svg, 'text', { x: WC + WR + 12, y: Math.min(y + 6, 396), 'text-anchor': 'start', 'font-size': 16, style: 'fill:var(--ink-soft)' }, q[1]);
+    });
+    mk(svg, 'text', { x: 392, y: 22, 'text-anchor': 'end', 'font-size': 16, 'font-weight': 600, style: 'fill:var(--two)' }, 'sin θ');
+    mk(svg, 'text', { x: 392, y: 392, 'text-anchor': 'end', 'font-size': 16, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, 'cos θ');
+    var ps = [], pc = [];
+    for (var k = 0; k <= 120; k++) { var a = TAU * k / 120; ps.push(f1(WX0 + a / TAU * WL) + ',' + f1(WC - WR * Math.sin(a))); pc.push(f1(WC + WR * Math.cos(a)) + ',' + f1(WY0 + a / TAU * WL)); }
+    mk(svg, 'polyline', { points: ps.join(' '), fill: 'none', stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-opacity': 0.3 });
+    mk(svg, 'polyline', { points: pc.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-opacity': 0.3 });
+    wv.dyn = mk(svg, 'g', {});
+  }
+  function wvDraw() {
+    var g = wv.dyn; while (g.firstChild) g.removeChild(g.firstChild);
+    var th = ((wv.th % TAU) + TAU) % TAU, c = Math.cos(th), s = Math.sin(th);
+    var px = WC + WR * c, py = WC - WR * s, sx = WX0 + th / TAU * WL, cyy = WY0 + th / TAU * WL;
+    var n = Math.max(1, Math.ceil(th / TAU * 120)), ps = [], pc = [];
+    for (var k = 0; k <= n; k++) { var a = th * k / n; ps.push(f1(WX0 + a / TAU * WL) + ',' + f1(WC - WR * Math.sin(a))); pc.push(f1(WC + WR * Math.cos(a)) + ',' + f1(WY0 + a / TAU * WL)); }
+    mk(g, 'polyline', { points: ps.join(' '), fill: 'none', stroke: 'var(--two)', 'stroke-width': 3.5 });
+    mk(g, 'polyline', { points: pc.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5 });
+    mk(g, 'line', { x1: f1(px), y1: f1(py), x2: f1(sx), y2: f1(py), stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+    mk(g, 'line', { x1: f1(px), y1: f1(py), x2: f1(px), y2: f1(cyy), stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+    mk(g, 'line', { x1: WC, y1: WC, x2: f1(px), y2: WC, stroke: 'var(--acc)', 'stroke-width': 5, 'stroke-linecap': 'round' });
+    mk(g, 'line', { x1: f1(px), y1: WC, x2: f1(px), y2: f1(py), stroke: 'var(--two)', 'stroke-width': 5, 'stroke-linecap': 'round' });
+    mk(g, 'line', { x1: WC, y1: WC, x2: f1(px), y2: f1(py), stroke: 'var(--ink)', 'stroke-width': 2.5 });
+    mk(g, 'circle', { cx: f1(sx), cy: f1(py), r: 5, fill: 'var(--two)' });
+    mk(g, 'circle', { cx: f1(px), cy: f1(cyy), r: 5, fill: 'var(--acc)' });
+    mk(g, 'circle', { cx: f1(px), cy: f1(py), r: 7.5, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    var deg = th / DEG, txt;
+    if (wv.exact) {
+      var d = Math.round(deg), cs = exactCS(d);
+      txt = '<span><b>θ = ' + d + '° = ' + radStr(d) + ' rad</b></span><span class="c-acc">cos θ = ' + cs.c + '</span><span class="c-two">sin θ = ' + cs.s + '</span>' +
+        '<span><b>' + fmt('e^{iθ}') + ' = ' + cplx(cs.c, cs.s) + '</b></span>';
+    } else {
+      txt = '<span><b>θ ≈ ' + nf(th, 2) + ' rad (≈ ' + nf(deg, 0) + '°)</b></span><span class="c-acc">cos θ ≈ ' + nf(c, 2) + '</span><span class="c-two">sin θ ≈ ' + nf(s, 2) + '</span>' +
+        '<span><b>' + fmt('e^{iθ}') + ' ≈ ' + cnum(c, s) + '</b></span>';
+    }
+    if (txt !== wv.lastTxt) { $('wvOut').innerHTML = txt; wv.lastTxt = txt; }
+  }
+  wvBase(); wvDraw();
+  var wvAnim = makeAnim({ el: $('wvSvg'), btn: $('wvPlay'), tick: function (dt) {
+    wv.th = (wv.th + 0.8 * dt) % TAU; wv.exact = false;
+    var sd = Math.round(wv.th / DEG / 15) * 15; wvT.value = String(sd); $('wvTOut').textContent = '≈ ' + nf(wv.th / DEG, 0) + '°';
+    wvDraw();
+  } });
+  wvT.addEventListener('input', function () { wvAnim.pause(); var d = val(wvT); wv.th = d * DEG; wv.exact = true; $('wvTOut').textContent = nf(d, 0) + '°'; wvDraw(); if (d === 360) { wv.th = TAU - 1e-9; wvDraw(); } });
+
+  /* ---------- Étape 4 : multiplier = additionner les angles ---------- */
+  var mlA = $('mlA'), mlB = $('mlB');
+  function drawMl() {
+    var A = val(mlA), B = val(mlB), S = A + B, u = polar(1, A), v = polar(1, B), w = polar(1, S);
+    $('mlAOut').textContent = nf(A, 0) + '°'; $('mlBOut').textContent = nf(B, 0) + '°';
+    var P = cplane($('mlSvg'), { x0: -1.5, x1: 1.5, y0: -1.5, y1: 1.5, step: 0.5, lab: 1, unit: true });
+    if (A > 0) arc(P, 0.3, 0, A, 'var(--acc)', 3);
+    if (B > 0) arc(P, 0.3, A, S, 'var(--three)', 3);
+    if (S > 0) arc(P, 0.42, 0, S, 'var(--two)', 2);
+    arrow(P, 0, 0, u.x, u.y, 'var(--acc)', 3);
+    arrow(P, 0, 0, v.x, v.y, 'var(--three)', 3);
+    arrow(P, 0, 0, w.x, w.y, 'var(--two)', 4.5);
+    pdot(P, w.x, w.y, 'var(--two)', 6);
+    lblAt(P, u.x, u.y, 'e', 'ia', 'var(--acc-ink)');
+    if (Math.abs(sgn180(B - A)) > 12) lblAt(P, v.x, v.y, 'e', 'ib', 'var(--three)');
+    if (Math.abs(sgn180(S - A)) > 12 && Math.abs(sgn180(S - B)) > 12) lblAt(P, w.x, w.y, 'produit', '', 'var(--two)');
+    var cs = exactCS(S), pr = { x: u.x * v.x - u.y * v.y, y: u.x * v.y + u.y * v.x };
+    $('mlOut').innerHTML =
+      '<span class="c-acc">' + fmt('e^{ia} = e^{' + expStr(A) + '}') + ' (a = ' + nf(A, 0) + '°)</span>' +
+      '<span class="c-three">' + fmt('e^{ib} = e^{' + expStr(B) + '}') + ' (b = ' + nf(B, 0) + '°)</span>' +
+      '<span><b>' + fmt('Produit : e^{i(a+b)} = e^{' + expStr(S) + '}') + '</b> (a + b = ' + nf(S, 0) + '°)</span>' +
+      (S >= 360 ? '<span class="c-two">' + nf(S, 0) + '° = un tour complet + ' + nf(S - 360, 0) + '° : c’est le même point que ' + fmt('e^{' + expStr(S - 360) + '}') + '.</span>' : '') +
+      '<span>= ' + cplx(cs.c, cs.s) + '</span>' +
+      '<span class="soft">Vérification en développant (cos a + i sin a)(cos b + i sin b) ≈ ' + cnum(pr.x, pr.y, 3) + '</span>';
+  }
+  mlA.addEventListener('input', drawMl); mlB.addEventListener('input', drawMl); drawMl();
+
+  /* La série de e^{iθ} : sommes partielles */
+  function series(theta, N) {
+    var pts = [[0, 0]], re = 0, im = 0, tr = 1, ti = 0;
+    for (var n = 0; n < N; n++) {
+      if (n > 0) { var nr = -ti * theta / n, ni = tr * theta / n; tr = nr; ti = ni; }
+      re += tr; im += ti; pts.push([re, im]);
+    }
+    return pts;
+  }
+  var srT = $('srT'), srN = $('srN');
+  var SR_TERMS = ['1', 'iθ', MI + 'θ²/2', MI + 'iθ³/6', 'θ⁴/24', 'iθ⁵/120', MI + 'θ⁶/720', MI + 'iθ⁷/5 040'];
+  function drawSr() {
+    var d = val(srT), th = d * DEG, N = Math.round(val(srN)), pts = series(th, N), end = pts[N], tg = polar(1, d);
+    $('srTOut').textContent = radStr(d); $('srNOut').textContent = N;
+    /* fenêtre fixe pour un angle donné : elle contient toutes les sommes partielles (jusqu’à 16 termes) et le cercle */
+    var all = series(th, 16), lx = -1.2, hx = 1.2, ly = -1.2, hy = 1.2;
+    all.forEach(function (q) { lx = Math.min(lx, q[0]); hx = Math.max(hx, q[0]); ly = Math.min(ly, q[1]); hy = Math.max(hy, q[1]); });
+    var hw = Math.max(hx - lx, hy - ly) / 2 + 0.3, mx = (lx + hx) / 2, my = (ly + hy) / 2;
+    var P = cplane($('srSvg'), { x0: mx - hw, x1: mx + hw, y0: my - hw, y1: my + hw, step: 0.5, lab: 1, unit: true });
+    for (var n = 0; n < N; n++) arrow(P, pts[n][0], pts[n][1], pts[n + 1][0], pts[n + 1][1], n % 2 ? 'var(--two)' : 'var(--acc)', 3);
+    pdot(P, tg.x, tg.y, 'var(--hl)', 8);
+    pdot(P, end[0], end[1], 'var(--three)', 5);
+    lblAt(P, tg.x, tg.y, 'e', 'iθ', 'var(--ink)');
+    var dx = end[0] - tg.x, dy = end[1] - tg.y, err = Math.sqrt(dx * dx + dy * dy);
+    var terms = SR_TERMS.slice(0, Math.min(N, 8)).join(' + ').replace(/\+ −/g, '− ') + (N > 8 ? ' + …' : '');
+    $('srOut').innerHTML = '<span>Termes : ' + terms + '</span>' +
+      '<span class="c-three">Somme des ' + N + ' premier' + (N > 1 ? 's' : '') + ' terme' + (N > 1 ? 's' : '') + ' ≈ ' + cnum(end[0], end[1], 3) + '</span>' +
+      '<span><b>' + fmt('e^{iθ}') + ' = cos θ + i sin θ ≈ ' + cnum(tg.x, tg.y, 3) + '</b></span>' +
+      '<span>Écart ≈ ' + nf(err, 3) + '</span>';
+    var vd = $('srVerdict');
+    if (d === 0) { vd.className = 'verdict flat'; vd.innerHTML = 'θ = 0 : tous les termes après le premier valent 0.<span>La somme vaut 1 = e<sup>0</sup> : rien ne tourne.</span>'; }
+    else if (err < 0.005) { vd.className = 'verdict yes'; vd.innerHTML = 'La spirale est arrivée sur le cercle.<span>Avec ' + N + ' termes, on ne voit plus la différence avec e<sup>iθ</sup>. Chaque nouveau terme est minuscule : il tourne d’un quart de tour et devient beaucoup plus court.</span>'; }
+    else if (err < 0.3) { vd.className = 'verdict mid'; vd.innerHTML = 'Presque !<span>Ajoute encore quelques termes : la spirale carrée se resserre sur le point jaune.</span>'; }
+    else { vd.className = 'verdict no'; vd.innerHTML = 'Encore loin du point.<span>Chaque terme tourne d’un quart de tour par rapport au précédent (multiplier par i). Ajoute des termes avec +.</span>'; }
+  }
+  srT.addEventListener('input', drawSr); srN.addEventListener('input', drawSr); drawSr();
+
+  /* ---------- Moteur « pas à pas » ---------- */
+  function makeStepper(o) {
+    var idx = 0;
+    function render() {
+      var S = o.get(); idx = ci(idx, S.length);
+      var st = S[idx], last = idx === S.length - 1;
+      $(o.id + 'Pos').textContent = 'Étape ' + (idx + 1) + ' / ' + S.length;
+      $(o.id + 'Vis').innerHTML = st.vis;
+      var say = $(o.id + 'Say');
+      say.className = 'fbk say ' + (st.done ? 'ok' : 'info');
+      say.innerHTML = (st.done ? '<strong>' + (o.doneTitle || 'Terminé !') + '</strong>' : '') + '<span>' + st.say + '</span>';
+      $(o.id + 'Prev').disabled = idx === 0;
+      $(o.id + 'Next').disabled = last;
+      $(o.id + 'Next').style.display = last ? 'none' : '';
+    }
+    $(o.id + 'Prev').addEventListener('click', function () { idx--; render(); });
+    $(o.id + 'Next').addEventListener('click', function () { idx++; render(); });
+    $(o.id + 'Reset').addEventListener('click', function () { idx = 0; render(); });
+    render();
+    return { render: render, restart: function () { idx = 0; render(); } };
+  }
+
+  /* ---------- Étape 5 : e^{iπ} + 1 = 0 pas à pas ---------- */
+  function miniCircle(deg, label, plusOne) {
+    var cx = 200, cy = 100, R = 72, s = '<svg viewBox="60 0 280 200" role="img" aria-label="Cercle de rayon 1 et le point e puissance i thêta">';
+    s += el('line', { x1: 90, y1: cy, x2: 310, y2: cy, stroke: 'var(--ink)', 'stroke-width': 1.5 }) + el('line', { x1: cx, y1: 12, x2: cx, y2: 188, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += el('circle', { cx: cx, cy: cy, r: R, fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+    if (deg > 0) {
+      var pts = [], n = Math.ceil(deg / 4);
+      for (var k = 0; k <= n; k++) { var a = deg * k / n * DEG; pts.push(f1(cx + R * Math.cos(a)) + ',' + f1(cy - R * Math.sin(a))); }
+      s += el('polyline', { points: pts.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 5 });
+    }
+    var px = cx + R * Math.cos(deg * DEG), py = cy - R * Math.sin(deg * DEG);
+    s += el('line', { x1: cx, y1: cy, x2: f1(px), y2: f1(py), stroke: 'var(--ink)', 'stroke-width': 2.5 });
+    if (plusOne) {
+      s += el('line', { x1: f1(px), y1: cy - 6, x2: cx - 4, y2: cy - 6, stroke: 'var(--two)', 'stroke-width': 4 });
+      s += el('polygon', { points: (cx) + ',' + (cy - 6) + ' ' + (cx - 11) + ',' + (cy - 12) + ' ' + (cx - 11) + ',' + cy, fill: 'var(--two)' });
+      s += el('text', { x: cx - 36, y: cy - 16, 'text-anchor': 'middle', 'font-size': 16, style: 'fill:var(--two)' }, '+ 1');
+      s += el('circle', { cx: cx, cy: cy, r: 8, fill: 'var(--ok)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    }
+    s += el('circle', { cx: f1(px), cy: f1(py), r: 8, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += el('text', { x: f1(Math.min(330, Math.max(70, px + (Math.cos(deg * DEG) >= -0.1 ? 14 : -14)))), y: f1(py + (py < cy ? -10 : 22)), 'text-anchor': Math.cos(deg * DEG) >= -0.1 ? 'start' : 'end', 'font-size': 17, 'font-weight': 600 }, label);
+    return s + '</svg>';
+  }
+  function euSteps() {
+    return [
+      { vis: miniCircle(0, '1') + '<div class="big">e<sup>i·0</sup> = cos 0 + i sin 0 = 1</div>', say: 'On part de θ = 0 : le point est en 1, sur l’axe réel. C’est normal : e<sup>0</sup> = 1, comme pour toutes les puissances.' },
+      { vis: miniCircle(90, 'i') + '<div class="big">e<sup>iπ/2</sup> = cos π/2 + i sin π/2 = 0 + i·1 = i</div>', say: 'θ = π/2, c’est un quart de tour (90°). Le point arrive tout en haut : <strong>e<sup>iπ/2</sup> = i</strong>.' },
+      { vis: miniCircle(180, '−1') + '<div class="big">e<sup>iπ</sup> = cos π + i sin π = −1 + i·0 = −1</div>', say: 'θ = π, c’est un demi-tour (180°). Le point arrive de l’autre côté, en −1 : <strong>e<sup>iπ</sup> = −1</strong>.' },
+      { vis: miniCircle(180, '−1', true) + '<div class="big">e<sup>iπ</sup> + 1 = −1 + 1 = 0</div>', say: 'On ajoute 1 des deux côtés : on revient exactement en 0. C’est l’<strong>identité d’Euler</strong> : e<sup>iπ</sup> + 1 = 0.' },
+      { done: true, vis: '<div class="big"><span class="l">e<sup>iπ</sup> + 1 = 0</span></div><div class="cards">' +
+          '<div class="box"><span class="tag acc">e ≈ 2,718</span><span>la base des exponentielles</span></div>' +
+          '<div class="box"><span class="tag two">i</span><span>i² = −1, le quart de tour</span></div>' +
+          '<div class="box"><span class="tag acc">π ≈ 3,14</span><span>le demi-tour, en radians</span></div>' +
+          '<div class="box"><span class="tag ok">1 et 0</span><span>les deux nombres de base de l’arithmétique</span></div></div>',
+        say: 'Cinq nombres très importants (e, i, π, 1 et 0) réunis dans une seule égalité, avec une addition, une multiplication et une puissance. Pas étonnant qu’on la trouve belle ! Le nombre e a son propre tutoriel : le tutoriel sur le nombre e.' }
+    ];
+  }
+  makeStepper({ id: 'eu', doneTitle: 'Cinq nombres, une égalité', get: euSteps });
+
+  /* ---------- Étape 6 : produit et quotient ---------- */
+  var prR1 = $('prR1'), prT1 = $('prT1'), prR2 = $('prR2'), prT2 = $('prT2'), prOp = 'mul';
+  function drawPr() {
+    var r1 = val(prR1), t1 = val(prT1), r2 = val(prR2), t2 = val(prT2);
+    $('prR1Out').textContent = nf(r1, 2); $('prT1Out').textContent = nf(t1, 0) + '°'; $('prR2Out').textContent = nf(r2, 2); $('prT2Out').textContent = nf(t2, 0) + '°';
+    var R = prOp === 'mul' ? mulPolar(r1, t1, r2, t2) : divPolar(r1, t1, r2, t2);
+    var a = polar(r1, t1), b = polar(r2, t2), c = polar(R.r, R.t);
+    var P = cplane($('prSvg'), { x0: -4.3, x1: 4.3, y0: -4.3, y1: 4.3, step: 1, lab: 1, unit: true });
+    arrow(P, 0, 0, a.x, a.y, 'var(--acc)', 3);
+    arrow(P, 0, 0, b.x, b.y, 'var(--three)', 3);
+    arrow(P, 0, 0, c.x, c.y, 'var(--two)', 4.5);
+    lblAt(P, a.x, a.y, 'z₁', '', 'var(--acc-ink)');
+    if (Math.abs(sgn180(t2 - t1)) > 10 || Math.abs(r2 - r1) > 0.6) lblAt(P, b.x, b.y, 'z₂', '', 'var(--three)');
+    lblAt(P, c.x, c.y, prOp === 'mul' ? 'z₁z₂' : 'z₁/z₂', '', 'var(--two)');
+    var mOk = isRound(R.r), sym = prOp === 'mul' ? '×' : '÷', ssym = prOp === 'mul' ? ' + ' : ' − ';
+    var res = (mOk ? '' : '≈ ') + ePow(Math.round(R.r * 100) / 100, R.t);
+    var norm2 = sgn180(R.t), cs = exactCS(R.t);
+    $('prOut').innerHTML =
+      '<span class="c-acc">' + fmt('z_1 = ' + ePow(r1, t1)) + '</span>' +
+      '<span class="c-three">' + fmt('z_2 = ' + ePow(r2, t2)) + '</span>' +
+      '<span>Modules : ' + nf(r1, 2) + ' ' + sym + ' ' + nf(r2, 2) + ' ' + eqs(R.r) + '</span>' +
+      '<span>Arguments : ' + radStr(t1) + ssym + radStr(t2) + ' = ' + radStr(R.t) + (R.t !== norm2 ? ' (= ' + radStr(norm2) + ', à un tour près)' : '') + '</span>' +
+      '<span><b>' + fmt('z_1 ' + sym + ' z_2 = ' + res) + '</b></span>' +
+      '<span>' + (cs.ex && mOk && R.r === 1 ? '= ' + cplx(cs.c, cs.s) : '≈ ' + cnum(c.x, c.y)) + '</span>';
+  }
+  [prR1, prT1, prR2, prT2].forEach(function (i) { i.addEventListener('input', drawPr); });
+  $('prMul').addEventListener('click', function () { prOp = 'mul'; press($('prMul'), $('prDiv'), true); drawPr(); });
+  $('prDiv').addEventListener('click', function () { prOp = 'div'; press($('prMul'), $('prDiv'), false); drawPr(); });
+  drawPr();
+
+  /* ---------- Étape 7 : puissances ---------- */
+  var pwR = $('pwR'), pwT = $('pwT'), pwN = $('pwN');
+  function drawPw() {
+    var r = Math.round(val(pwR) * 100) / 100, d = val(pwT), n = Math.round(val(pwN)), pts = [], M = 1.25;
+    $('pwROut').textContent = nf(r, 2); $('pwTOut').textContent = nf(d, 0) + '°'; $('pwNOut').textContent = n;
+    for (var k = 0; k <= n; k++) { var q = polar(Math.pow(r, k), k * d); pts.push(q); M = Math.max(M, Math.pow(r, k) * 1.12); }
+    M = Math.ceil(M * 2) / 2;
+    var P = cplane($('pwSvg'), { x0: -M, x1: M, y0: -M, y1: M, step: 0.5, lab: 1, unit: true });
+    mk(P.g, 'polyline', { points: pts.map(function (q) { return f1(P.X(q.x)) + ',' + f1(P.Y(q.y)); }).join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2.5 });
+    pts.forEach(function (q, k) { pdot(P, q.x, q.y, k === n ? 'var(--two)' : k === 1 ? 'var(--hl)' : 'var(--acc)', k === n || k === 1 ? 7 : 4.5); });
+    arrow(P, 0, 0, pts[n].x, pts[n].y, 'var(--two)', 3.5);
+    if (n > 1) lblAt(P, pts[1].x, pts[1].y, 'z', '', 'var(--ink)');
+    lblAt(P, pts[n].x, pts[n].y, 'z', String(n), 'var(--two)');
+    var Rn = Math.pow(r, n), T = n * d, cs = exactCS(T), turns = T % 360 === 0;
+    $('pwOut').innerHTML =
+      '<span>' + fmt('z = ' + ePow(r, d)) + '</span>' +
+      '<span><b>' + fmt('z^{' + n + '} = ' + (r === 1 ? '' : nf(r, 2) + '^{' + n + '} ') + 'e^{i × ' + n + ' × ' + radStr(d) + '} ' + (r === 1 ? '= ' : '≈ ') + ePow(r === 1 ? 1 : Math.round(Rn * 100) / 100, T)) + '</b></span>' +
+      '<span>Angle total : ' + n + ' × ' + nf(d, 0) + '° = ' + nf(T, 0) + '°' + (T >= 360 ? ' = ' + Math.floor(T / 360) + ' tour' + (T >= 720 ? 's' : '') + (T % 360 ? ' + ' + nf(T % 360, 0) + '°' : '') : '') + '</span>' +
+      '<span>' + (r === 1 && cs.ex ? '= ' + cplx(cs.c, cs.s) : '≈ ' + cnum(pts[n].x, pts[n].y)) + '</span>';
+    var vd = $('pwVerdict');
+    if (r === 1) { vd.className = 'verdict yes'; vd.innerHTML = 'Module 1 : les puissances tournent sur le cercle.<span>Chaque multiplication par z ajoute ' + nf(d, 0) + '°. ' + (turns ? 'Ici nθ est un nombre entier de tours : z<sup>' + n + '</sup> = 1 !' : 'Essaie de trouver n tel que n × ' + nf(d, 0) + '° fasse un tour complet.') + '</span>'; }
+    else if (r > 1) { vd.className = 'verdict mid'; vd.innerHTML = 'Module plus grand que 1 : une spirale vers l’extérieur.<span>Le module est multiplié par ' + nf(r, 2) + ' à chaque fois : ' + nf(r, 2) + '<sup>' + n + '</sup> ≈ ' + nf(Rn, 2) + '.</span>'; }
+    else { vd.className = 'verdict flat'; vd.innerHTML = 'Module plus petit que 1 : une spirale vers 0.<span>Le module rétrécit : ' + nf(r, 2) + '<sup>' + n + '</sup> ≈ ' + nf(Rn, 2) + '.</span>'; }
+  }
+  [pwR, pwT, pwN].forEach(function (i) { i.addEventListener('input', drawPw); }); drawPw();
+
+  function dbSteps() {
+    function v(lines) { return '<div class="big">' + lines.map(function (l) { return '<span class="l">' + l + '</span>'; }).join('') + '</div>'; }
+    return [
+      { vis: v(['(e<sup>iθ</sup>)² = e<sup>2iθ</sup> = cos 2θ + i sin 2θ']), say: 'Première façon de calculer (e<sup>iθ</sup>)² : avec la règle des puissances. On double l’angle.' },
+      { vis: v(['(cos θ + i sin θ)²', '= cos²θ + 2i sin θ cos θ + i² sin²θ']), say: 'Deuxième façon : on développe le carré (a + b)² = a² + 2ab + b², avec a = cos θ et b = i sin θ.' },
+      { vis: v(['= (cos²θ − sin²θ) + i (2 sin θ cos θ)']), say: 'Comme i² = −1, le dernier terme devient −sin²θ. On range : partie réelle d’un côté, partie imaginaire de l’autre.' },
+      { vis: v(['cos 2θ = cos²θ − sin²θ', 'sin 2θ = 2 sin θ cos θ']), say: 'Les deux calculs donnent le même nombre complexe : leurs parties réelles sont égales, et leurs parties imaginaires aussi. On obtient les deux formules de l’<strong>angle double</strong>.' },
+      { done: true, vis: v(['θ = π/6 (30°) :', 'cos²θ − sin²θ = ¾ − ¼ = ½ = cos π/3', '2 sin θ cos θ = 2 × ½ × √3/2 = √3/2 = sin π/3']), say: 'Vérification avec θ = 30° : les deux formules donnent bien cos 60° = ½ et sin 60° = √3/2. Avec n = 3, la même méthode donne cos 3θ et sin 3θ.' }
+    ];
+  }
+  makeStepper({ id: 'db', doneTitle: 'Formules retrouvées !', get: dbSteps });
+
+  /* ---------- Étape 8 : racines n-ièmes ---------- */
+  function rootsOf(n, R, phi) {
+    var m = Math.pow(R, 1 / n), out = [];
+    for (var k = 0; k < n; k++) { var ang = (phi + 360 * k) / n, q = polar(m, ang); out.push({ k: k, r: m, deg: ang, x: q.x, y: q.y }); }
+    return out;
+  }
+  var rtN = $('rtN'), rtMode = 'one', rtChain = false;
+  var R8 = ['√3 + i', MI + '√3 + i', MI + '2i'];
+  function drawRt() {
+    var one = rtMode === 'one', n = one ? Math.round(val(rtN)) : 3, Rs = one ? rootsOf(n, 1, 0) : rootsOf(3, 8, 90), m = Rs[0].r;
+    rtN.disabled = !one; $('rtNOut').textContent = one ? n : '3 (fixé)';
+    var chain = [[0, 0]], sx = 0, sy = 0;
+    Rs.forEach(function (q) { sx += q.x; sy += q.y; chain.push([sx, sy]); });
+    var lo = -m, hi = m, lo2 = -m, hi2 = m;
+    if (rtChain) chain.forEach(function (c) { lo = Math.min(lo, c[0]); hi = Math.max(hi, c[0]); lo2 = Math.min(lo2, c[1]); hi2 = Math.max(hi2, c[1]); });
+    var half = Math.max(hi - lo, hi2 - lo2) / 2 + 0.35, mx = (lo + hi) / 2, my = (lo2 + hi2) / 2;
+    var P = cplane($('rtSvg'), { x0: mx - half, x1: mx + half, y0: my - half, y1: my + half, step: half > 2.2 ? 1 : 0.5, lab: 1, unit: one });
+    if (!one) mk(P.g, 'circle', { cx: f1(P.X(0)), cy: f1(P.Y(0)), r: f1(P.s * m), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    mk(P.g, 'polygon', { points: Rs.map(function (q) { return f1(P.X(q.x)) + ',' + f1(P.Y(q.y)); }).join(' '), fill: 'var(--acc-soft)', 'fill-opacity': 0.6, stroke: 'var(--acc)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
+    Rs.forEach(function (q) { arrow(P, 0, 0, q.x, q.y, 'var(--acc)', 2.5); });
+    if (rtChain) for (var j = 0; j < n; j++) arrow(P, chain[j][0], chain[j][1], chain[j + 1][0], chain[j + 1][1], 'var(--two)', 3.5);
+    Rs.forEach(function (q) { pdot(P, q.x, q.y, q.k === 0 ? 'var(--hl)' : 'var(--acc)', 6); });
+    if (n <= 8) Rs.forEach(function (q) { lblAt(P, q.x, q.y, 'z' + mapU(String(q.k), SUBU), '', 'var(--acc-ink)'); });
+    if (rtChain) pdot(P, 0, 0, 'var(--ok)', 7);
+    var lines = Rs.map(function (q) {
+      var ex = one ? piStr(2 * q.k, n, 'iπ') : piStr(1 + 4 * q.k, 6, 'iπ'), cs = exactCS(q.deg);
+      var alg = one ? (cs.ex ? '= ' + cplx(cs.c, cs.s) : '≈ ' + cnum(q.x, q.y, 3)) : '= ' + R8[q.k];
+      return '<span>' + fmt('z_' + q.k + ' = ' + (one ? '' : '2') + 'e^{' + ex + '} ') + alg + '</span>';
+    });
+    $('rtOut').innerHTML = '<span><b>' + (one ? 'Les ' + n + ' solutions de z' + mapU(String(n), SUPU) + ' = 1 :' : 'Les 3 solutions de z³ = 8i (module ' + nf(m, 2) + ') :') + '</b></span>' + lines.join('') +
+      '<span class="c-two">Somme des ' + n + ' solutions : ' + (Math.abs(sx) < 1e-9 && Math.abs(sy) < 1e-9 ? '0' : '≈ ' + cnum(sx, sy, 6)) + (rtChain ? ' : bout à bout, les flèches reviennent au point vert de départ.' : ' (touche « Mettre les flèches bout à bout »)') + '</span>';
+  }
+  rtN.addEventListener('input', drawRt);
+  $('rtOne').addEventListener('click', function () { rtMode = 'one'; press($('rtOne'), $('rtW'), true); drawRt(); });
+  $('rtW').addEventListener('click', function () { rtMode = 'w'; press($('rtOne'), $('rtW'), false); drawRt(); });
+  $('rtChain').addEventListener('click', function () { rtChain = !rtChain; this.setAttribute('aria-pressed', rtChain ? 'true' : 'false'); drawRt(); });
+  drawRt();
+
+  /* ---------- Étape 9 : flèches en sens contraire (animation) ---------- */
+  var csT = $('csT'), cs9 = { deg: 40, sum: true, P: null, last: '' };
+  function csBase() { cs9.P = cplane($('csSvg'), { x0: -2.3, x1: 2.3, y0: -2.3, y1: 2.3, step: 0.5, lab: 1, unit: true }); }
+  function csDraw() {
+    var P = cs9.P, g = P.g; while (g.firstChild) g.removeChild(g.firstChild);
+    var d = cs9.deg, u = polar(1, d), v = polar(1, -d), sum = cs9.sum;
+    var r = sum ? { x: u.x + v.x, y: u.y + v.y } : { x: u.x - v.x, y: u.y - v.y };
+    arrow(P, 0, 0, u.x, u.y, 'var(--acc)', 3);
+    arrow(P, 0, 0, v.x, v.y, 'var(--two)', 3, sum ? 'none' : '3 4');
+    if (sum) arrow(P, u.x, u.y, r.x, r.y, 'var(--two)', 2, '5 4');
+    else arrow(P, u.x, u.y, r.x, r.y, 'var(--two)', 2, '5 4');
+    arrow(P, 0, 0, r.x, r.y, 'var(--three)', 5);
+    pdot(P, r.x, r.y, 'var(--three)', 5);
+    lbl(P.g, clamp(P.X(u.x) + 8, 10, 340), clamp(P.Y(u.y) - 10, 18, 390), 'e', 'iθ', 'var(--acc-ink)');
+    lbl(P.g, clamp(P.X(v.x) + 8, 10, 340), clamp(P.Y(v.y) + 22, 18, 392), 'e', MI + 'iθ', 'var(--two)');
+    var dd = Math.round(d), txt, c = Math.cos(d * DEG), s = Math.sin(d * DEG);
+    var exact = Math.abs(d - dd) < 1e-9, ex = exactCS(dd);
+    if (sum) txt = '<span><b>' + fmt('e^{iθ} + e^{−iθ}') + ' = 2 cos θ ' + (exact && ex.ex ? '= 2 × ' + ex.c : '≈ ' + nf(2 * c, 2)) + '</b> (sur l’axe réel)</span>' +
+      '<span class="soft">Les parties imaginaires + sin θ et − sin θ s’annulent. Donc cos θ = ' + fmt('(e^{iθ} + e^{−iθ})') + ' / 2.</span>';
+    else txt = '<span><b>' + fmt('e^{iθ} − e^{−iθ}') + ' = 2i sin θ ' + (exact && ex.ex ? '= 2i × ' + ex.s : '≈ ' + cnum(0, 2 * s)) + '</b> (sur l’axe imaginaire)</span>' +
+      '<span class="soft">Les parties réelles cos θ et cos θ s’annulent. Donc sin θ = ' + fmt('(e^{iθ} − e^{−iθ})') + ' / (2i).</span>';
+    txt = '<span>θ ' + (exact ? '= ' : '≈ ') + nf(d, 0) + '°</span>' + txt;
+    if (txt !== cs9.last) { $('csOut').innerHTML = txt; cs9.last = txt; }
+  }
+  csBase(); csDraw();
+  var csAnim = makeAnim({ el: $('csSvg'), btn: $('csPlay'), tick: function (dt) {
+    cs9.deg = (cs9.deg + 45 * dt) % 360; csT.value = String(Math.round(cs9.deg / 5) * 5); $('csTOut').textContent = '≈ ' + nf(cs9.deg, 0) + '°'; csDraw();
+  } });
+  csT.addEventListener('input', function () { csAnim.pause(); cs9.deg = val(csT); $('csTOut').textContent = nf(cs9.deg, 0) + '°'; csDraw(); });
+  $('csSum').addEventListener('click', function () { cs9.sum = true; press($('csSum'), $('csDif'), true); csDraw(); });
+  $('csDif').addEventListener('click', function () { cs9.sum = false; press($('csSum'), $('csDif'), false); csDraw(); });
+
+  /* ---------- Étape 10 : Fourier, des flèches qui tournent (animation) ---------- */
+  /* Signal carré : (4/π)(sin t + sin 3t/3 + sin 5t/5 + …) = partie imaginaire de Σ (4/(πk)) e^{ikt}, k impair */
+  function sqArrows(N) { var a = []; for (var j = 0; j < N; j++) { var k = 2 * j + 1; a.push({ c: 4 / (Math.PI * k), k: k, re: 4 / (Math.PI * k), im: 0 }); } return a; }
+  /* Étoile à 5 branches parcourue à vitesse constante : coefficients de Fourier calculés une fois, les 6 plus grands gardés */
+  var STAR = (function () {
+    var V = [], M = 1000, j, out = [];
+    for (j = 0; j < 5; j++) { var a = Math.PI / 2 + j * 4 * Math.PI / 5; V.push([Math.cos(a), Math.sin(a)]); }
+    for (var k = -20; k <= 20; k++) {
+      var cr = 0, cim = 0;
+      for (var m = 0; m < M; m++) {
+        var t = m / M * 5, e = Math.floor(t), f = t - e, A = V[e], B = V[(e + 1) % 5];
+        var x = A[0] + (B[0] - A[0]) * f, y = A[1] + (B[1] - A[1]) * f, ang = -k * TAU * m / M, ca = Math.cos(ang), sa = Math.sin(ang);
+        cr += x * ca - y * sa; cim += x * sa + y * ca;
+      }
+      cr /= M; cim /= M;
+      out.push({ k: k, re: cr, im: cim, c: Math.sqrt(cr * cr + cim * cim) });
+    }
+    out.sort(function (p, q) { return q.c - p.c; });
+    return { arrows: out.slice(0, 6), V: V };
+  })();
+  function starArrows(N) { return STAR.arrows.slice(0, N); }
+  /* Bout de la chaîne au temps t, et positions de chaque jointure */
+  function foChain(arr, t) {
+    var x = 0, y = 0, pts = [[0, 0]];
+    arr.forEach(function (a) { var ca = Math.cos(a.k * t), sa = Math.sin(a.k * t); x += a.re * ca - a.im * sa; y += a.re * sa + a.im * ca; pts.push([x, y]); });
+    return pts;
+  }
+  function foPoint(arr, t) { var p = foChain(arr, t); return p[p.length - 1]; }
+  var foN = $('foN'), fo = { mode: 'sq', t: 1.0, dyn: null, curve: '', last: '' };
+  function foArr() { var N = Math.round(val(foN)); return fo.mode === 'sq' ? sqArrows(N) : starArrows(N); }
+  function foGeom() { return fo.mode === 'sq' ? { cx: 122, cy: 150, s: 48 } : { cx: 200, cy: 150, s: 122 }; }
+  function foBase() {
+    var svg = $('foSvg'), G = foGeom(), arr = foArr(); clear(svg);
+    mk(svg, 'rect', { x: 0, y: 0, width: 400, height: 300, fill: 'var(--card)' });
+    if (fo.mode === 'sq') {
+      mk(svg, 'line', { x1: 8, y1: G.cy, x2: 395, y2: G.cy, stroke: 'var(--line)', 'stroke-width': 1.5 });
+      mk(svg, 'line', { x1: 250, y1: 20, x2: 250, y2: 280, stroke: 'var(--ink)', 'stroke-width': 1.2 });
+      mk(svg, 'text', { x: 392, y: 22, 'text-anchor': 'end', 'font-size': 16, style: 'fill:var(--ink-soft)' }, 'carré visé (pointillé)');
+    } else {
+      var Vs = STAR.V.concat([STAR.V[0]]).map(function (p) { return f1(G.cx + G.s * p[0]) + ',' + f1(G.cy - G.s * p[1]); });
+      mk(svg, 'polyline', { points: Vs.join(' '), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+      var cv = [];
+      for (var i = 0; i <= 400; i++) { var p = foPoint(arr, TAU * i / 400); cv.push(f1(G.cx + G.s * p[0]) + ',' + f1(G.cy - G.s * p[1])); }
+      mk(svg, 'polyline', { points: cv.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 2, 'stroke-opacity': 0.5 });
+    }
+    fo.dyn = mk(svg, 'g', {});
+    var list = arr.map(function (a, j) { return 'flèche ' + (j + 1) + ' : longueur ' + nf(a.c, 3) + ', ' + (a.k < 0 ? 'sens inverse, ' : '') + Math.abs(a.k) + ' tour' + (Math.abs(a.k) > 1 ? 's' : '') + ' par cycle'; });
+    $('foOut').innerHTML = '<span><b>' + arr.length + ' flèche' + (arr.length > 1 ? 's' : '') + '</b> — ' + (fo.mode === 'sq' ? 'longueurs 4/(πk) pour k = 1, 3, 5… : le bout dessine le signal à droite.' : 'longueurs calculées pour approcher l’étoile en pointillé.') + '</span>' +
+      list.map(function (s) { return '<span class="soft">' + s + '</span>'; }).join('') +
+      '<span class="c-acc">' + (arr.length === 1 ? (fo.mode === 'sq' ? 'Une seule flèche : une simple vague (sinusoïde).' : 'Une seule flèche : un simple cercle.') : arr.length < 4 ? 'Ajoute des flèches : le dessin se rapproche du modèle.' : 'Avec ' + arr.length + ' flèches, on reconnaît bien la forme. Plus on en ajoute, plus c’est précis.') + '</span>';
+  }
+  function foDraw() {
+    var g = fo.dyn; while (g.firstChild) g.removeChild(g.firstChild);
+    var G = foGeom(), arr = foArr(), ch = foChain(arr, fo.t), i;
+    arr.forEach(function (a, j) { mk(g, 'circle', { cx: f1(G.cx + G.s * ch[j][0]), cy: f1(G.cy - G.s * ch[j][1]), r: f1(G.s * a.c), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1, 'stroke-opacity': 0.6 }); });
+    for (i = 0; i < arr.length; i++) arrowPx(g, G.cx + G.s * ch[i][0], G.cy - G.s * ch[i][1], G.cx + G.s * ch[i + 1][0], G.cy - G.s * ch[i + 1][1], i % 2 ? 'var(--two)' : 'var(--three)', 2.5);
+    var tip = ch[ch.length - 1], tx = G.cx + G.s * tip[0], ty = G.cy - G.s * tip[1];
+    if (fo.mode === 'sq') {
+      var w = [], sq = [];
+      for (var q = 0; q <= 180; q++) {
+        var tt = fo.t - q / 180 * TAU, p = foPoint(arr, tt), x = 250 + q * 145 / 180;
+        w.push(f1(x) + ',' + f1(G.cy - G.s * p[1]));
+        sq.push(f1(x) + ',' + f1(G.cy - G.s * (Math.sin(tt) >= 0 ? 1 : -1)));
+      }
+      mk(g, 'polyline', { points: sq.join(' '), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' });
+      mk(g, 'polyline', { points: w.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3 });
+      mk(g, 'line', { x1: f1(tx), y1: f1(ty), x2: 250, y2: f1(ty), stroke: 'var(--two)', 'stroke-width': 1.5, 'stroke-dasharray': '4 3' });
+    } else {
+      var tr = [];
+      for (i = 0; i <= 60; i++) { var pp = foPoint(arr, fo.t - i / 60 * 1.2); tr.push(f1(G.cx + G.s * pp[0]) + ',' + f1(G.cy - G.s * pp[1])); }
+      mk(g, 'polyline', { points: tr.join(' '), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5, 'stroke-linecap': 'round' });
+    }
+    mk(g, 'circle', { cx: f1(tx), cy: f1(ty), r: 5.5, fill: 'var(--hl)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+  }
+  foBase(); foDraw();
+  makeAnim({ el: $('foSvg'), btn: $('foPlay'), tick: function (dt) { fo.t = (fo.t + (fo.mode === 'sq' ? 1.3 : 0.45) * dt) % (TAU * 1000); foDraw(); } });
+  foN.addEventListener('input', function () { $('foNOut').textContent = Math.round(val(foN)); foBase(); foDraw(); });
+  $('foSq').addEventListener('click', function () { fo.mode = 'sq'; press($('foSq'), $('foSt'), true); foBase(); foDraw(); });
+  $('foSt').addEventListener('click', function () { fo.mode = 'st'; press($('foSq'), $('foSt'), false); foBase(); foDraw(); });
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels.
+     Si un item a sa propre liste o (options), elle remplace les boutons communs.
+     Si un item a un objet bad, l’explication de la mauvaise réponse choisie s’ajoute.
+     Les textes passent par fmt() pour afficher les exposants. ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + fmt(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + fmt(name(it.a)) + '.') + '</strong>' + (!ok && it.bad && it.bad[a] ? '<span>Ton choix : ' + fmt(it.bad[a]) + '</span>' : '') + '<span>' + fmt(it.why) + '</span>';
+      }
+      var s = o.score(ans), last = idx === o.items.length - 1, left = s.total - s.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + s.total;
+      $(o.pos).textContent = s.answered ? 'Bonnes réponses : ' + s.correct + ' sur ' + s.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = s.correct / s.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + s.correct + ' / ' + s.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = ci(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = ci(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+  }
+  function scorer(items) {
+    return function (ans) { var correct = 0, answered = 0; items.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: items.length }; };
+  }
+
+  var GM = [
+    { k: 'half', s: 'e^{iπ/2} = ?', o: ['i', '−1', '1', '−i'], a: 'i', why: 'π/2 est un quart de tour : cos π/2 + i sin π/2 = 0 + i·1 = i.', bad: { '−1': '−1, c’est e^{iπ} : un demi-tour, pas un quart de tour.', '−i': '−i est en bas : c’est e^{−iπ/2}, en tournant dans l’autre sens.' } },
+    { k: 'pi', s: 'e^{iπ} = ?', o: ['−1', '0', '1', 'π'], a: '−1', why: 'Un demi-tour amène le point en −1 : cos π + i sin π = −1. D’où e^{iπ} + 1 = 0.', bad: { '0': 'c’est e^{iπ} + 1 qui vaut 0. Le module de e^{iθ} vaut toujours 1, il ne peut pas valoir 0.' } },
+    { k: 'tau', s: 'e^{2iπ} = ?', o: ['1', '−1', '0', '2π'], a: '1', why: '2π est un tour complet : on revient au point de départ, 1.', bad: { '−1': '−1 correspond à un demi-tour (π). 2π, c’est un tour complet.' } },
+    { k: 'twoi', s: 'La forme exponentielle de 2i', o: ['2e^{iπ/2}', '2e^{iπ}', 'e^{2i}', '2e^{0}'], a: '2e^{iπ/2}', why: '2i est à distance 2 de 0 (module 2), tout en haut (argument π/2).', bad: { 'e^{2i}': 'e^{2i} a pour module 1 et pour argument 2 radians (≈ 115°) : ce n’est pas 2i.', '2e^{0}': '2e^{0} = 2, sur l’axe réel.' } },
+    { k: 'mthree', s: 'La forme exponentielle de −3', o: ['3e^{iπ}', '3e^{−iπ/2}', '3e^{iπ/2}', '−3e^{iπ}'], a: '3e^{iπ}', why: 'Le module est 3 (une longueur est toujours positive) et le point est à gauche, à un demi-tour : argument π.', bad: { '−3e^{iπ}': '−3e^{iπ} = −3 × (−1) = 3. Dans r e^{iθ}, le module r est toujours positif.' } },
+    { k: 'onei', s: 'La forme exponentielle de 1 + i', o: ['√2e^{iπ/4}', '2e^{iπ/4}', '√2e^{iπ/2}', 'e^{iπ/4}'], a: '√2e^{iπ/4}', why: 'Module √(1² + 1²) = √2. Le point est sur la diagonale, à 45° : argument π/4.', bad: { '2e^{iπ/4}': 'le module n’est pas 1 + 1 : c’est √(1² + 1²) = √2 (Pythagore).', 'e^{iπ/4}': 'e^{iπ/4} est sur le cercle de rayon 1 ; 1 + i est plus loin, à √2.' } },
+    { k: 'prod', s: '2e^{iπ/3} × 3e^{iπ/6} = ?', o: ['6e^{iπ/2}', '5e^{iπ/2}', '6e^{iπ/6}', '6e^{iπ/18}'], a: '6e^{iπ/2}', why: 'On multiplie les modules (2 × 3 = 6) et on additionne les arguments (π/3 + π/6 = π/2). Résultat : 6i.', bad: { '5e^{iπ/2}': 'les modules se multiplient : 2 × 3 = 6, pas 2 + 3.', '6e^{iπ/18}': 'les arguments s’additionnent, ils ne se multiplient pas : π/3 + π/6 = π/2.' } },
+    { k: 'quot', s: '8e^{iπ} ÷ 2e^{iπ/4} = ?', o: ['4e^{3iπ/4}', '4e^{5iπ/4}', '6e^{3iπ/4}', '16e^{5iπ/4}'], a: '4e^{3iπ/4}', why: 'On divise les modules (8 ÷ 2 = 4) et on soustrait les arguments (π − π/4 = 3π/4).', bad: { '4e^{5iπ/4}': 'pour un quotient, on soustrait les arguments : π − π/4 = 3π/4.', '6e^{3iπ/4}': 'les modules se divisent : 8 ÷ 2 = 4.' } },
+    { k: 'pow6', s: '(e^{iπ/6})^{6} = ?', o: ['−1', '1', 'i', '6e^{iπ/6}'], a: '−1', why: '6 × π/6 = π : on arrive à e^{iπ} = −1.', bad: { '1': 'il faudrait 12 fois π/6 pour faire un tour complet ; 6 fois, c’est un demi-tour.', '6e^{iπ/6}': 'la puissance multiplie l’argument par 6 ; elle ne multiplie pas le module par 6.' } },
+    { k: 'pow4', s: '(1 + i)^{4} = ?', o: ['−4', '4', '4i', '16'], a: '−4', why: '1 + i = √2e^{iπ/4}, donc (1 + i)^{4} = (√2)^{4} e^{iπ} = 4 × (−1) = −4.', bad: { '4': 'le module vaut bien (√2)^{4} = 4, mais l’angle 4 × π/4 = π donne un demi-tour : le résultat est négatif.', '16': '(√2)^{4} = 4, pas 16.' } },
+    { k: 'mod', s: 'Le module de 5e^{iθ}, pour n’importe quel angle θ', o: ['5', '5θ', '1', 'ça dépend de θ'], a: '5', why: 'e^{iθ} est toujours sur le cercle de rayon 1 ; multiplié par 5, il est à distance 5 de 0, quel que soit θ.', bad: { 'ça dépend de θ': 'θ ne change que la direction de la flèche, pas sa longueur.' } },
+    { k: 'pi3', s: 'e^{iπ/3} sous la forme a + ib', o: ['½ + i√3/2', '√3/2 + i/2', '1 + i', '½ − i√3/2'], a: '½ + i√3/2', why: 'cos π/3 = ½ et sin π/3 = √3/2.', bad: { '√3/2 + i/2': 'c’est e^{iπ/6} : cos et sin sont inversés.', '½ − i√3/2': 'c’est e^{−iπ/3}, en dessous de l’axe réel.' } },
+    { k: 'cos', s: 'cos θ s’écrit…', o: ['(e^{iθ} + e^{−iθ})/2', '(e^{iθ} − e^{−iθ})/2', 'e^{iθ}/2', '(e^{iθ} + e^{−iθ})/(2i)'], a: '(e^{iθ} + e^{−iθ})/2', why: 'En additionnant, les parties imaginaires s’annulent : e^{iθ} + e^{−iθ} = 2 cos θ.', bad: { '(e^{iθ} − e^{−iθ})/2': 'la différence donne 2i sin θ : c’est pour le sinus (divisé par 2i).' } },
+    { k: 'sum3', s: 'La somme des 3 racines cubiques de 1 : 1 + e^{2iπ/3} + e^{4iπ/3}', o: ['0', '3', '1', 'i'], a: '0', why: 'Les trois flèches forment un triangle équilatéral : mises bout à bout, elles reviennent au départ. La somme vaut 0.', bad: { '3': 'chaque racine a un module 1, mais elles pointent dans des directions différentes : elles se compensent.' } }
+  ];
+  /* La bonne réponse est écrite en premier dans chaque liste : on fait tourner les options pour qu’elle change de place */
+  GM.forEach(function (it, i) { var r = (i * 3 + 1) % it.o.length; it.o = it.o.slice(r).concat(it.o.slice(0, r)); });
+  makeSorter({ items: GM, btns: 'gmBtns', card: 'gmCard', pos: 'gmPos', out: 'gmOut', score_: 'gmScore', prev: 'gmPrev', next: 'gmNext', reset: 'gmReset', word: 'Question', score: scorer(GM),
+    cardHtml: function (it) { return '<span class="ask">Choisis la bonne réponse.</span><span class="expr">' + fmt(it.s) + '</span>'; } });
+
+  /* ---------- Étape 12 : un peu d’histoire ---------- */
+  var HI = [
+    { y: '1707 et 1722', t: 'Abraham de Moivre', say: 'Abraham de Moivre, mathématicien français installé à Londres, publie en 1707 un résultat proche, puis en 1722 un article où apparaît l’idée de la formule (cos x + i sin x)<sup>n</sup> = cos nx + i sin nx. Il ne l’a pas écrite exactement sous la forme d’aujourd’hui, mais elle porte son nom.' },
+    { y: '1714', t: 'Roger Cotes', say: 'L’Anglais Roger Cotes publie un raisonnement géométrique qui revient (à une petite erreur de signe près) à i x = ln(cos x + i sin x) : la formule d’Euler écrite avec un logarithme. Il meurt jeune, en 1716.' },
+    { y: '1748', t: 'Leonhard Euler', say: 'Le Bâlois Leonhard Euler, qui l’avait trouvée vers 1740 en comparant les séries de e<sup>x</sup>, de cos x et de sin x, publie e<sup>ix</sup> = cos x + i sin x dans son livre <em>Introductio in analysin infinitorum</em>. Qui a écrit le premier e<sup>iπ</sup> + 1 = 0 ? Personne ne le sait vraiment.' },
+    { y: '1797 et 1806', t: 'Wessel et Argand', say: 'Le Norvégien-Danois Caspar Wessel (mémoire présenté en 1797) puis Jean-Robert Argand (1806, souvent dit genevois) représentent les nombres complexes comme des points ou des flèches du plan. Le plan complexe devient une image, et multiplier devient tourner.' },
+    { y: '1807 et 1822', t: 'Joseph Fourier', say: 'Le Français Joseph Fourier présente en 1807 un mémoire sur la propagation de la chaleur, puis publie en 1822 sa <em>Théorie analytique de la chaleur</em>. Son idée : décomposer une fonction en une somme de sinus et de cosinus, les « séries de Fourier ».' }
+  ];
+  function hiVis(k) {
+    var s = '<svg viewBox="0 0 400 90" role="img" aria-label="Frise chronologique">';
+    s += el('line', { x1: 20, y1: 40, x2: 380, y2: 40, stroke: 'var(--ink)', 'stroke-width': 2 });
+    HI.forEach(function (h, i) { var x = 30 + i * 340 / (HI.length - 1); s += el('circle', { cx: x, cy: 40, r: i === k ? 10 : 6, fill: i < k ? 'var(--acc-soft)' : i === k ? 'var(--acc)' : 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 1.5 }); });
+    var xk = 30 + k * 340 / (HI.length - 1);
+    s += el('text', { x: clamp(xk, 70, 330), y: 78, 'text-anchor': 'middle', 'font-size': 17, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, HI[k].y);
+    return s + '</svg><div class="big">' + esc(HI[k].y) + ' · ' + esc(HI[k].t) + '</div>';
+  }
+  function hiSteps() {
+    var S = HI.map(function (h, i) { return { vis: hiVis(i), say: h.say }; });
+    S[S.length - 1].done = true;
+    S[S.length - 1].say += ' Aujourd’hui, ces flèches qui tournent servent pour le son, la radio, l’électricité et les images.';
+    return S;
+  }
+  makeStepper({ id: 'hi', doneTitle: 'Fin de la frise', get: hiSteps });
+
+  /* ---------- Quiz ---------- */
+  var QZ = [
+    { q: 'Que vaut e^{iπ} ?', o: [['a', '1'], ['b', '−1'], ['c', '0']], a: 'b', how: 'Un demi-tour sur le cercle : cos π + i sin π = −1. Donc e^{iπ} + 1 = 0.' },
+    { q: 'Le module de e^{iθ} vaut…', o: [['a', 'θ'], ['b', 'e'], ['c', 'toujours 1']], a: 'c', how: 'cos²θ + sin²θ = 1 : e^{iθ} est toujours sur le cercle de rayon 1.' },
+    { q: 'Combien vaut 180° en radians ?', o: [['a', 'π'], ['b', '2π'], ['c', 'π/2']], a: 'a', how: 'Un demi-tour = π rad ; un tour complet = 2π rad.' },
+    { q: 'Calcule 2e^{iπ/3} × 4e^{iπ/6}.', o: [['a', '6i'], ['b', '8'], ['c', '8i']], a: 'c', how: 'Modules : 2 × 4 = 8 ; arguments : π/3 + π/6 = π/2. Donc 8e^{iπ/2} = 8i.' },
+    { q: 'Calcule (e^{iπ/4})^{8}.', o: [['a', '1'], ['b', '−1'], ['c', '8']], a: 'a', how: '8 × π/4 = 2π : un tour complet, on revient en 1.' },
+    { q: 'Combien de solutions complexes a l’équation z^{5} = 1 ?', o: [['a', '1'], ['b', '2'], ['c', '5']], a: 'c', how: 'Les 5 racines cinquièmes de l’unité e^{2ikπ/5}, k = 0 à 4, forment un pentagone régulier.' },
+    { q: 'La somme e^{iθ} + e^{−iθ} est toujours…', o: [['a', 'un nombre réel'], ['b', 'égale à 0'], ['c', 'un imaginaire pur']], a: 'a', how: 'Les parties imaginaires s’annulent : la somme vaut 2 cos θ.' },
+    { q: 'Dans quel livre Euler a-t-il publié sa formule, en 1748 ?', o: [['a', 'Théorie analytique de la chaleur'], ['b', 'Introductio in analysin infinitorum'], ['c', 'Miscellanea Analytica']], a: 'b', how: 'L’Introductio in analysin infinitorum (1748). La Théorie analytique de la chaleur est de Fourier (1822).' }
+  ];
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + fmt(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(uni(o[1])) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + fmt(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + fmt(good) + ' ».<span>' + fmt(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__euler = {
+    nf: nf, fmt: fmt, uni: uni, fracPi: fracPi, radStr: radStr, expStr: expStr, ePow: ePow, exactCS: exactCS, cplx: cplx, cnum: cnum,
+    polar: polar, mulPolar: mulPolar, divPolar: divPolar, powPolar: powPolar, series: series, euSteps: euSteps, dbSteps: dbSteps,
+    rootsOf: rootsOf, sqArrows: sqArrows, starArrows: starArrows, foPoint: foPoint, gmItems: GM, hiSteps: hiSteps, quiz: QZ
+  };
+})();
+</script>
+</body>
+</html>
