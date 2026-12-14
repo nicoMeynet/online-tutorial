@@ -76,6 +76,7 @@ La page d'accueil ([index.html](index.html)) ne montre que les matières. La pag
 | [Les fractales](les-fractales.html) | Autosimilarité, le flocon de Koch (périmètre infini, aire finie), le triangle de Sierpiński et le jeu du chaos, l'arbre et la fougère, la dimension fractale, la côte de Bretagne, un quiz. |
 | [Les jeux de stratégie](les-jeux-de-strategie.html) | Allumettes, course à 20, Nim et la somme de Nim, morpion contre l'ordinateur, raisonner à rebours, le dilemme du prisonnier, un quiz. |
 | [Les maths et la musique](les-maths-et-la-musique.html) | Fréquences et ondes, l'octave, la corde de Pythagore, les intervalles, la gamme tempérée et un mini-piano, les rythmes en fractions, un quiz. |
+| [Les suites célèbres](les-suites-celebres.html) | Nombres triangulaires et carrés en points, Fibonacci, « regarde et dis », puissances de 2, motifs d'allumettes et le jeu « trouve la règle ». |
 
 ## Français
 

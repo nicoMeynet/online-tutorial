@@ -33,7 +33,7 @@ TRACKS = [
         "les-ensembles-de-nombres", "le-second-degre", "les-vecteurs", "les-suites", "la-derivee", "l-integrale", "l-exponentielle-et-le-logarithme", "les-nombres-complexes"]),
     ("curiosites", "maths", "Maths et curiosités", "tous niveaux", "Les nombres célèbres, les codes secrets, les jeux et la musique.", [
         "le-nombre-pi", "le-nombre-d-or", "le-nombre-e", "les-grands-nombres-et-l-infini", "le-binaire-et-les-bases",
-        "la-cryptographie", "les-paradoxes-de-probabilite", "les-fractales", "les-jeux-de-strategie", "les-maths-et-la-musique"]),
+        "la-cryptographie", "les-paradoxes-de-probabilite", "les-fractales", "les-jeux-de-strategie", "les-maths-et-la-musique", "les-suites-celebres"]),
     ("physique1", "physique", "Découvrir la physique-chimie", "9H–10H", "La matière, le mouvement, l'électricité, la lumière et le son.", [
         "les-etats-de-la-matiere", "les-melanges-et-les-solutions", "les-atomes-et-les-molecules", "le-mouvement",
         "les-circuits-electriques", "la-lumiere", "le-son", "l-univers-et-le-systeme-solaire"]),
