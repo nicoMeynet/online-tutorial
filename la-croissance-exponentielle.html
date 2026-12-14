@@ -1,0 +1,1314 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La croissance exponentielle</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux que les autres tutoriels de maths, marge rouge. Accent bleu (#0369a1, encre #075985 pour le texte),
+   comme les autres pages « Proportions et grandeurs ». Croissance exponentielle en rose (--two), croissance linéaire en bleu (--acc), limites en ambre (--pc). */
+:root {
+  --paper: #f6f9fc;
+  --grid: #dfe8f1;
+  --card: #ffffff;
+  --ink: #16202b;
+  --ink-soft: #4f5d6c;
+  --acc: #0369a1;
+  --acc-ink: #075985;
+  --acc-soft: #e0eff9;
+  --two: #be185d;
+  --two-soft: #fbe4ef;
+  --pc: #b45309;
+  --pc-soft: #fcefdc;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --warn: #d97706;
+  --warn-soft: #fdf0d6;
+  --warn-ink: #92400e;
+  --hl: #fff0a3;
+  --line: #d5dee8;
+  --s1: #0369a1; --s2: #be185d; --s3: #c2780a; --s4: #15803d;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0d141b; --grid: #17212b; --card: #131c25; --ink: #e8eef5; --ink-soft: #a3b1c0;
+    --acc: #38bdf8; --acc-ink: #7dd3fc; --acc-soft: #102a3b; --two: #f472b6; --two-soft: #3a1528;
+    --pc: #fbbf5a; --pc-soft: #3a2a0e;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+    --warn: #f5a524; --warn-soft: #3d2a0c; --warn-ink: #fbbf5a; --hl: #4b4318; --line: #26323f;
+    --s1: #38bdf8; --s2: #f472b6; --s3: #fbbf5a; --s4: #4ade80;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0d141b; --grid: #17212b; --card: #131c25; --ink: #e8eef5; --ink-soft: #a3b1c0;
+  --acc: #38bdf8; --acc-ink: #7dd3fc; --acc-soft: #102a3b; --two: #f472b6; --two-soft: #3a1528;
+  --pc: #fbbf5a; --pc-soft: #3a2a0e;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+  --warn: #f5a524; --warn-soft: #3d2a0c; --warn-ink: #fbbf5a; --hl: #4b4318; --line: #26323f;
+  --s1: #38bdf8; --s2: #f472b6; --s3: #fbbf5a; --s4: #4ade80;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 170px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note.pc { border-left-color: var(--pc); background: var(--pc-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button.ex { font-family: var(--f-mono); font-weight: 600; font-size: .92rem; }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+label { font-weight: 700; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.ok { color: var(--ok); }
+.tag.no { color: var(--red); }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+.tag.pc { color: var(--pc); }
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 130px; font-family: var(--f-mono); font-weight: 600; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .vs { font-family: var(--f-mono); font-size: clamp(1.3rem, 5.6vw, 1.8rem); font-weight: 600; }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+
+/* Compteurs, curseurs, tuiles */
+.stps { display: flex; flex-wrap: wrap; gap: 10px 24px; }
+.stp { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.stp .lab { font-weight: 700; min-width: 7.5em; }
+.stp output { font-family: var(--f-mono); font-weight: 600; font-size: 1.3rem; min-width: 2.4em; text-align: center; }
+.stp button { min-width: 44px; font-size: 1.15rem; padding: 4px 10px; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.param { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+input[type="range"] { width: 100%; min-height: 44px; accent-color: var(--acc); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.tile { border: 1.5px solid var(--line); border-left: 6px solid var(--acc); border-radius: 8px; padding: 10px 12px; background: var(--paper); display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.tile.two { border-left-color: var(--two); } .tile.pc { border-left-color: var(--pc); } .tile.ok { border-left-color: var(--ok); }
+.tile small { font-family: var(--f-mono); font-size: .74rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-soft); }
+.tile b { font-family: var(--f-mono); font-size: 1.25rem; font-weight: 600; overflow-wrap: anywhere; }
+.tile span { font-size: .9rem; color: var(--ink-soft); overflow-wrap: anywhere; }
+.c-lin { color: var(--acc-ink); } .c-exp { color: var(--two); } .c-pc { color: var(--pc); }
+.leg { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .92rem; }
+.leg span { display: inline-flex; align-items: center; gap: 6px; }
+.sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--ink); flex: none; }
+.bigq { font-family: var(--f-mono); font-size: clamp(1.2rem, 5.5vw, 1.8rem); font-weight: 600; overflow-wrap: anywhere; background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 12px 14px; }
+.bigq small { display: block; font-size: .55em; color: var(--ink-soft); font-weight: 400; }
+.res { font-family: var(--f-display); font-weight: 800; font-size: 1.2rem; }
+.wide { overflow-x: auto; min-width: 0; }
+table.eq { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.eq th, table.eq td { border: 1.5px solid var(--line); padding: 6px 6px; text-align: center; }
+table.eq th { font-family: var(--f-display); background: var(--acc-soft); font-size: .95rem; }
+table.eq td { font-family: var(--f-mono); font-weight: 600; font-size: .98rem; }
+table.eq td.t { font-family: var(--f-body); font-weight: 400; font-size: .88rem; color: var(--ink-soft); text-align: left; }
+table.eq tr.now td { background: var(--hl); }
+@media (max-width: 520px) { table.eq th, table.eq td { padding: 5px 3px; font-size: .85rem; } table.eq td.t { font-size: .8rem; } }
+.tscroll { max-height: 300px; overflow-y: auto; }
+
+/* Graphiques dessinés par le script */
+.graph { min-width: 0; }
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; max-width: 560px; margin: 0 auto; }
+.graph.sq svg { max-width: 420px; }
+.pp { cursor: pointer; }
+
+/* Échiquier */
+.board { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; max-width: 440px; width: 100%; margin: 0 auto; }
+.board button { min-height: 40px; aspect-ratio: 1; padding: 0; font-family: var(--f-mono); font-weight: 600; font-size: .78rem; box-shadow: none; border-width: 1.5px; border-radius: 4px; min-width: 0; }
+.board button:hover, .board button:active { transform: none; box-shadow: none; }
+.board button.dk { background: var(--paper); }
+.board button.on { background: var(--pc-soft); border-color: var(--pc); }
+.board button.cur { background: var(--pc); color: var(--card); border-color: var(--ink); }
+.huge { font-family: var(--f-mono); font-weight: 600; font-size: clamp(.95rem, 4.2vw, 1.25rem); overflow-wrap: anywhere; word-break: break-all; }
+
+/* Étang, barres */
+svg.pond { width: 100%; max-width: 330px; height: auto; display: block; margin: 0 auto; }
+svg.hb { width: 100%; height: auto; display: block; max-width: 560px; margin: 0 auto; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 200px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: .95rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="maths.html">← <span class="tnav-long">Tous les tutoriels de maths</span><span class="tnav-short">Maths</span></a><span class="diff d2" title="Difficulté : moyen">Moyen</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg class="fig" viewBox="0 0 200 170" aria-hidden="true">
+        <rect x="4" y="4" width="192" height="162" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="16" y="128" width="40" height="28" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="56" y="128" width="40" height="28" fill="var(--pc-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="96" y="128" width="40" height="28" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="136" y="128" width="40" height="28" fill="var(--pc-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+        <circle cx="36" cy="142" r="3" fill="var(--pc)"/>
+        <circle cx="70" cy="142" r="3" fill="var(--pc)"/><circle cx="82" cy="142" r="3" fill="var(--pc)"/>
+        <circle cx="108" cy="137" r="3" fill="var(--pc)"/><circle cx="124" cy="137" r="3" fill="var(--pc)"/><circle cx="108" cy="148" r="3" fill="var(--pc)"/><circle cx="124" cy="148" r="3" fill="var(--pc)"/>
+        <circle cx="146" cy="136" r="2.6" fill="var(--pc)"/><circle cx="156" cy="136" r="2.6" fill="var(--pc)"/><circle cx="166" cy="136" r="2.6" fill="var(--pc)"/><circle cx="151" cy="142" r="2.6" fill="var(--pc)"/><circle cx="161" cy="142" r="2.6" fill="var(--pc)"/><circle cx="146" cy="148" r="2.6" fill="var(--pc)"/><circle cx="156" cy="148" r="2.6" fill="var(--pc)"/><circle cx="166" cy="148" r="2.6" fill="var(--pc)"/>
+        <path d="M20 112 C 80 110, 120 100, 145 70 S 172 22, 178 16" fill="none" stroke="var(--two)" stroke-width="4" stroke-linecap="round"/>
+        <line x1="20" y1="112" x2="178" y2="80" stroke="var(--acc)" stroke-width="3" stroke-dasharray="6 5" stroke-linecap="round"/>
+        <text x="22" y="34" font-size="22" style="fill:var(--two);font-weight:600">×2</text>
+        <text x="150" y="102" font-size="16" style="fill:var(--acc-ink);font-weight:600">+3</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px">
+        <span class="eyebrow">Tutoriel de maths · niveau 9H–11H</span>
+        <h1>Quand ça double, et double encore</h1>
+        <p class="lead">Un grain de riz qui devient une montagne, une feuille pliée qui monte jusqu'à la Lune, un nénuphar qui couvre un étang en une nuit… La croissance exponentielle surprend tout le monde. Apprends à la reconnaître, à la calculer, et à voir pourquoi elle ne dure jamais toujours.</p>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Le riz sur l'échiquier</span>
+    <h2>Un grain, puis deux, puis quatre…</h2>
+    <p>Une très vieille <strong>légende</strong>, racontée en Inde et en Perse, parle de l'inventeur du jeu d'échecs. Le roi, ravi, lui propose la récompense de son choix. L'inventeur demande seulement du riz : <strong>1 grain</strong> sur la première case de l'échiquier, <strong>2</strong> sur la deuxième, <strong>4</strong> sur la troisième, et ainsi de suite, en <strong>doublant</strong> à chaque case, jusqu'à la 64<sup>e</sup>. Le roi rit de cette demande si modeste… puis ses calculateurs reviennent, très pâles.</p>
+    <p class="soft">Selon les versions, c'est du blé ou du riz, et l'inventeur porte des noms différents : c'est une légende, pas un fait historique. Mais le calcul, lui, est bien réel.</p>
+    <div class="box">
+      <h3>L'échiquier du roi</h3>
+      <p class="soft">Touche une case (ou utilise − et +). Tu vois les grains sur cette case, le total depuis la case 1, et une comparaison. Hypothèse : un grain de riz pèse environ 0,025&nbsp;g (1 000 grains pèsent à peu près 20 à 30&nbsp;g).</p>
+      <div class="board" id="chBoard" role="group" aria-label="Les 64 cases de l'échiquier"></div>
+      <div class="stps">
+        <div class="stp"><span class="lab">Case</span><button type="button" id="chM" aria-label="Case précédente">−</button><output id="chN" aria-live="polite">1</output><button type="button" id="chP" aria-label="Case suivante">+</button></div>
+      </div>
+      <div class="btns" id="chBtns" role="group" aria-label="Cases toutes prêtes"></div>
+      <div class="tiles" aria-live="polite">
+        <div class="tile pc"><small>Grains sur cette case</small><b class="huge" id="chOn"></b><span id="chOnW"></span></div>
+        <div class="tile two"><small>Total depuis la case 1</small><b class="huge" id="chTot"></b><span id="chTotW"></span></div>
+      </div>
+      <div class="fbk info" id="chOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Le truc du total</span>
+      <span>Regarde : 1 + 2 = 3, 1 + 2 + 4 = 7, 1 + 2 + 4 + 8 = 15. Le total est toujours <strong>la case suivante moins 1</strong>. Sur les 64 cases, il y a donc 2<sup>64</sup> − 1 grains : un nombre de 20 chiffres, environ 18 trillions. Attention aux grands nombres en français : un billion = 1 000 milliards (12 zéros), un billiard = 1 000 billions (15 zéros), un trillion = un 1 suivi de 18 zéros. Les puissances comme 2<sup>64</sup> sont expliquées dans le tutoriel sur <a class="tlink" href="les-puissances.html">les puissances</a>.</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · Additionner ou multiplier ?</span>
+    <h2>« +3 chaque jour » contre « ×2 chaque jour »</h2>
+    <p>Deux tas de billes commencent avec <strong>1 bille</strong>. Le tas A reçoit <strong>3 billes de plus</strong> chaque jour : c'est une <span class="c-lin"><strong>croissance linéaire</strong></span> (on <strong>ajoute</strong> toujours le même nombre). Le tas B <strong>double</strong> chaque jour : c'est une <span class="c-exp"><strong>croissance exponentielle</strong></span> (on <strong>multiplie</strong> toujours par le même nombre).</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Linéaire</span><strong>1, 4, 7, 10, 13…</strong><span class="soft">Même <strong>écart</strong> à chaque pas : +3. Le graphique est une droite, comme dans le tutoriel sur <a class="tlink" href="les-fonctions-affines.html">les fonctions affines</a>.</span></div>
+      <div class="box"><span class="tag two">Exponentielle</span><strong>1, 2, 4, 8, 16…</strong><span class="soft">Même <strong>facteur</strong> à chaque pas : ×2. L'écart grandit lui-même : +1, +2, +4, +8… Le graphique se courbe vers le haut.</span></div>
+    </div>
+    <div class="box">
+      <h3>La course des deux tas</h3>
+      <p class="soft">Choisis combien le tas A reçoit chaque jour, puis avance les jours. Qui gagne, et quand le tas B dépasse-t-il le tas A ?</p>
+      <div class="btns" id="avK" role="group" aria-label="Billes ajoutées chaque jour au tas A"></div>
+      <div class="param"><label for="avD">Jour : <span class="mono" id="avDOut"></span></label><div class="srow"><button type="button" class="pm" data-for="avD" data-d="-1" aria-label="Jour : diminuer">−</button><input id="avD" type="range" min="0" max="20" step="1" value="6"><button type="button" class="pm" data-for="avD" data-d="1" aria-label="Jour : augmenter">+</button></div></div>
+      <div class="graph" id="avG"></div>
+      <div class="leg"><span><i class="sw" style="background:var(--acc)"></i>Tas A (+ chaque jour)</span><span><i class="sw" style="background:var(--two)"></i>Tas B (× 2 chaque jour)</span></div>
+      <div class="fbk info" id="avOut" aria-live="polite"></div>
+      <div class="wide tscroll"><table class="eq" id="avT"></table></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">À long terme, la multiplication gagne toujours</span>
+      <span>Même si le tas A reçoit 1 000 billes par jour, le tas B finit par le dépasser (au jour 14). Au début, l'exponentielle est <strong>lente</strong> ; ensuite, plus rien ne l'arrête… tant qu'elle peut continuer.</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · Le facteur de croissance</span>
+    <h2>× 2, × 3, × 1,5… et × 1,1</h2>
+    <p>Une croissance exponentielle se décrit par son <strong>facteur</strong> : le nombre par lequel on multiplie à chaque étape. ×2, c'est doubler ; ×3, tripler ; ×1,5, augmenter de moitié. Et pour les pourcentages :</p>
+    <div class="cards">
+      <div class="box"><span class="tag two">Hausse</span><strong>+10 % = × 1,1</strong><span class="soft">On garde 100&nbsp;% et on ajoute 10&nbsp;% : 110&nbsp;% = 1,1. Exemple : 50&nbsp;fr. + 10&nbsp;% = 50 × 1,1 = 55&nbsp;fr.</span></div>
+      <div class="box"><span class="tag acc">Baisse</span><strong>−20 % = × 0,8</strong><span class="soft">On enlève 20&nbsp;% : il reste 80&nbsp;% = 0,8. Un facteur plus petit que 1 fait <strong>diminuer</strong>.</span></div>
+      <div class="box"><span class="tag pc">Plusieurs étapes</span><strong>3 fois +10 %</strong><span class="soft">× 1,1 × 1,1 × 1,1 = × 1,331 : +33,1&nbsp;%, pas +30&nbsp;%. Chaque hausse se calcule sur le nouveau montant.</span></div>
+    </div>
+    <p>Calculer avec les pourcentages (soldes, hausses, TVA) est expliqué dans le tutoriel sur <a class="tlink" href="les-pourcentages.html">les pourcentages</a>.</p>
+    <div class="box">
+      <h3>Quel facteur ?</h3>
+      <p class="soft">Pour chaque changement, trouve le nombre par lequel on multiplie.</p>
+      <div class="btns"><span class="score" id="fcScore">Carte 1 / 13</span><span class="step-n" id="fcPos"></span></div>
+      <div class="card-big" id="fcCard" aria-live="polite"></div>
+      <div class="btns choice" id="fcBtns" role="group" aria-label="Choisir le facteur"></div>
+      <div class="fbk" id="fcOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="fcPrev">← Précédent</button><button type="button" id="fcNext">Suivant →</button><button type="button" id="fcReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · L'énigme du nénuphar</span>
+    <h2>La veille, c'était seulement la moitié</h2>
+    <p>Une énigme célèbre : dans un étang, un nénuphar <strong>double sa surface chaque jour</strong>. Le <strong>jour 30</strong>, il couvre tout l'étang. Quel jour couvrait-il <strong>la moitié</strong> de l'étang ?</p>
+    <div class="box">
+      <h3>Ta réponse d'abord</h3>
+      <div class="btns choice" id="lyQ" role="group" aria-label="Quel jour l'étang était-il à moitié couvert ?"></div>
+      <div class="fbk" id="lyQOut" aria-live="polite"></div>
+    </div>
+    <div class="box">
+      <h3>L'étang, jour après jour</h3>
+      <p class="soft">L'étang, vu d'en haut, est découpé en 1&nbsp;024 cases. Change le jour et regarde la part couverte (situation inventée).</p>
+      <div class="param"><label for="lyD">Jour : <span class="mono" id="lyDOut"></span></label><div class="srow"><button type="button" class="pm" data-for="lyD" data-d="-1" aria-label="Jour : diminuer">−</button><input id="lyD" type="range" min="0" max="30" step="1" value="20"><button type="button" class="pm" data-for="lyD" data-d="1" aria-label="Jour : augmenter">+</button></div></div>
+      <div class="btns" id="lyBtns" role="group" aria-label="Jours tout prêts"></div>
+      <div id="lyPond"></div>
+      <div class="fbk info" id="lyOut" aria-live="polite"></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">La leçon du nénuphar</span>
+      <span>Jusqu'au jour 25, l'étang semble presque vide (à peine 3&nbsp;%). Puis, en 5 jours, tout est couvert. Avec une croissance exponentielle, <strong>quand on commence à voir le problème, il est souvent presque trop tard</strong>.</span>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · Plier une feuille</span>
+    <h2>De 0,1 mm jusqu'à la Lune</h2>
+    <p>Une feuille de papier ordinaire a une épaisseur d'environ <strong>0,1&nbsp;mm</strong>. Quand tu la plies en deux, l'épaisseur <strong>double</strong>. Plie encore : elle double encore. Combien de pliages faudrait-il pour dépasser le Cervin ? Et pour atteindre la Lune ?</p>
+    <div class="box">
+      <h3>La feuille magique</h3>
+      <p class="soft">Change le nombre de pliages (en vrai, c'est impossible au-delà d'une douzaine : c'est une expérience de pensée).</p>
+      <div class="param"><label for="fdN">Pliages : <span class="mono" id="fdNOut"></span></label><div class="srow"><button type="button" class="pm" data-for="fdN" data-d="-1" aria-label="Pliages : diminuer">−</button><input id="fdN" type="range" min="0" max="52" step="1" value="7"><button type="button" class="pm" data-for="fdN" data-d="1" aria-label="Pliages : augmenter">+</button></div></div>
+      <div class="btns" id="fdBtns" role="group" aria-label="Nombres de pliages tout prêts"></div>
+      <div class="bigq" id="fdBig" aria-live="polite"></div>
+      <div id="fdBars"></div>
+      <div class="fbk info" id="fdOut" aria-live="polite"></div>
+      <div class="wide"><table class="eq" id="fdT"></table></div>
+    </div>
+    <div class="note pc">
+      <span class="note-title">Et en vrai ?</span>
+      <span>Avec une feuille normale, on arrive à 7 ou 8 pliages : la feuille devient trop épaisse et trop petite. En 2002, une élève américaine, Britney Gallivan, a réussi <strong>12 pliages</strong> avec un très long rouleau de papier, un record reconnu par le Guinness World Records.</span>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · L'argent qui grandit</span>
+    <h2>Intérêts simples ou intérêts composés</h2>
+    <p>Tu places de l'argent sur un compte qui rapporte des <strong>intérêts</strong> chaque année (les taux ici sont inventés ; les vrais taux changent et sont souvent bien plus bas).</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Intérêts simples</span><strong>Toujours le même montant</strong><span class="soft">5&nbsp;% de 1 000&nbsp;fr. = 50&nbsp;fr. chaque année : 1 050, 1 100, 1 150… C'est linéaire (+50).</span></div>
+      <div class="box"><span class="tag two">Intérêts composés</span><strong>Des intérêts sur les intérêts</strong><span class="soft">Chaque année, × 1,05 : 1 050, 1 102,50, 1 157,63… Les intérêts rapportent eux aussi : c'est exponentiel.</span></div>
+    </div>
+    <div class="box">
+      <h3>Le compte d'épargne</h3>
+      <p class="soft">Règle le taux et la durée, avec 1 000&nbsp;fr. au départ.</p>
+      <div class="params">
+        <div class="param"><label for="mnR">Taux par an : <span class="mono" id="mnROut"></span></label><div class="srow"><button type="button" class="pm" data-for="mnR" data-d="-1" aria-label="Taux : diminuer">−</button><input id="mnR" type="range" min="1" max="10" step="1" value="5"><button type="button" class="pm" data-for="mnR" data-d="1" aria-label="Taux : augmenter">+</button></div></div>
+        <div class="param"><label for="mnN">Durée : <span class="mono" id="mnNOut"></span></label><div class="srow"><button type="button" class="pm" data-for="mnN" data-d="-1" aria-label="Durée : diminuer">−</button><input id="mnN" type="range" min="1" max="50" step="1" value="20"><button type="button" class="pm" data-for="mnN" data-d="1" aria-label="Durée : augmenter">+</button></div></div>
+      </div>
+      <div class="tiles" aria-live="polite">
+        <div class="tile"><small>Intérêts simples</small><b class="c-lin" id="mnS"></b></div>
+        <div class="tile two"><small>Intérêts composés</small><b class="c-exp" id="mnC"></b></div>
+      </div>
+      <div class="graph" id="mnG"></div>
+      <div class="leg"><span><i class="sw" style="background:var(--acc)"></i>Intérêts simples</span><span><i class="sw" style="background:var(--two)"></i>Intérêts composés</span><span><i class="sw" style="background:var(--pc)"></i>Le double : 2 000 fr.</span></div>
+      <div class="fbk info" id="mnOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">La « règle de 72 »</span>
+      <span>Pour savoir <strong>en combien d'années</strong> une somme double avec des intérêts composés, on divise 72 par le taux : à 6&nbsp;%, 72 ÷ 6 = 12 ans. C'est une <strong>approximation</strong> ; le widget compare avec le nombre exact d'années, trouvé en avançant année par année. Une suite de nombres où l'on multiplie toujours par le même facteur s'appelle une suite géométrique : voir le tutoriel sur <a class="tlink" href="les-suites.html">les suites</a>.</span>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · Bactéries et vidéos virales</span>
+    <h2>Le temps de doublement</h2>
+    <p>Beaucoup de choses qui grandissent de façon exponentielle ont un <strong>temps de doublement</strong> : la durée pour que la quantité double. Au laboratoire, dans un bouillon nutritif bien chaud, la bactérie <em>E. coli</em> peut se diviser en deux environ <strong>toutes les 20 minutes</strong>. Dans la nature, c'est en général beaucoup plus lent.</p>
+    <div class="box">
+      <h3>La boîte de culture</h3>
+      <p class="soft">Choisis le nombre de bactéries au départ et le temps de doublement, puis avance les heures.</p>
+      <div class="btns" id="bcN0" role="group" aria-label="Bactéries au départ"></div>
+      <div class="btns" id="bcT" role="group" aria-label="Temps de doublement"></div>
+      <div class="param"><label for="bcH">Temps écoulé : <span class="mono" id="bcHOut"></span></label><div class="srow"><button type="button" class="pm" data-for="bcH" data-d="-1" aria-label="Heures : diminuer">−</button><input id="bcH" type="range" min="0" max="12" step="1" value="3"><button type="button" class="pm" data-for="bcH" data-d="1" aria-label="Heures : augmenter">+</button></div></div>
+      <div class="bigq" id="bcBig" aria-live="polite"></div>
+      <div class="fbk info" id="bcOut" aria-live="polite"></div>
+    </div>
+    <p>Une vidéo ou une rumeur qui « devient virale » marche un peu pareil : chaque personne qui la reçoit la partage à quelques amis, qui la partagent à leur tour…</p>
+    <div class="box">
+      <h3>Le jeu des partages (modèle inventé)</h3>
+      <p class="soft">Au tour 0, tu es seul·e à avoir la vidéo. À chaque tour, chaque nouvelle personne la partage à <em>k</em> amis qui ne l'avaient pas encore.</p>
+      <div class="btns" id="shK" role="group" aria-label="Nombre d'amis par personne"></div>
+      <div class="param"><label for="shR">Tour : <span class="mono" id="shROut"></span></label><div class="srow"><button type="button" class="pm" data-for="shR" data-d="-1" aria-label="Tour : diminuer">−</button><input id="shR" type="range" min="0" max="35" step="1" value="5"><button type="button" class="pm" data-for="shR" data-d="1" aria-label="Tour : augmenter">+</button></div></div>
+      <div class="tiles" aria-live="polite">
+        <div class="tile two"><small>Nouvelles personnes à ce tour</small><b class="c-exp" id="shNew"></b></div>
+        <div class="tile"><small>Total des personnes atteintes</small><b class="c-lin" id="shTot"></b></div>
+      </div>
+      <div class="fbk info" id="shOut" aria-live="polite"></div>
+    </div>
+    <div class="note pc">
+      <span class="note-title">Pourquoi ça ne continue pas comme ça</span>
+      <span>Dans la réalité, beaucoup de gens reçoivent la même vidéo plusieurs fois, certains ne la partagent pas, et il n'y a qu'environ 8 milliards d'humains. La croissance ralentit : on le verra à l'étape 10.</span>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · La décroissance exponentielle</span>
+    <h2>× 0,5 à chaque étape : la demi-vie</h2>
+    <p>Avec un facteur <strong>plus petit que 1</strong>, la quantité diminue… de façon exponentielle. Avec × 0,5, elle est divisée par deux à chaque étape. La durée d'une étape s'appelle la <strong>demi-vie</strong>.</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Caféine</span><strong>Environ 5 heures</strong><span class="soft">Chez un adulte en bonne santé, la quantité de caféine dans le sang diminue de moitié en 5 heures environ (selon les personnes, de 2 à 9 heures à peu près).</span></div>
+      <div class="box"><span class="tag acc">Médicaments</span><strong>Chacun sa demi-vie</strong><span class="soft">C'est une des raisons pour lesquelles la notice dit combien de fois par jour prendre un médicament.</span></div>
+      <div class="box"><span class="tag acc">Radioactivité</span><strong>Le carbone 14 : environ 5 700 ans</strong><span class="soft">La moitié des atomes de carbone 14 disparaît en 5 700 ans environ. Les scientifiques s'en servent pour dater des os ou du bois anciens.</span></div>
+    </div>
+    <div class="box">
+      <h3>Pas à pas : ça diminue</h3>
+      <p class="soft">Choisis une situation, puis avance avec « Suivant ». La balle et le téléphone sont des exemples inventés.</p>
+      <div class="btns" id="dcMode" role="group" aria-label="Choisir une situation"></div>
+      <div class="btns"><span class="score" id="dcPos"></span></div>
+      <div class="bigq" id="dcBig" aria-live="polite"></div>
+      <div id="dcBars"></div>
+      <div class="fbk info" id="dcSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="dcPrev">← Précédent</button><button type="button" id="dcNext" class="main">Suivant →</button><button type="button" id="dcReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Pourquoi notre cerveau se trompe</span>
+    <h2>« Ça ne peut pas aller si vite ! »</h2>
+    <p>Notre cerveau imagine plutôt les choses qui grandissent <strong>en ligne droite</strong> : si ça a peu bougé hier, ça bougera peu demain. Avec l'exponentielle, cette intuition se trompe presque toujours. Teste la tienne : réponds vite, sans calculer.</p>
+    <div class="box">
+      <h3>Devine l'ordre de grandeur</h3>
+      <div class="btns"><span class="score" id="esScore">Question 1 / 8</span><span class="step-n" id="esPos"></span></div>
+      <div class="card-big" id="esCard" aria-live="polite"></div>
+      <div class="btns choice" id="esBtns" role="group" aria-label="Choisir une estimation"></div>
+      <div class="fbk" id="esOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="esPrev">← Précédent</button><button type="button" id="esNext">Suivant →</button><button type="button" id="esReset">Recommencer</button></div>
+    </div>
+    <div class="box">
+      <h3>La courbe qui « explose »</h3>
+      <p class="soft">C'est la même règle partout : on part de 1 et on double chaque jour. Choisis la fenêtre de jours affichée.</p>
+      <div class="btns" id="zmBtns" role="group" aria-label="Fenêtre de jours"></div>
+      <div class="graph" id="zmG"></div>
+      <div class="fbk info" id="zmOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · Les limites</span>
+    <h2>Rien ne grandit pour toujours</h2>
+    <p>Dans le vrai monde, une croissance exponentielle finit toujours par <strong>ralentir</strong>. Les bactéries d'une boîte manquent de nourriture ; des lapins sur une île manquent d'herbe et de place ; une vidéo a déjà été vue par presque tous ceux qu'elle intéresse. Il y a un <strong>plafond</strong>.</p>
+    <p>Souvent, on obtient alors une <strong>courbe en S</strong> : au début, ça ressemble à une exponentielle ; au milieu, ça monte le plus vite ; puis ça ralentit et ça s'aplatit sous le plafond. Les épidémies suivent souvent ce genre de forme : au début, le nombre de malades peut doubler régulièrement, puis la croissance ralentit, par exemple parce que les personnes guéries sont protégées pendant un temps ou parce qu'on prend des précautions.</p>
+    <div class="box">
+      <h3>Une population sous un plafond (modèle inventé)</h3>
+      <p class="soft">10 lapins arrivent sur une île où il y a de la place pour 1 000 lapins au plus. Règle inventée : à chaque étape, la population voudrait doubler, mais seulement en proportion de la place qui reste. Compare avec un doublement sans limite.</p>
+      <div class="btns"><span class="score" id="lgPos"></span></div>
+      <div class="graph" id="lgG"></div>
+      <div class="leg"><span><i class="sw" style="background:var(--two)"></i>Doublement sans limite</span><span><i class="sw" style="background:var(--ok)"></i>Avec le plafond (courbe en S)</span><span><i class="sw" style="background:var(--pc)"></i>Plafond : 1 000</span></div>
+      <div class="fbk info" id="lgSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="lgPrev">← Précédent</button><button type="button" id="lgNext" class="main">Suivant →</button><button type="button" id="lgReset">Recommencer</button></div>
+    </div>
+    <div class="note pc">
+      <span class="note-title">La règle du modèle</span>
+      <span>Nouvelle population = population + population × (place qui reste en fraction). Quand l'île est presque vide, la place qui reste vaut presque 1 : ça double. Quand elle est à moitié pleine, la croissance n'est plus que de 50&nbsp;%. Quand elle est pleine, plus rien ne bouge.</span>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Dans le monde réel</span>
+    <h2>La population mondiale et les puces électroniques</h2>
+    <p>Selon les historiens, la Terre comptait environ <strong>1 milliard</strong> d'humains vers 1800. D'après l'ONU, nous avons atteint <strong>8 milliards</strong> le 15 novembre 2022 (une date symbolique, calculée à partir d'estimations).</p>
+    <div class="box">
+      <h3>Huit milliards</h3>
+      <p class="soft">Touche un point du graphique (ou un bouton) pour lire la date. Les dates sont arrondies ; celle de 1800 est une estimation.</p>
+      <div class="graph" id="ppG"></div>
+      <div class="btns" id="ppBtns" role="group" aria-label="Choisir un milliard"></div>
+      <div class="fbk info" id="ppOut" aria-live="polite"></div>
+    </div>
+    <p>Pour passer de 1 à 2 milliards, il a fallu plus d'un siècle ; de 2 à 4, environ 47 ans ; de 4 à 8, environ 48 ans. Le temps de doublement a beaucoup raccourci, puis il a cessé de raccourcir : aujourd'hui, la croissance ralentit. Selon les projections de l'ONU, la population pourrait atteindre un sommet d'un peu plus de 10 milliards vers les années 2080, puis se stabiliser ou baisser légèrement. Ce sont des projections, pas des certitudes.</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Loi de Moore</span><strong>Des puces qui doublent</strong><span class="soft">En 1965, Gordon Moore, un des fondateurs d'Intel, remarque que le nombre de transistors sur une puce double environ chaque année. En 1975, il corrige : environ <strong>tous les deux ans</strong>. Ce n'est pas une loi de la nature, plutôt une observation qui s'est vérifiée pendant des décennies et qui ralentit aujourd'hui.</span></div>
+      <div class="box"><span class="tag ok">Durabilité</span><strong>Croître dans un monde limité</strong><span class="soft">Une consommation qui augmente de quelques pour cent par an double en quelques dizaines d'années. Sur une planète aux ressources limitées, beaucoup de personnes réfléchissent à comment répondre aux besoins de tous sans épuiser ces ressources.</span></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · Atelier « devine la suite »</span>
+    <h2>Linéaire, exponentielle ou autre ?</h2>
+    <p>Pour reconnaître une suite de nombres : calcule les <strong>écarts</strong> (le suivant moins le précédent). S'ils sont toujours les mêmes, c'est <strong>linéaire</strong>. Sinon, calcule les <strong>rapports</strong> (le suivant divisé par le précédent). S'ils sont toujours les mêmes, c'est <strong>exponentiel</strong>. Sinon, c'est autre chose.</p>
+    <div class="box">
+      <h3>Classe la suite, trouve le suivant</h3>
+      <div class="btns"><span class="score" id="atScore">Carte 1 / 12</span><span class="step-n" id="atPos"></span></div>
+      <div class="card-big" id="atCard" aria-live="polite"></div>
+      <div class="btns choice" id="atBtns" role="group" aria-label="Choisir une réponse"></div>
+      <div class="fbk" id="atOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="atPrev">← Précédent</button><button type="button" id="atNext">Suivant →</button><button type="button" id="atReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Les idées reçues</span>
+    <h2>Vrai ou faux ?</h2>
+    <div class="cards">
+      <div class="box"><span class="tag no">Idée reçue</span><strong>« Exponentiel, ça veut dire très rapide tout de suite. »</strong><span class="soft">Au début, c'est souvent <strong>lent</strong> : le tas qui double est battu par le tas « +3 » pendant 3 jours. C'est la suite qui devient énorme.</span></div>
+      <div class="box"><span class="tag no">Idée reçue</span><strong>« Doubler 10 fois, c'est × 20. »</strong><span class="soft">C'est 2 × 2 × … × 2 (10 fois) = 1 024. Plus de mille fois plus !</span></div>
+      <div class="box"><span class="tag no">Idée reçue</span><strong>« +10 % puis −10 %, on revient au départ. »</strong><span class="soft">× 1,1 × 0,9 = × 0,99 : on perd 1&nbsp;%. 100&nbsp;fr. → 110&nbsp;fr. → 99&nbsp;fr.</span></div>
+      <div class="box"><span class="tag no">Idée reçue</span><strong>« −50 % deux fois, il ne reste rien. »</strong><span class="soft">× 0,5 × 0,5 = × 0,25 : il reste un quart (−75&nbsp;%). Une décroissance exponentielle n'arrive jamais exactement à 0.</span></div>
+      <div class="box"><span class="tag no">Idée reçue</span><strong>« Si ça double depuis 10 jours, ça va doubler pour toujours. »</strong><span class="soft">Dans la réalité, il y a toujours une limite : nourriture, place, nombre de personnes. La courbe finit par ralentir.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le savais-tu ?</span>
+    <h2>Petites histoires qui grandissent</h2>
+    <div class="cards">
+      <div class="box"><span class="tag two">Calcul</span><strong>2<sup>10</sup> ≈ 1 000</strong><span class="soft">2<sup>10</sup> = 1 024. Donc 20 doublements font environ 1 million, et 30 doublements environ 1 milliard. Pratique pour estimer de tête !</span></div>
+      <div class="box"><span class="tag two">1494</span><strong>Une règle très ancienne</strong><span class="soft">La « règle de 72 » apparaît déjà dans un livre de mathématiques de l'Italien Luca Pacioli, publié en 1494, pour les marchands.</span></div>
+      <div class="box"><span class="tag two">Papier</span><strong>Un record en 2002</strong><span class="soft">Britney Gallivan a calculé quelle longueur de papier il fallait pour 12 pliages, puis elle l'a fait, avec un rouleau de plus d'un kilomètre.</span></div>
+      <div class="box"><span class="tag two">Mot</span><strong>« Exponentiel »</strong><span class="soft">Le mot vient d'« exposant », le petit nombre en haut à droite d'une puissance : dans 2<sup>10</sup>, l'exposant 10 compte les doublements.</span></div>
+      <div class="box"><span class="tag two">Pour aller plus loin</span><strong>Trouver le jour exact</strong><span class="soft">Combien de doublements pour atteindre 100 ? Ici, on avance pas à pas. Pour trouver ce nombre exactement, on utilise le logarithme : voir le tutoriel sur <a class="tlink" href="l-exponentielle-et-le-logarithme.html">l'exponentielle et le logarithme</a>.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Quiz</span>
+    <h2>Huit questions pour t'entraîner</h2>
+    <p>Choisis ta réponse, puis vérifie. Tu peux calculer sur une feuille.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Recommencer</button>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">À toi de jouer</span>
+    <h2>Six problèmes</h2>
+    <p>Cherche sur une feuille (la calculatrice est permise), puis ouvre la correction.</p>
+    <div class="exos">
+      <details>
+        <summary>L'échiquier<span class="q">Combien de grains y a-t-il sur la case 20 ? Et en tout, sur les cases 1 à 20 ?</span></summary>
+        <div>
+          <span>Sur la case 20 : 2<sup>19</sup> = <strong>524&#8239;288 grains</strong> (on double 19 fois à partir de la case 1).</span>
+          <span>En tout : la case suivante moins 1, donc 2<sup>20</sup> − 1 = 1&#8239;048&#8239;576 − 1 = <strong>1&#8239;048&#8239;575 grains</strong>, environ 26&nbsp;kg de riz avec 0,025&nbsp;g par grain.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Hausse puis baisse<span class="q">Un vélo coûte 200&nbsp;fr. Son prix augmente de 10&nbsp;%, puis baisse de 10&nbsp;%. Combien coûte-t-il à la fin ?</span></summary>
+        <div>
+          <span>200 × 1,1 = 220&nbsp;fr., puis 220 × 0,9 = <strong>198&nbsp;fr.</strong></span>
+          <span>En un seul calcul : × 1,1 × 0,9 = × 0,99. On a perdu 1&nbsp;%, soit 2&nbsp;fr.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Vingt pliages<span class="q">Quelle serait l'épaisseur d'une feuille de 0,1&nbsp;mm pliée 20 fois ?</span></summary>
+        <div>
+          <span>0,1 × 2<sup>20</sup> = 0,1 × 1&#8239;048&#8239;576 = 104&#8239;857,6&nbsp;mm.</span>
+          <span>Soit <strong>environ 105&nbsp;m</strong> : un immeuble d'une trentaine d'étages.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Le compte d'épargne<span class="q">On place 2 000&nbsp;fr. à 5&nbsp;% par an pendant 3 ans. Combien a-t-on avec des intérêts simples ? Avec des intérêts composés ?</span></summary>
+        <div>
+          <span>Simples : 5&nbsp;% de 2 000 = 100&nbsp;fr. par an, donc 2 000 + 3 × 100 = <strong>2 300&nbsp;fr.</strong></span>
+          <span>Composés : 2 000 × 1,05 × 1,05 × 1,05 = 2 000 × 1,157625 = <strong>2 315,25&nbsp;fr.</strong> Les intérêts sur les intérêts rapportent 15,25&nbsp;fr. de plus.</span>
+        </div>
+      </details>
+      <details>
+        <summary>La boîte de culture<span class="q">50 bactéries doublent toutes les 30 minutes. Combien y en a-t-il après 3 heures (si rien ne les arrête) ?</span></summary>
+        <div>
+          <span>En 3 heures, il y a 6 fois 30 minutes : 6 doublements, donc × 2<sup>6</sup> = × 64.</span>
+          <span>50 × 64 = <strong>3 200 bactéries</strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Le téléphone<span class="q">Un téléphone coûte 600&nbsp;fr. neuf et perd 25&nbsp;% de sa valeur chaque année (exemple inventé). Combien vaut-il après 3 ans ? Après combien d'années vaut-il moins de la moitié de son prix ?</span></summary>
+        <div>
+          <span>−25&nbsp;% = × 0,75. Après 1 an : 450&nbsp;fr. ; après 2 ans : 337,50&nbsp;fr. ; après 3 ans : 253,125, soit <strong>environ 253,13&nbsp;fr.</strong></span>
+          <span>La moitié, c'est 300&nbsp;fr. Après 2 ans, il vaut encore 337,50&nbsp;fr. ; après <strong>3 ans</strong>, il vaut moins de 300&nbsp;fr.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · Quand ça double, et double encore</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <span>• <strong>Croissance linéaire</strong> : on <strong>ajoute</strong> toujours le même nombre (1, 4, 7, 10…). <strong>Croissance exponentielle</strong> : on <strong>multiplie</strong> toujours par le même facteur (1, 2, 4, 8…).</span>
+      <span>• Le <strong>facteur</strong> : +10&nbsp;% = × 1,1 ; −20&nbsp;% = × 0,8 ; doubler = × 2. Plusieurs étapes : on multiplie les facteurs (3 fois +10&nbsp;% = × 1,331).</span>
+      <span>• Au début, l'exponentielle est <strong>lente</strong> ; ensuite, elle dépasse toujours n'importe quelle croissance linéaire.</span>
+      <span>• Le <strong>temps de doublement</strong> : la durée pour que la quantité double. 10 doublements ≈ × 1 000, 20 ≈ × 1 million, 30 ≈ × 1 milliard.</span>
+      <span>• Le nénuphar : si tout est couvert le jour 30, c'était <strong>la moitié le jour 29</strong>.</span>
+      <span>• <strong>Intérêts composés</strong> : des intérêts sur les intérêts. Règle de 72 : temps de doublement ≈ 72 ÷ taux.</span>
+      <span>• <strong>Décroissance exponentielle</strong> : facteur plus petit que 1 (× 0,5 : la <strong>demi-vie</strong>). On n'arrive jamais exactement à 0.</span>
+      <span>• Dans la réalité, rien ne grandit pour toujours : la croissance ralentit sous un <strong>plafond</strong> (courbe en S).</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="fractions-decimaux-et-pourcentages.html"><span>← Précédent</span><strong>Fractions, décimaux et pourcentages</strong></a><a class="next" href="la-vitesse.html"><span>Suivant →</span><strong>La vitesse</strong></a></div><div class="tnav-end"><a class="tnav-home" href="maths.html">⌂ Tous les tutoriels de maths</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · La croissance exponentielle<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 14 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+(function () {
+  /*
+   * Hooks de test : window.__croiss
+   *   grp(s), fmtDec(x, d), words(x), money(x)  -> écritures françaises : '1 024', '0,75', '18,4 trillions', '1 102,50 fr.'
+   *   pow2(n)                      -> 2^n en BigInt (exact)
+   *   chess(n)                     -> case n (1–64) : {onSq, total (chaînes exactes), mass (g), compare}
+   *   chessYearSquare              -> première case où le total dépasse une année de production mondiale de riz
+   *   addVsMul(k, D)               -> course « +k » contre « ×2 » : {rows [{d, a, b}], over (jour du dépassement)}
+   *   lily(d)                      -> nénuphar le jour d : {frac, cells (sur 1024), oneIn}
+   *   fold(n), foldsFor(mm)        -> épaisseur après n pliages (mm) ; pliages pour dépasser une hauteur
+   *   FOLD_MARKS                   -> repères (hauteurs en mm)
+   *   simple(C, r, n), comp(C, r, n), doubleYears(r), rule72(r) -> intérêts
+   *   bact(N0, T, h)               -> bactéries après h heures (doublement toutes les T minutes)
+   *   share(k, r), shareFirst(k, X)-> jeu des partages : {newP, total} ; premier tour où le total atteint X
+   *   DECAY, decaySeq(mode)        -> décroissance (caféine, balle, téléphone)
+   *   logi(P0, C, n), dbl(P0, n)   -> modèle à plafond (inventé) et doublement sans limite
+   *   POP                          -> population mondiale (milliards, années arrondies)
+   *   factorCards, estCards, atelierCards -> les jeux une carte à la fois ({k, s, o, a, alt, why})
+   *   quiz                         -> les 8 questions du quiz
+   */
+  /*ALGO*/
+  var NB = ' ', SP = ' ';
+  function P(s) { return String(s).replace(/ %/g, SP + '%').replace(/ fr\./g, SP + 'fr.').replace(/ (mg|cm|mm|km|kg|g|h|min)\b/g, SP + '$1').replace(/× /g, '×' + SP).replace(/ ([:;!?])/g, SP + '$1'); }
+  function grp(s) { return String(s).replace(/\B(?=(\d{3})+(?!\d))/g, NB); }
+  function fmtDec(x, d) {
+    if (typeof x !== 'number' || !isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    var neg = x < 0, s = Math.abs(x).toFixed(d);
+    if (d > 0) s = s.replace(/\.?0+$/, '');
+    var p = s.split('.');
+    return (neg && s !== '0' ? '−' : '') + grp(p[0]) + (p[1] ? ',' + p[1] : '');
+  }
+  var BIGW = [[1e18, 'trillion'], [1e15, 'billiard'], [1e12, 'billion'], [1e9, 'milliard'], [1e6, 'million']];
+  function words(x) {
+    if (!(x >= 1e6)) return fmtDec(x, x < 10 ? 2 : x < 100 ? 1 : 0);
+    if (x >= 1e21) return 'plus de 1 000 trillions';
+    for (var i = 0; i < BIGW.length; i++) {
+      if (x >= BIGW[i][0]) {
+        var v = x / BIGW[i][0], d = v < 100 ? 1 : 0, r = Number(v.toFixed(d));
+        if (r >= 1000 && i > 0) { i--; v = x / BIGW[i][0]; d = 1; r = Number(v.toFixed(d)); }
+        return fmtDec(r, d) + ' ' + BIGW[i][1] + (r >= 2 ? 's' : '');
+      }
+    }
+    return fmtDec(x, 0);
+  }
+  function cnt(x) { return x < 1e6 ? grp(Math.round(x)) : words(x); }
+  function money(x) {
+    var c = Math.round(x * 100), f = Math.floor(c / 100), r = c % 100;
+    return grp(f) + (r ? ',' + (r < 10 ? '0' : '') + r : '') + SP + 'fr.';
+  }
+  function pow2(n) { return BigInt(1) << BigInt(n); }
+
+  /* Étape 1 : l’échiquier (hypothèse : 0,025 g par grain) */
+  var GRAIN_G = 0.025, RICE_WORLD_T = 776e6, TRUCK_T = 25;
+  function massTxt(g) {
+    if (g < 1) return fmtDec(g, 3) + SP + 'g';
+    if (g < 1000) return fmtDec(g, g < 10 ? 2 : 0) + SP + 'g';
+    var kg = g / 1000; if (kg < 1000) return fmtDec(kg, kg < 10 ? 1 : 0) + SP + 'kg';
+    var t = kg / 1000; if (t < 1e6) return fmtDec(t, t < 10 ? 1 : 0) + ' tonne' + (t >= 2 ? 's' : '');
+    return words(t) + ' de tonnes';
+  }
+  function chessCompare(g) {
+    var t = g / 1e6;
+    if (g < 1) return 'Moins d’un gramme : quelques grains, une pincée.';
+    if (g < 100) return 'Moins de 100 g : à peu près une portion de riz pour une personne.';
+    if (g < 1000) return 'Moins de 1 kg : moins qu’un paquet de riz du magasin.';
+    if (t < 1) { var p = Math.round(g / 1000); return 'Environ ' + grp(p) + ' paquet' + (p > 1 ? 's' : '') + ' de riz de 1 kg.'; }
+    if (t < TRUCK_T) return 'Environ ' + fmtDec(t, 1) + ' tonne' + (t >= 2 ? 's' : '') + ' : un gros camion transporte environ 25 tonnes.';
+    if (t < RICE_WORLD_T) { var nt = t / TRUCK_T; return nt < 1e6 ? 'Environ ' + grp(Math.round(nt)) + ' gros camion' + (Math.round(nt) > 1 ? 's' : '') + ' de 25 tonnes.' : 'Environ ' + words(nt) + ' de gros camions de 25 tonnes.'; }
+    return 'Environ ' + cnt(t / RICE_WORLD_T) + ' années de toute la production mondiale de riz (environ 776 millions de tonnes en 2022, selon la FAO).';
+  }
+  function chess(n) {
+    n = Math.max(1, Math.min(64, Math.round(n)));
+    var on = pow2(n - 1), tot = pow2(n) - BigInt(1), g = Number(tot) * GRAIN_G;
+    return { n: n, onSq: on.toString(), total: tot.toString(), onNum: Number(on), totNum: Number(tot), mass: g, massOn: Number(on) * GRAIN_G, compare: P(chessCompare(g)) };
+  }
+  var chessYearSquare = (function () { for (var n = 1; n <= 64; n++) if (chess(n).mass / 1e6 >= RICE_WORLD_T) return n; return -1; })();
+
+  /* Étape 2 : +k contre ×2, les deux tas commencent à 1 */
+  function addVsMul(k, D) {
+    var rows = [], over = -1;
+    for (var d = 0; d <= D; d++) rows.push({ d: d, a: 1 + k * d, b: Math.pow(2, d) });
+    for (var e = 1; e < 200; e++) if (Math.pow(2, e) > 1 + k * e) { over = e; break; }
+    return { rows: rows, over: over };
+  }
+
+  /* Étape 4 : nénuphar (tout couvert le jour 30) */
+  function lily(d) { var f = Math.pow(2, d - 30); return { d: d, frac: f, cells: 1024 * f, oneIn: Math.pow(2, 30 - d) }; }
+
+  /* Étape 5 : pliages (feuille de 0,1 mm) */
+  function fold(n) { return 0.1 * Math.pow(2, n); }
+  function lenTxt(mm) {
+    if (mm < 10) return fmtDec(mm, mm < 1 ? 2 : 1) + SP + 'mm';
+    if (mm < 1000) return fmtDec(mm / 10, 1) + SP + 'cm';
+    var m = mm / 1000; if (m < 1000) return fmtDec(m, m < 100 ? 1 : 0) + SP + 'm';
+    var km = m / 1000; if (km < 1e6) return fmtDec(km, km < 10 ? 2 : km < 1000 ? 1 : 0) + SP + 'km';
+    return words(km) + ' de km';
+  }
+  var FOLD_MARKS = [
+    { mm: 8, name: 'un téléphone', h: 'environ 8 mm' },
+    { mm: 2000, name: 'une porte', h: 'environ 2 m' },
+    { mm: 30000, name: 'un immeuble de 10 étages', h: 'environ 30 m' },
+    { mm: 330000, name: 'la tour Eiffel', h: 'environ 330 m' },
+    { mm: 4478000, name: 'le Cervin', h: '4 478 m' },
+    { mm: 8849000, name: 'l’Everest', h: '8 849 m' },
+    { mm: 1e7, name: 'un avion de ligne en vol', h: 'environ 10 km' },
+    { mm: 4e8, name: 'la Station spatiale internationale', h: 'environ 400 km' },
+    { mm: 3.844e11, name: 'la Lune', h: 'environ 384 400 km' },
+    { mm: 1.496e14, name: 'le Soleil', h: 'environ 150 millions de km' }
+  ];
+  function foldsFor(mm) { var n = 0; while (fold(n) < mm && n < 200) n++; return n; }
+  FOLD_MARKS.forEach(function (m) { m.h = P(m.h); m.folds = foldsFor(m.mm); });
+
+  /* Étape 6 : intérêts (C en fr., r en %, n en années) */
+  function simple(C, r, n) { return C + C * r / 100 * n; }
+  function comp(C, r, n) { var v = C; for (var i = 0; i < n; i++) v *= 1 + r / 100; return v; }
+  function doubleYears(r) { var v = 1, n = 0; while (v < 2 && n < 500) { v *= 1 + r / 100; n++; } return n; }
+  function rule72(r) { return 72 / r; }
+
+  /* Étape 7 : bactéries, partages */
+  function bact(N0, T, h) { var d = 60 * h / T; return { d: d, n: N0 * Math.pow(2, d) }; }
+  function share(k, r) { return { newP: Math.pow(k, r), total: (Math.pow(k, r + 1) - 1) / (k - 1) }; }
+  function shareFirst(k, X) { for (var r = 0; r < 200; r++) if (share(k, r).total >= X) return r; return -1; }
+
+  /* Étape 8 : décroissance */
+  var DECAY = {
+    caf: { name: 'Caféine', v0: 100, f: 0.5, n: 6, unit: 'mg', lab: function (i) { return i * 5 + SP + 'h'; }, fmt: function (v) { return fmtDec(v, 2) + SP + 'mg'; } },
+    ball: { name: 'Balle qui rebondit', v0: 100, f: 0.7, n: 8, unit: 'cm', lab: function (i) { return i ? 'rebond ' + i : 'lâchée'; }, fmt: function (v) { return fmtDec(v, 1) + SP + 'cm'; } },
+    tel: { name: 'Prix d’un téléphone', v0: 800, f: 0.8, n: 6, unit: 'fr.', lab: function (i) { return i ? i + ' an' + (i > 1 ? 's' : '') : 'neuf'; }, fmt: function (v) { return money(v); } }
+  };
+  function decaySeq(mode) { var D = DECAY[mode], out = [], v = D.v0; for (var i = 0; i <= D.n; i++) { out.push(v); v *= D.f; } return out; }
+
+  /* Étape 10 : modèle à plafond (inventé) */
+  function logi(P0, C, n) { var out = [P0], p = P0; for (var i = 0; i < n; i++) { p = p + p * (1 - p / C); out.push(p); } return out; }
+  function dbl(P0, n) { var out = []; for (var i = 0; i <= n; i++) out.push(P0 * Math.pow(2, i)); return out; }
+
+  /* Étape 11 : population mondiale (milliards) — Our World in Data / ONU ; 1800 est une estimation */
+  var POP = [[1800, 1], [1927, 2], [1960, 3], [1974, 4], [1987, 5], [1999, 6], [2011, 7], [2022, 8]];
+
+  /* Jeux une carte à la fois */
+  var factorCards = [
+    ['f1', 'Augmenter de 25 %', ['× 0,25', '× 1,25', '× 25'], '× 1,25', '100 % + 25 % = 125 % = 1,25.'],
+    ['f2', 'Diminuer de 20 %', ['× 0,8', '× 0,2', '× 1,2'], '× 0,8', '100 % − 20 % = 80 % = 0,8. Avec × 0,2, il ne resterait que 20 %.'],
+    ['f3', 'Doubler', ['× 2', '+ 2', '× 0,5'], '× 2', 'Doubler, c’est multiplier par 2. « + 2 » ajoute seulement 2.'],
+    ['f4', 'Tripler', ['× 1,3', '× 3', '+ 3'], '× 3', 'Tripler, c’est multiplier par 3 (+200 %).'],
+    ['f5', 'Augmenter de 10 %', ['× 1,01', '× 1,1', '× 10'], '× 1,1', '100 % + 10 % = 110 % = 1,1. × 1,01, ce serait +1 %.'],
+    ['f6', 'Augmenter de 100 %', ['× 2', '× 100', '× 1,1'], '× 2', '100 % + 100 % = 200 % = 2 : +100 %, c’est doubler.'],
+    ['f7', 'Diminuer de 50 %', ['× 1,5', '× 0,05', '× 0,5'], '× 0,5', 'Il reste 50 % = 0,5 : c’est diviser par 2.'],
+    ['f8', 'Augmenter de 5 %', ['× 1,5', '× 1,05', '× 0,05'], '× 1,05', '105 % = 1,05. Attention : × 1,5, ce serait +50 %.'],
+    ['f9', 'Diminuer de 10 %', ['× 0,9', '× 0,1', '× 1,1'], '× 0,9', 'Il reste 90 % = 0,9.'],
+    ['f10', 'Augmenter de 50 %', ['× 1,05', '× 1,5', '× 50'], '× 1,5', '150 % = 1,5 : on ajoute la moitié.'],
+    ['f11', 'Augmenter de 200 %', ['× 2', '× 3', '× 200'], '× 3', '100 % + 200 % = 300 % = 3 : +200 %, c’est tripler, pas doubler !'],
+    ['f12', 'Diminuer de 75 %', ['× 0,75', '× 0,25', '× 1,75'], '× 0,25', 'Il reste 25 % = 0,25, un quart.'],
+    ['f13', 'Augmenter de 1 %', ['× 1,1', '× 1,01', '× 1,001'], '× 1,01', '101 % = 1,01. Petit facteur, mais sur 70 ans il double presque la somme !']
+  ].map(function (c) { return { k: c[0], s: P(c[1]), o: c[2].map(P), a: P(c[3]), why: P(c[4]) }; });
+
+  var estCards = [
+    { k: 'e1', s: 'Tu pars de 1 et tu doubles 10 fois. Tu obtiens…', o: ['20', '100', 'environ 1 000'], a: 'environ 1 000', why: '2 × 2 × … × 2 (10 fois) = ' + grp(Math.pow(2, 10)) + '. Environ mille.' },
+    { k: 'e2', s: 'Tu pars de 1 et tu doubles 20 fois. Tu obtiens…', o: ['40', 'environ 1 million', 'environ 1 milliard'], a: 'environ 1 million', why: '2^20 = ' + grp(Math.pow(2, 20)) + ' : environ 1 million (1 000 × 1 000).' },
+    { k: 'e3', s: 'Tu pars de 1 et tu doubles 30 fois. Tu obtiens…', o: ['60', 'environ 1 million', 'environ 1 milliard'], a: 'environ 1 milliard', why: '2^30 = ' + grp(Math.pow(2, 30)) + ' : plus d’un milliard ! Chaque 10 doublements multiplient par environ 1 000.' },
+    { k: 'e4', s: 'Une feuille de 0,1 mm pliée 10 fois a une épaisseur d’environ…', o: ['1 mm', '10 cm', '10 m'], a: '10 cm', why: '0,1 × 1 024 = ' + fmtDec(fold(10), 1) + ' mm, soit environ 10 cm.' },
+    { k: 'e5', s: 'Le nénuphar couvre l’étang au jour 30. Au jour 25, il en couvre…', o: ['environ 3 %', 'environ 25 %', 'environ 80 %'], a: 'environ 3 %', why: '5 jours avant, c’est 5 fois la moitié : 1/32 = ' + fmtDec(100 * lily(25).frac, 3) + ' %.' },
+    { k: 'e6', s: 'Un prix augmente de 10 % par an pendant 7 ans. Il a…', o: ['augmenté de 70 %', 'presque doublé', 'été multiplié par 10'], a: 'presque doublé', why: '1,1 multiplié 7 fois par lui-même ≈ ' + fmtDec(comp(1, 10, 7), 3) + ' : presque × 2. Plus que +70 %, car chaque hausse porte sur le nouveau prix.' },
+    { k: 'e7', s: '1 centime le jour 1, puis le double chaque jour. Le jour 30, tu reçois…', o: ['environ 30 fr.', 'environ 5 000 fr.', 'plus de 5 millions de fr.'], a: 'plus de 5 millions de fr.', why: 'Le jour 30, tu reçois 2^29 centimes, soit ' + money(Math.pow(2, 29) / 100) + ' : plus de 5 millions !' },
+    { k: 'e8', s: 'Avec × 1,5 à chaque étape, combien d’étapes pour dépasser × 100 ?', o: ['12', '66', '100'], a: '12', why: (function () { var n = 0, v = 1; while (v <= 100) { v *= 1.5; n++; } return '1,5 multiplié ' + (n - 1) + ' fois ≈ ' + fmtDec(Math.pow(1.5, n - 1), 1) + ', et ' + n + ' fois ≈ ' + fmtDec(v, 1) + ' : il faut ' + n + ' étapes.'; })() }
+  ];
+  estCards.forEach(function (c) { c.s = P(c.s); c.o = c.o.map(P); c.a = P(c.a); c.why = P(c.why); });
+
+  var AT_NAMES = { lin: 'Linéaire', exp: 'Exponentielle', aut: 'Autre' };
+  var atelierCards = [
+    { k: 'a1', s: '5 ; 8 ; 11 ; 14 ; …', a: 'lin', why: 'Écarts : +3, +3, +3. Linéaire. Le suivant : 17.' },
+    { k: 'a2', s: '3 ; 6 ; 12 ; 24 ; …', a: 'exp', why: 'Écarts : +3, +6, +12 (ils changent). Rapports : ×2, ×2, ×2. Exponentielle. Le suivant : 48.' },
+    { k: 'a3', s: '1 ; 4 ; 9 ; 16 ; …', a: 'aut', why: 'Écarts : +3, +5, +7 ; rapports : ×4, ×2,25… Ni l’un ni l’autre : ce sont les carrés 1×1, 2×2, 3×3, 4×4. Le suivant : 25.' },
+    { k: 'a4', s: '100 ; 50 ; 25 ; 12,5 ; …', a: 'exp', why: 'Rapports : ×0,5 à chaque fois. Décroissance exponentielle. Le suivant : 6,25.' },
+    { k: 'a5', s: '40 ; 35 ; 30 ; 25 ; …', a: 'lin', why: 'Écarts : −5, −5, −5. Linéaire (qui descend). Le suivant : 20.' },
+    { k: 'a6', s: '1 000 ; 1 100 ; 1 210 ; 1 331 ; …', a: 'exp', why: 'Écarts : +100, +110, +121 (ils changent). Rapports : 1 100 ÷ 1 000 = 1,1 ; 1 210 ÷ 1 100 = 1,1 ; 1 331 ÷ 1 210 = 1,1. Exponentielle : +10 % à chaque pas. Le suivant : ' + fmtDec(1331 * 1.1, 1) + '.' },
+    { k: 'a7', s: '1 ; 2 ; 4 ; 7 ; 11 ; …', a: 'aut', why: 'Écarts : +1, +2, +3, +4. Ni le même écart ni le même facteur. Le suivant : 11 + 5 = 16.' },
+    { k: 'a8', s: '2 ; 6 ; 18 ; 54 ; …', a: 'exp', why: 'Rapports : ×3, ×3, ×3. Exponentielle. Le suivant : 162.' },
+    { k: 'a9', s: '3 ; 6 ; 12 ; 24 ; … Le terme suivant ?', o: ['30', '36', '48'], a: '48', why: 'On double : 24 × 2 = 48. (30 suivrait un écart de +6, qui ne marche pas pour le début.)' },
+    { k: 'a10', s: '5 ; 8 ; 11 ; 14 ; … Le terme suivant ?', o: ['17', '20', '28'], a: '17', why: 'On ajoute 3 : 14 + 3 = 17.' },
+    { k: 'a11', s: '81 ; 27 ; 9 ; 3 ; … Le terme suivant ?', o: ['0', '1', '−3'], a: '1', alt: [], why: 'On divise par 3 à chaque fois (× 1/3) : 3 ÷ 3 = 1. Une décroissance exponentielle ne devient jamais 0 ni négative.' },
+    { k: 'a12', s: '2 ; 4 ; … (seulement deux nombres) Le terme suivant ?', o: ['6', '8', '16'], a: '8', alt: ['6'], why: 'Piège : avec seulement deux nombres, on ne peut pas savoir ! Avec +2, le suivant est 6 (linéaire) ; avec ×2, c’est 8 (exponentielle). Les deux réponses sont acceptées. Il faut au moins trois nombres pour décider.' }
+  ];
+  atelierCards.forEach(function (c) { c.s = P(c.s); c.why = P(c.why); });
+
+  var QZ = [
+    { q: 'Augmenter de 25 %, c’est multiplier par…', o: [['a', '0,25'], ['b', '1,25'], ['c', '25']], a: 'b', how: '100 % + 25 % = 125 % = 1,25.' },
+    { q: 'Échiquier : 1 grain sur la case 1, puis le double à chaque case. Combien sur la case 11 ?', o: [['a', '22'], ['b', '1 024'], ['c', '2 048']], a: 'b', how: 'De la case 1 à la case 11, on double 10 fois : 2^10 = ' + grp(chess(11).onSq) + '.' },
+    { q: 'Un nénuphar double chaque jour et couvre l’étang le jour 40. Il en couvrait la moitié le jour…', o: [['a', '20'], ['b', '39'], ['c', '38']], a: 'b', how: 'La veille, c’était la moitié : jour 39.' },
+    { q: 'Des bactéries doublent toutes les 20 minutes. En 2 heures, leur nombre est multiplié par…', o: [['a', '6'], ['b', '12'], ['c', '64']], a: 'c', how: '2 h = 6 × 20 min : 6 doublements, 2^6 = ' + bact(1, 20, 2).n + '.' },
+    { q: 'Un prix augmente de 10 %, puis baisse de 10 %. À la fin, il est…', o: [['a', 'identique'], ['b', '1 % plus bas'], ['c', '1 % plus haut']], a: 'b', how: '× 1,1 × 0,9 = × ' + fmtDec(1.1 * 0.9, 2) + ' : 1 % de moins.' },
+    { q: 'À 6 % par an (intérêts composés), une somme double en environ…', o: [['a', '6 ans'], ['b', '12 ans'], ['c', '50 ans']], a: 'b', how: 'Règle de 72 : 72 ÷ 6 = 12. En avançant année par année : ' + doubleYears(6) + ' ans.' },
+    { q: 'Demi-vie de 5 h : sur 100 mg de caféine, il reste après 15 h…', o: [['a', '50 mg'], ['b', '25 mg'], ['c', '12,5 mg']], a: 'c', how: '15 h = 3 demi-vies : 100 → 50 → 25 → ' + fmtDec(decaySeq('caf')[3], 1) + ' mg.' },
+    { q: 'Laquelle de ces suites est exponentielle ?', o: [['a', '2 ; 5 ; 8 ; 11'], ['b', '2 ; 6 ; 18 ; 54'], ['c', '2 ; 4 ; 6 ; 8']], a: 'b', how: '2 ; 6 ; 18 ; 54 : ×3 à chaque fois. Les deux autres ajoutent toujours le même nombre (+3 et +2).' }
+  ];
+  QZ.forEach(function (Q) { Q.q = P(Q.q); Q.how = P(Q.how); Q.o.forEach(function (o) { o[1] = P(o[1]); }); });
+  /*END-ALGO*/
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+  function clampN(x, a, b) { return Math.max(a, Math.min(b, x)); }
+  function sup(s) { return esc(s).replace(/\^(\d+)/g, '<sup>$1</sup>'); }
+
+  /* ---------- Curseurs avec boutons − et + (comme dans les autres tutoriels) ---------- */
+  function setRange(inp, x, silent) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    if (!isFinite(x)) x = lo;
+    x = clampN(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(Math.round(x * 1e6) / 1e6);
+    if (!silent) inp.dispatchEvent(new Event('input', { bubbles: true }));
+  }
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest ? ev.target.closest('.pm') : null; if (!b) return;
+    var inp = $(b.getAttribute('data-for')); if (!inp) return;
+    setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d')));
+  });
+  function rv(id) { var x = Number($(id).value); return isFinite(x) ? x : Number($(id).min); }
+  function pmState(id) {
+    var inp = $(id), v = rv(id);
+    document.querySelectorAll('.pm[data-for="' + id + '"]').forEach(function (b) { var d = Number(b.getAttribute('data-d')); b.disabled = d < 0 ? v <= Number(inp.min) : v >= Number(inp.max); });
+  }
+  function pressBtns(box, attr, val) { box.querySelectorAll('button[' + attr + ']').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute(attr) === String(val) ? 'true' : 'false'); }); }
+
+  /* ---------- Repère en SVG (texte), même style que les autres pages de maths ---------- */
+  var CLIP = 0;
+  function r1(x) { return String(Math.round(x * 10) / 10); }
+  function Ln(x1, y1, x2, y2, col, w, extra) { return '<line x1="' + r1(x1) + '" y1="' + r1(y1) + '" x2="' + r1(x2) + '" y2="' + r1(y2) + '" style="stroke:' + col + ';stroke-width:' + w + '"' + (extra || '') + '/>'; }
+  function Tx(x, y, s, o) { o = o || {}; return '<text x="' + r1(x) + '" y="' + r1(y) + '" font-size="' + (o.fs || 15) + '"' + (o.a ? ' text-anchor="' + o.a + '"' : '') + (o.st ? ' style="' + o.st + '"' : '') + '>' + esc(s) + '</text>'; }
+  function halo(col) { return 'fill:' + col + ';stroke:var(--card);stroke-width:4px;paint-order:stroke;font-weight:600'; }
+  function niceStep(raw) { if (!(raw > 0)) return 1; var p = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10 + 1e-9)), m = raw / p; return (m <= 1 ? 1 : m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+  function yScale(max) {
+    max = max > 0 ? max : 1;
+    var st = niceStep(max / 4), y1 = Math.ceil(max / st - 1e-9) * st, div = 1, unit = '';
+    if (y1 >= 1e9) { div = 1e9; unit = 'en milliards'; } else if (y1 >= 1e6) { div = 1e6; unit = 'en millions'; } else if (y1 >= 1e4) { div = 1e3; unit = 'en milliers'; }
+    return { y1: y1, st: st, div: div, unit: unit };
+  }
+  function plot(c, draw, after) {
+    var W = c.w || 400, H = c.h || 300, L = c.L != null ? c.L : 52, R = c.R != null ? c.R : 12, T = c.T != null ? c.T : 30, B = c.B != null ? c.B : 46;
+    var pw = W - L - R, ph = H - T - B, fz = c.fs || 16;
+    function X(x) { return L + (x - c.x0) / (c.x1 - c.x0) * pw; }
+    function Y(y) { return T + (c.y1 - y) / (c.y1 - c.y0) * ph; }
+    var Pp = { X: X, Y: Y, c: c, fs: fz }, id = 'cr-clip-' + (++CLIP), s = '', i, g, fx = c.fx || function (v) { return fmtDec(v, 2); }, fy = c.fy || function (v) { return fmtDec(v, 2); };
+    s += '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(c.label || 'Graphique') + '">';
+    s += '<defs><clipPath id="' + id + '"><rect x="' + L + '" y="' + (T - 2) + '" width="' + pw + '" height="' + (ph + 4) + '"/></clipPath></defs>';
+    s += '<rect x="' + L + '" y="' + T + '" width="' + pw + '" height="' + ph + '" style="fill:var(--card);stroke:var(--line)"/>';
+    for (i = Math.ceil(c.x0 / c.sx - 1e-9); i * c.sx <= c.x1 + 1e-9; i++) {
+      g = i * c.sx; s += Ln(X(g), T, X(g), T + ph, 'var(--line)', 1);
+      if (Math.abs(g / c.lx - Math.round(g / c.lx)) < 1e-9) s += Tx(X(g), T + ph + fz + 4, fx(g), { fs: fz, a: 'middle' });
+    }
+    for (i = Math.ceil(c.y0 / c.sy - 1e-9); i * c.sy <= c.y1 + 1e-9; i++) {
+      g = i * c.sy; s += Ln(L, Y(g), L + pw, Y(g), 'var(--line)', 1);
+      s += Tx(L - 5, Y(g) + fz * 0.35, fy(g), { fs: fz, a: 'end' });
+    }
+    s += Ln(L, T + ph, L + pw, T + ph, 'var(--ink)', 1.6) + Ln(L, T, L, T + ph, 'var(--ink)', 1.6);
+    if (c.xl) s += Tx(L + pw, H - 6, c.xl, { fs: fz, a: 'end' });
+    if (c.yl) s += Tx(4, fz + 2, c.yl, { fs: fz });
+    s += '<g clip-path="url(#' + id + ')">' + (draw ? draw(Pp) : '') + '</g>';
+    if (after) s += after(Pp);
+    return s + '</svg>';
+  }
+  function poly(Pp, pts, col, w, dash) {
+    if (!pts.length) return '';
+    var d = pts.map(function (p, i) { return (i ? 'L' : 'M') + r1(Pp.X(p[0])) + ' ' + r1(Pp.Y(p[1])); }).join(' ');
+    return '<path d="' + d + '" style="fill:none;stroke:' + col + ';stroke-width:' + (w || 3) + ';stroke-linejoin:round;stroke-linecap:round' + (dash ? ';stroke-dasharray:' + dash : '') + '"/>';
+  }
+  function dots(Pp, pts, col, r) { return pts.map(function (p) { return '<circle cx="' + r1(Pp.X(p[0])) + '" cy="' + r1(Pp.Y(p[1])) + '" r="' + (r || 4.5) + '" style="fill:' + col + ';stroke:var(--card);stroke-width:1.5"/>'; }).join(''); }
+  function xStep(span) { return Math.max(1, niceStep(span / 7)); }
+  function yCfg(max) { var Y = yScale(max); return { y0: 0, y1: Y.y1, sy: Y.st, fy: function (v) { return fmtDec(v / Y.div, 2); }, unit: Y.unit }; }
+
+  /* Barres horizontales (une ligne de texte au-dessus de chaque barre) */
+  function hbars(rows, max, col, label) {
+    var W = 400, rowH = 46, H = rows.length * rowH + 6, s = '<svg class="hb" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="' + esc(label) + '">';
+    rows.forEach(function (r, i) {
+      var y = 4 + i * rowH, w = max > 0 ? Math.max(2, (W - 8) * r.v / max) : 2;
+      s += Tx(4, y + 16, r.t, { fs: 16, st: r.hi ? 'font-weight:600' : 'fill:var(--ink-soft)' });
+      s += '<rect x="4" y="' + (y + 23) + '" width="' + r1(w) + '" height="16" rx="3" style="fill:' + (r.hi ? col : 'var(--line)') + ';stroke:var(--ink);stroke-width:1.2"/>';
+    });
+    return s + '</svg>';
+  }
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels.
+     Si un item a sa propre liste o (options), elle remplace les boutons communs.
+     Si un item a une liste alt, ces réponses sont aussi acceptées. ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + esc(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + esc(name(it.a)) + '.') + '</strong><span>' + sup(it.why) + '</span>';
+      }
+      var s = o.score(ans), last = idx === o.items.length - 1, left = s.total - s.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + s.total;
+      $(o.pos).textContent = s.answered ? 'Bonnes réponses : ' + s.correct + ' sur ' + s.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = s.correct / s.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + s.correct + ' / ' + s.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = clamp(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = clamp(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+  }
+  function scorer(items) {
+    return function (ans) { var correct = 0, answered = 0; items.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: items.length }; };
+  }
+
+  /* ---------- Étape 1 : l’échiquier ---------- */
+  var ch = { n: 1 };
+  (function () {
+    var h = '';
+    for (var i = 1; i <= 64; i++) { var r = Math.floor((i - 1) / 8), c = (i - 1) % 8; h += '<button type="button" data-n="' + i + '" aria-label="Case ' + i + '"' + ((r + c) % 2 ? ' class="dk"' : '') + '>' + i + '</button>'; }
+    $('chBoard').innerHTML = h;
+  })();
+  var CH_PRESETS = [1, 8, 16, 32, chessYearSquare, 64];
+  $('chBtns').innerHTML = CH_PRESETS.map(function (n) { return '<button type="button" class="ex" data-n="' + n + '">Case ' + n + '</button>'; }).join('');
+  function chRender() {
+    var C = chess(ch.n);
+    $('chN').textContent = C.n;
+    $('chM').disabled = C.n <= 1; $('chP').disabled = C.n >= 64;
+    $('chBoard').querySelectorAll('button').forEach(function (b) {
+      var i = +b.getAttribute('data-n'), r = Math.floor((i - 1) / 8), c = (i - 1) % 8;
+      b.className = i === C.n ? 'cur' : i < C.n ? 'on' : ((r + c) % 2 ? 'dk' : '');
+      b.setAttribute('aria-pressed', i === C.n ? 'true' : 'false');
+    });
+    pressBtns($('chBtns'), 'data-n', C.n);
+    $('chOn').textContent = grp(C.onSq);
+    $('chOnW').textContent = (C.onNum >= 1e6 ? '≈ ' + words(C.onNum) + ' · ' : '') + (C.n > 1 ? '2^' + (C.n - 1) + ' · ' : '') + 'environ ' + massTxt(C.massOn);
+    $('chTot').textContent = grp(C.total);
+    $('chTotW').textContent = (C.totNum >= 1e6 ? '≈ ' + words(C.totNum) + ' · ' : '') + 'environ ' + massTxt(C.mass);
+    $('chOnW').innerHTML = sup($('chOnW').textContent);
+    var t = C.compare;
+    if (C.n === 64) t += ' Sur la seule case 64, il y a déjà plus de la moitié de tout le riz de l’échiquier !';
+    else if (C.n === chessYearSquare) t += ' C’est la première case où le total dépasse une année entière de riz mondial.';
+    $('chOut').innerHTML = '<strong>Comparaison (ordre de grandeur)</strong><span>' + esc(t) + '</span>';
+  }
+  $('chBoard').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; ch.n = +b.getAttribute('data-n'); chRender(); });
+  $('chBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; ch.n = +b.getAttribute('data-n'); chRender(); });
+  $('chM').addEventListener('click', function () { ch.n = Math.max(1, ch.n - 1); chRender(); });
+  $('chP').addEventListener('click', function () { ch.n = Math.min(64, ch.n + 1); chRender(); });
+  chRender();
+
+  /* ---------- Étape 2 : +k contre ×2 ---------- */
+  var AV_K = [3, 10, 100, 1000], av = { k: 3 };
+  $('avK').innerHTML = AV_K.map(function (k) { return '<button type="button" class="ex" data-k="' + k + '">+' + grp(k) + ' par jour</button>'; }).join('');
+  function avRender() {
+    var D = rv('avD'), R = addVsMul(av.k, D), last = R.rows[D], x1 = Math.max(1, D);
+    $('avDOut').textContent = D; pmState('avD'); pressBtns($('avK'), 'data-k', av.k);
+    var Yc = yCfg(Math.max(last.a, last.b, 4)), sx = xStep(x1);
+    var A = R.rows.map(function (r) { return [r.d, r.a]; }), Bp = R.rows.map(function (r) { return [r.d, r.b]; });
+    $('avG').innerHTML = plot({ x0: 0, x1: x1, sx: 1, lx: sx, y0: 0, y1: Yc.y1, sy: Yc.sy, fy: Yc.fy, xl: 'jour', yl: 'billes' + (Yc.unit ? ' (' + Yc.unit + ')' : ''), label: 'Tas A et tas B jusqu’au jour ' + D }, function (Pp) {
+      return poly(Pp, A, 'var(--acc)', 3) + poly(Pp, Bp, 'var(--two)', 3.5) + dots(Pp, A, 'var(--acc)') + dots(Pp, Bp, 'var(--two)');
+    });
+    var who = last.b > last.a ? 'Le tas B (× 2) est devant' : last.b < last.a ? 'Le tas A (+' + grp(av.k) + ') est devant' : 'Égalité';
+    $('avOut').innerHTML = '<strong>Jour ' + D + ' : A = ' + esc(grp(last.a)) + ', B = ' + esc(grp(last.b)) + '. ' + esc(who) + '.</strong><span>' + esc(P('Le tas B dépasse le tas A au jour ' + R.over + ' (A = ' + grp(1 + av.k * R.over) + ', B = ' + grp(Math.pow(2, R.over)) + ').' + (D < R.over ? ' Avance encore les jours pour le voir.' : ' Après, l’écart ne fait que grandir : au jour 20, B = ' + grp(Math.pow(2, 20)) + ' contre A = ' + grp(1 + 20 * av.k) + '.'))) + '</span>';
+    $('avT').innerHTML = '<thead><tr><th scope="col">Jour</th><th scope="col">Tas A (+' + esc(grp(av.k)) + ')</th><th scope="col">Tas B (× 2)</th><th scope="col">Devant</th></tr></thead><tbody>' + R.rows.map(function (r) {
+      return '<tr' + (r.d === R.over ? ' class="now"' : '') + '><td>' + r.d + '</td><td class="c-lin">' + esc(grp(r.a)) + '</td><td class="c-exp">' + esc(grp(r.b)) + '</td><td class="t">' + (r.b > r.a ? 'B' : r.b < r.a ? 'A' : 'égalité') + '</td></tr>';
+    }).join('') + '</tbody>';
+  }
+  $('avK').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; av.k = +b.getAttribute('data-k'); avRender(); });
+  $('avD').addEventListener('input', avRender);
+  avRender();
+
+  /* ---------- Étape 3 : quel facteur ? ---------- */
+  makeSorter({ items: factorCards, names: null, order: [], btns: 'fcBtns', card: 'fcCard', pos: 'fcPos', out: 'fcOut', score_: 'fcScore', prev: 'fcPrev', next: 'fcNext', reset: 'fcReset', word: 'Carte', score: scorer(factorCards),
+    cardHtml: function (it) { return '<span class="soft" style="font-size:.9rem">On multiplie par combien ?</span><span class="vs">' + esc(it.s) + '</span>'; } });
+
+  /* ---------- Étape 4 : le nénuphar ---------- */
+  var LY_Q = [['15', 'Jour 15'], ['28', 'Jour 28'], ['29', 'Jour 29']], lyAns = null;
+  function lyQRender() {
+    $('lyQ').innerHTML = LY_Q.map(function (q) {
+      var cls = lyAns ? (q[0] === '29' ? 'right' : (q[0] === lyAns ? 'wrong' : '')) : '';
+      return '<button type="button" data-q="' + q[0] + '"' + (cls ? ' class="' + cls + '"' : '') + (lyAns ? ' disabled' : '') + '>' + q[1] + '</button>';
+    }).join('');
+    var o = $('lyQOut');
+    if (!lyAns) { o.className = 'fbk'; o.innerHTML = ''; return; }
+    o.className = 'fbk ' + (lyAns === '29' ? 'ok' : 'no');
+    o.innerHTML = '<strong>' + (lyAns === '29' ? 'Bien vu : le jour 29 !' : 'Non : c’est le jour 29.') + '</strong><span>' + (lyAns === '15' ? 'Beaucoup de gens répondent 15, la moitié de 30. Mais la surface double chaque jour : ' : '') + 'si le jour 30 l’étang est plein, la veille il était à moitié plein. Vérifie avec l’étang ci-dessous.</span>';
+  }
+  $('lyQ').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b || b.disabled) return; lyAns = b.getAttribute('data-q'); lyQRender(); });
+  lyQRender();
+  var LY_ORDER = (function () { var a = []; for (var i = 0; i < 1024; i++) { var x = i % 32, y = Math.floor(i / 32), dx = x - 15.5, dy = y - 15.5; a.push([dx * dx + dy * dy, Math.atan2(dy, dx), x, y]); } a.sort(function (p, q) { return p[0] - q[0] || p[1] - q[1]; }); return a; })();
+  var LY_PRE = [0, 10, 20, 25, 28, 29, 30];
+  $('lyBtns').innerHTML = LY_PRE.map(function (d) { return '<button type="button" class="ex" data-d="' + d + '">Jour ' + d + '</button>'; }).join('');
+  function lyRender() {
+    var d = rv('lyD'), L = lily(d), full = Math.floor(L.cells), s = '<svg class="pond" viewBox="0 0 330 330" role="img" aria-label="Étang le jour ' + d + ' : ' + esc(fmtDec(100 * L.frac, 4)) + ' % couvert">';
+    $('lyDOut').textContent = d; pmState('lyD'); pressBtns($('lyBtns'), 'data-d', d);
+    s += '<rect x="5" y="5" width="320" height="320" rx="14" style="fill:var(--acc-soft);stroke:var(--ink);stroke-width:2"/>';
+    for (var i = 0; i < full; i++) { var c = LY_ORDER[i]; s += '<rect x="' + (5 + c[2] * 10) + '" y="' + (5 + c[3] * 10) + '" width="10" height="10" style="fill:var(--s4)"/>'; }
+    if (full < 1) { var r = Math.max(1.2, 5 * Math.sqrt(L.cells)); s += '<circle cx="165" cy="165" r="' + r1(r) + '" style="fill:var(--s4);stroke:var(--ink);stroke-width:1"/><circle cx="165" cy="165" r="14" style="fill:none;stroke:var(--red);stroke-width:2;stroke-dasharray:4 3"/>'; }
+    $('lyPond').innerHTML = s + '</svg>';
+    var pc = 100 * L.frac, pcT = pc >= 1 ? fmtDec(pc, 2) : pc >= 0.001 ? fmtDec(pc, 4) : 'moins de 0,001';
+    var t = d === 30 ? 'Tout l’étang est couvert.' : d === 29 ? 'La moitié de l’étang : il suffit d’un jour de plus pour tout couvrir !' : 'Le nénuphar couvre 1 case sur ' + grp(L.oneIn) + ' de l’étang' + (full >= 1 ? ' (' + grp(full) + ' cases sur 1 024)' : ' : moins d’une case, on le voit à peine (cercle rouge)') + '.';
+    $('lyOut').innerHTML = '<strong>' + esc(P('Jour ' + d + ' : ' + pcT + ' % de l’étang')) + '</strong><span>' + esc(t + (d < 30 ? ' Encore ' + (30 - d) + ' doublement' + (30 - d > 1 ? 's' : '') + ' avant le jour 30.' : '')) + '</span>';
+  }
+  $('lyBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; setRange($('lyD'), +b.getAttribute('data-d')); });
+  $('lyD').addEventListener('input', lyRender);
+  lyRender();
+
+  /* ---------- Étape 5 : plier une feuille ---------- */
+  var FD_PRE = [7, 12, 26, 27, 42, 51];
+  $('fdBtns').innerHTML = FD_PRE.map(function (n) { return '<button type="button" class="ex" data-n="' + n + '">' + n + ' pliages</button>'; }).join('');
+  function fdRender() {
+    var n = rv('fdN'), mm = fold(n);
+    $('fdNOut').textContent = n; pmState('fdN'); pressBtns($('fdBtns'), 'data-n', n);
+    $('fdBig').innerHTML = esc(lenTxt(mm)) + '<small>' + esc(P('0,1 mm × 2')) + '<sup>' + n + '</sup> = 0,1' + SP + 'mm × ' + esc(grp(Math.pow(2, n))) + ' couches</small>';
+    var rows = [], a = Math.max(0, n - 5);
+    for (var k = a; k <= n; k++) rows.push({ t: 'Pli ' + k + ' : ' + lenTxt(fold(k)), v: fold(k), hi: k === n });
+    $('fdBars').innerHTML = hbars(rows, mm, 'var(--two)', 'Épaisseur pour les derniers pliages : chaque barre est le double de la précédente');
+    var below = null, above = null;
+    FOLD_MARKS.forEach(function (m) { if (m.mm <= mm) below = m; else if (!above) above = m; });
+    var t = below ? 'Plus épais que ' + below.name + ' (' + below.h + ')' : 'Encore plus fin que ' + FOLD_MARKS[0].name;
+    t += above ? (below ? ', mais moins que ' : ' (') + above.name + ' (' + above.h + ')' + (below ? '' : ')') + '. Pour dépasser ' + above.name + ', il faut ' + above.folds + ' pliages.' : '. Plus loin que tous nos repères !';
+    $('fdOut').innerHTML = '<strong>Chaque pli double l’épaisseur</strong><span>' + esc(t) + ' Regarde les barres : le dernier pli ajoute autant que tous les plis d’avant réunis.</span>';
+    $('fdT').innerHTML = '<thead><tr><th scope="col">Pour dépasser…</th><th scope="col">Hauteur</th><th scope="col">Pliages</th></tr></thead><tbody>' + FOLD_MARKS.map(function (m) {
+      return '<tr' + (m.folds === n ? ' class="now"' : '') + '><td class="t">' + esc(m.name) + '</td><td>' + esc(m.h) + '</td><td>' + m.folds + '</td></tr>';
+    }).join('') + '</tbody>';
+  }
+  $('fdBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; setRange($('fdN'), +b.getAttribute('data-n')); });
+  $('fdN').addEventListener('input', fdRender);
+  fdRender();
+
+  /* ---------- Étape 6 : l’argent qui grandit ---------- */
+  var MN_C = 1000;
+  function mnRender() {
+    var r = rv('mnR'), N = rv('mnN'), S = simple(MN_C, r, N), Cc = comp(MN_C, r, N), dy = doubleYears(r);
+    $('mnROut').textContent = P(r + ' %'); $('mnNOut').textContent = N + ' an' + (N > 1 ? 's' : ''); pmState('mnR'); pmState('mnN');
+    $('mnS').textContent = money(S); $('mnC').textContent = money(Cc);
+    var Yc = yCfg(Math.max(Cc, 2000) * 1.05), sp = [], cp = [];
+    for (var i = 0; i <= N; i++) { sp.push([i, simple(MN_C, r, i)]); cp.push([i, comp(MN_C, r, i)]); }
+    $('mnG').innerHTML = plot({ x0: 0, x1: N, sx: xStep(N), lx: xStep(N), y0: 0, y1: Yc.y1, sy: Yc.sy, fy: Yc.fy, xl: 'années', yl: 'fr.' + (Yc.unit ? ' (' + Yc.unit + ')' : ''), label: 'Intérêts simples et composés sur ' + N + ' ans à ' + r + ' %' }, function (Pp) {
+      return Ln(Pp.X(0), Pp.Y(2000), Pp.X(N), Pp.Y(2000), 'var(--pc)', 2, ' stroke-dasharray="6 4"') + poly(Pp, sp, 'var(--acc)', 3) + poly(Pp, cp, 'var(--two)', 3.5) + (N <= 25 ? dots(Pp, cp, 'var(--two)', 3.5) : '');
+    });
+    var r72 = rule72(r), sd = 100 / r;
+    var t = 'Avec les intérêts composés, la somme double en ' + dy + ' ans (on avance année par année jusqu’à dépasser 2 000 fr. : ' + money(comp(MN_C, r, dy - 1)) + ' après ' + (dy - 1) + ' ans, ' + money(comp(MN_C, r, dy)) + ' après ' + dy + ' ans). La règle de 72 donne 72 ÷ ' + r + ' ≈ ' + fmtDec(r72, 1) + ' ans : ' + (Math.abs(r72 - dy) <= 1 ? 'très proche !' : 'assez proche.') + ' Avec les intérêts simples, il faut ' + fmtDec(sd, 1) + ' ans.';
+    $('mnOut').innerHTML = '<strong>' + esc(P('Après ' + N + ' an' + (N > 1 ? 's' : '') + ', les intérêts composés rapportent ' + money(Cc - S) + ' de plus')) + '</strong><span>' + esc(P(t)) + '</span>';
+  }
+  $('mnR').addEventListener('input', mnRender); $('mnN').addEventListener('input', mnRender);
+  mnRender();
+
+  /* ---------- Étape 7 : bactéries, partages ---------- */
+  var bc = { N0: 1, T: 20 }, BC_N0 = [1, 10, 100], BC_T = [20, 30, 60];
+  $('bcN0').innerHTML = BC_N0.map(function (n) { return '<button type="button" class="ex" data-n="' + n + '">' + n + ' au départ</button>'; }).join('');
+  $('bcT').innerHTML = BC_T.map(function (t) { return '<button type="button" class="ex" data-t="' + t + '">' + P('double en ' + t + ' min') + '</button>'; }).join('');
+  function bcRender() {
+    var h = rv('bcH'), R = bact(bc.N0, bc.T, h);
+    $('bcHOut').textContent = h + SP + 'h'; pmState('bcH'); pressBtns($('bcN0'), 'data-n', bc.N0); pressBtns($('bcT'), 'data-t', bc.T);
+    $('bcBig').innerHTML = esc(grp(Math.round(R.n))) + ' bactérie' + (R.n > 1 ? 's' : '') + '<small>' + (R.n >= 1e6 ? 'environ ' + esc(words(R.n)) + ' · ' : '') + esc(bc.N0 + ' × 2') + '<sup>' + R.d + '</sup></small>';
+    var t = 'En ' + h + ' h, il y a ' + R.d + ' fois ' + bc.T + ' min : ' + R.d + ' doublement' + (R.d > 1 ? 's' : '') + '. ';
+    t += h >= 12 && bc.T === 20 ? 'En vrai, la nourriture de la boîte s’épuiserait bien avant : la croissance s’arrête (voir l’étape 10).' : 'Si rien ne les arrête, chaque heure multiplie le nombre par ' + Math.pow(2, 60 / bc.T) + '.';
+    $('bcOut').innerHTML = '<span>' + esc(P(t)) + '</span>';
+  }
+  $('bcN0').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; bc.N0 = +b.getAttribute('data-n'); bcRender(); });
+  $('bcT').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; bc.T = +b.getAttribute('data-t'); bcRender(); });
+  $('bcH').addEventListener('input', bcRender);
+  bcRender();
+
+  var sh = { k: 3 }, SH_K = [2, 3, 4, 5], CH_POP = 9e6, WORLD = 8e9;
+  $('shK').innerHTML = SH_K.map(function (k) { return '<button type="button" class="ex" data-k="' + k + '">' + k + ' amis</button>'; }).join('');
+  function shRender() {
+    var r = rv('shR'), S = share(sh.k, r), fs = shareFirst(sh.k, CH_POP), fw = shareFirst(sh.k, WORLD);
+    $('shROut').textContent = r; pmState('shR'); pressBtns($('shK'), 'data-k', sh.k);
+    $('shNew').textContent = cnt(S.newP); $('shTot').textContent = cnt(S.total);
+    var t = 'Au tour ' + r + ', ' + cnt(S.newP) + ' nouvelle' + (S.newP > 1 ? 's' : '') + ' personne' + (S.newP > 1 ? 's' : '') + ' (' + sh.k + '^' + r + '). ';
+    t += 'Avec ' + sh.k + ' amis chacun, le total dépasserait la population de la Suisse (environ 9 millions) au tour ' + fs + ', et celle du monde (environ 8 milliards) au tour ' + fw + '.';
+    if (S.total > WORLD) t += ' Ici, le modèle compte plus de personnes qu’il n’y en a sur Terre : impossible ! Le modèle ne marche plus.';
+    $('shOut').innerHTML = '<span>' + sup(t) + '</span>';
+  }
+  $('shK').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; sh.k = +b.getAttribute('data-k'); shRender(); });
+  $('shR').addEventListener('input', shRender);
+  shRender();
+
+  /* ---------- Étape 8 : décroissance, pas à pas ---------- */
+  var dc = { mode: 'caf', i: 0 };
+  $('dcMode').innerHTML = Object.keys(DECAY).map(function (m) { return '<button type="button" data-m="' + m + '">' + esc(DECAY[m].name) + '</button>'; }).join('');
+  function dcText(D, seq, i) {
+    var v = seq[i];
+    if (dc.mode === 'caf') {
+      if (!i) return 'Imaginons 100 mg de caféine dans le corps (inventé ; c’est l’ordre de grandeur d’une tasse de café). Demi-vie : environ 5 h.';
+      return 'Après ' + i + ' demi-vie' + (i > 1 ? 's' : '') + ' (' + D.lab(i) + ') : 100 × 0,5^' + i + ' = ' + D.fmt(v) + ', soit ' + fmtDec(100 * v / D.v0, 2) + ' % de la quantité de départ.';
+    }
+    if (dc.mode === 'ball') {
+      if (!i) return 'Une balle est lâchée de 1 m (100 cm). Règle inventée : à chaque rebond, elle remonte à 70 % de la hauteur d’avant (× 0,7).';
+      return 'Rebond ' + i + ' : ' + D.fmt(seq[i - 1]) + ' × 0,7 = ' + D.fmt(v) + '.';
+    }
+    if (!i) return 'Un téléphone coûte 800 fr. neuf. Exemple inventé : il perd 20 % de sa valeur chaque année (× 0,8).';
+    return 'Après ' + D.lab(i) + ' : ' + D.fmt(seq[i - 1]) + ' × 0,8 = ' + D.fmt(v) + '. Il a perdu ' + money(seq[i - 1] - v) + ' cette année' + (i > 1 ? ', moins que l’année d’avant.' : '.');
+  }
+  function dcRender() {
+    var D = DECAY[dc.mode], seq = decaySeq(dc.mode), i = dc.i, last = i === D.n;
+    pressBtns($('dcMode'), 'data-m', dc.mode);
+    $('dcPos').textContent = 'Étape ' + (i + 1) + ' / ' + (D.n + 1);
+    $('dcBig').innerHTML = esc(D.fmt(seq[i])) + '<small>' + esc(D.lab(i)) + '</small>';
+    var rows = []; for (var k = 0; k <= i; k++) rows.push({ t: D.lab(k) + ' : ' + D.fmt(seq[k]), v: seq[k], hi: k === i });
+    $('dcBars').innerHTML = hbars(rows, D.v0, 'var(--acc)', D.name + ' : valeurs successives');
+    var say = $('dcSay'), t = P(dcText(D, seq, i));
+    if (last) {
+      say.className = 'fbk ok';
+      say.innerHTML = '<strong>Terminé</strong><span>' + sup(t) + ' ' + esc(P('À chaque étape, on multiplie par ' + fmtDec(D.f, 1) + ' : la baisse est grande au début, puis de plus en plus petite. La valeur s’approche de 0 sans jamais l’atteindre exactement.')) + '</span>';
+    } else { say.className = 'fbk info'; say.innerHTML = '<span>' + sup(t) + '</span>'; }
+    $('dcPrev').disabled = i === 0;
+    $('dcNext').disabled = last; $('dcNext').style.display = last ? 'none' : '';
+  }
+  $('dcMode').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; dc.mode = b.getAttribute('data-m'); dc.i = 0; dcRender(); });
+  $('dcPrev').addEventListener('click', function () { dc.i = clamp(dc.i - 1, DECAY[dc.mode].n + 1); dcRender(); });
+  $('dcNext').addEventListener('click', function () { dc.i = clamp(dc.i + 1, DECAY[dc.mode].n + 1); dcRender(); });
+  $('dcReset').addEventListener('click', function () { dc.i = 0; dcRender(); });
+  dcRender();
+
+  /* ---------- Étape 9 : estimations et fenêtres ---------- */
+  makeSorter({ items: estCards, names: null, order: [], btns: 'esBtns', card: 'esCard', pos: 'esPos', out: 'esOut', score_: 'esScore', prev: 'esPrev', next: 'esNext', reset: 'esReset', word: 'Question', score: scorer(estCards),
+    cardHtml: function (it) { return '<span>' + esc(it.s) + '</span>'; } });
+  var ZM = [[0, 10], [0, 20], [0, 30], [20, 30]], zm = 2;
+  $('zmBtns').innerHTML = ZM.map(function (w, i) { return '<button type="button" class="ex" data-i="' + i + '">Jours ' + w[0] + ' à ' + w[1] + '</button>'; }).join('');
+  function zmRender() {
+    var a = ZM[zm][0], b = ZM[zm][1], Yc = yCfg(Math.pow(2, b)), pts = [];
+    pressBtns($('zmBtns'), 'data-i', zm);
+    for (var x = a; x <= b + 1e-9; x += 0.1) pts.push([x, Math.pow(2, x)]);
+    var m = (a + b) / 2, share = Math.pow(2, m) / Math.pow(2, b);
+    $('zmG').innerHTML = plot({ x0: a, x1: b, sx: xStep(b - a), lx: xStep(b - a), y0: 0, y1: Yc.y1, sy: Yc.sy, fy: Yc.fy, xl: 'jour', yl: 'quantité' + (Yc.unit ? ' (' + Yc.unit + ')' : ''), label: 'Courbe du doublement entre les jours ' + a + ' et ' + b }, function (Pp) {
+      return Ln(Pp.X(m), Pp.Y(0), Pp.X(m), Pp.Y(Yc.y1), 'var(--pc)', 2, ' stroke-dasharray="6 4"') + poly(Pp, pts, 'var(--two)', 3.5);
+    });
+    $('zmOut').innerHTML = '<strong>' + esc(P('À mi-chemin (jour ' + m + '), on n’est qu’à ' + (share >= 0.001 ? fmtDec(100 * share, 2) + ' %' : '1/' + grp(Math.round(1 / share))) + ' de la valeur finale.')) + '</strong><span>' + esc(P('Jour ' + b + ' : ' + grp(Math.pow(2, b)) + '. Quelle que soit la fenêtre, la courbe a la même allure : presque plate, puis elle « explose » à la fin. Même entre les jours 20 et 30, le début paraît plat, alors qu’il y a déjà plus d’un million !')) + '</span>';
+  }
+  $('zmBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; zm = +b.getAttribute('data-i'); zmRender(); });
+  zmRender();
+
+  /* ---------- Étape 10 : courbe en S, pas à pas ---------- */
+  var LG_N = 10, LG = logi(10, 1000, LG_N), DB = dbl(10, LG_N), lg = { i: 0 };
+  function lgRender() {
+    var i = lg.i, last = i === LG_N, p = LG[i];
+    $('lgPos').textContent = 'Étape ' + i + ' / ' + LG_N;
+    var lp = [], dp = []; for (var k = 0; k <= i; k++) { lp.push([k, LG[k]]); dp.push([k, DB[k]]); }
+    $('lgG').innerHTML = plot({ x0: 0, x1: LG_N, sx: 1, lx: 1, y0: 0, y1: 1200, sy: 200, fy: function (v) { return fmtDec(v, 0); }, L: 56, xl: 'étape', yl: 'lapins', label: 'Population avec plafond et doublement sans limite, jusqu’à l’étape ' + i }, function (Pp) {
+      return Ln(Pp.X(0), Pp.Y(1000), Pp.X(LG_N), Pp.Y(1000), 'var(--pc)', 2.5, ' stroke-dasharray="7 5"') + poly(Pp, dp, 'var(--two)', 3, '5 4') + dots(Pp, dp, 'var(--two)', 4) + poly(Pp, lp, 'var(--ok)', 3.5) + dots(Pp, lp, 'var(--ok)', 5);
+    });
+    var t;
+    if (!i) t = 'Départ : 10 lapins, beaucoup de place. Avance avec « Suivant ».';
+    else {
+      var prev = LG[i - 1], free = 1 - prev / 1000;
+      t = 'Étape ' + i + ' : il restait ' + fmtDec(100 * free, 1) + ' % de place, donc la population a augmenté de ' + fmtDec(100 * free, 1) + ' % : ' + fmtDec(prev, 0) + ' → ' + fmtDec(p, 0) + ' lapins (arrondi). Sans limite, il y en aurait ' + grp(DB[i]) + '.';
+    }
+    var say = $('lgSay');
+    if (last) { say.className = 'fbk ok'; say.innerHTML = '<strong>Terminé : la courbe en S</strong><span>' + esc(P(t + ' Au début, les deux courbes se ressemblent ; puis celle avec plafond ralentit et se colle à 1 000. Celle sans limite dépasse ' + grp(DB[LG_N]) + ' : impossible sur cette île.')) + '</span>'; }
+    else { say.className = 'fbk info'; say.innerHTML = '<span>' + esc(P(t)) + '</span>'; }
+    $('lgPrev').disabled = i === 0;
+    $('lgNext').disabled = last; $('lgNext').style.display = last ? 'none' : '';
+  }
+  $('lgPrev').addEventListener('click', function () { lg.i = clamp(lg.i - 1, LG_N + 1); lgRender(); });
+  $('lgNext').addEventListener('click', function () { lg.i = clamp(lg.i + 1, LG_N + 1); lgRender(); });
+  $('lgReset').addEventListener('click', function () { lg.i = 0; lgRender(); });
+  lgRender();
+
+  /* ---------- Étape 11 : population mondiale ---------- */
+  var pp = { i: 7 };
+  $('ppBtns').innerHTML = POP.map(function (p, i) { return '<button type="button" class="ex" data-i="' + i + '">' + p[1] + ' Md</button>'; }).join('');
+  function ppRender() {
+    var i = pp.i, p = POP[i], pts = POP.map(function (q) { return [q[0], q[1]]; });
+    pressBtns($('ppBtns'), 'data-i', i);
+    $('ppG').innerHTML = plot({ x0: 1800, x1: 2030, sx: 50, lx: 50, y0: 0, y1: 9, sy: 1, fx: function (v) { return String(v); }, fy: function (v) { return fmtDec(v, 0); }, L: 34, R: 22, xl: 'année', yl: 'milliards d’habitants', label: 'Population mondiale de 1800 à 2022' }, function (Pp) {
+      return poly(Pp, pts, 'var(--two)', 3);
+    }, function (Pp) {
+      return POP.map(function (q, k) {
+        return '<g class="pp" data-i="' + k + '"><circle cx="' + r1(Pp.X(q[0])) + '" cy="' + r1(Pp.Y(q[1])) + '" r="16" style="fill:transparent"/><circle cx="' + r1(Pp.X(q[0])) + '" cy="' + r1(Pp.Y(q[1])) + '" r="' + (k === i ? 8 : 5.5) + '" style="fill:' + (k === i ? 'var(--pc)' : 'var(--two)') + ';stroke:var(--card);stroke-width:2"/></g>';
+      }).join('');
+    });
+    var t = i ? 'Il a fallu environ ' + (p[0] - POP[i - 1][0]) + ' ans pour passer de ' + POP[i - 1][1] + ' à ' + p[1] + ' milliards.' : 'Estimation des historiens : il n’y avait pas de recensement mondial à cette époque.';
+    var half = -1; for (var k = 0; k < i; k++) if (POP[k][1] * 2 === p[1]) half = k;
+    if (half >= 0) t += ' Doublement depuis ' + POP[half][1] + ' milliard' + (POP[half][1] > 1 ? 's' : '') + ' (vers ' + POP[half][0] + ') : environ ' + (p[0] - POP[half][0]) + ' ans.';
+    $('ppOut').innerHTML = '<strong>' + (i ? 'Vers ' : 'Vers ') + p[0] + ' : environ ' + p[1] + ' milliard' + (p[1] > 1 ? 's' : '') + ' d’humains</strong><span>' + esc(t) + '</span>';
+  }
+  function ppPick(ev) { var el = ev.target.closest('[data-i]'); if (!el) return; pp.i = +el.getAttribute('data-i'); ppRender(); }
+  $('ppG').addEventListener('click', ppPick); $('ppBtns').addEventListener('click', ppPick);
+  ppRender();
+
+  /* ---------- Étape 12 : atelier ---------- */
+  makeSorter({ items: atelierCards, names: AT_NAMES, order: ['lin', 'exp', 'aut'], btns: 'atBtns', card: 'atCard', pos: 'atPos', out: 'atOut', score_: 'atScore', prev: 'atPrev', next: 'atNext', reset: 'atReset', word: 'Carte', score: scorer(atelierCards),
+    cardHtml: function (it) { return '<span class="soft" style="font-size:.9rem">' + (it.o ? 'Trouve le terme suivant :' : 'Linéaire, exponentielle ou autre ?') + '</span><span class="vs">' + esc(it.s) + '</span>'; } });
+
+  /* ---------- Quiz ---------- */
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + esc(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + sup(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + esc(good) + ' ».<span>' + sup(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__croiss = {
+    grp: grp, fmtDec: fmtDec, words: words, money: money, pow2: pow2, massTxt: massTxt, lenTxt: lenTxt,
+    chess: chess, chessYearSquare: chessYearSquare, addVsMul: addVsMul, lily: lily, fold: fold, foldsFor: foldsFor, FOLD_MARKS: FOLD_MARKS,
+    simple: simple, comp: comp, doubleYears: doubleYears, rule72: rule72, bact: bact, share: share, shareFirst: shareFirst,
+    DECAY: DECAY, decaySeq: decaySeq, logi: logi, dbl: dbl, POP: POP,
+    factorCards: factorCards, estCards: estCards, atelierCards: atelierCards, quiz: QZ, isOk: isOk,
+    state: { chess: ch, race: av, bacteria: bc, share: sh, decay: dc, logistic: lg, population: pp }
+  };
+})();
+</script>
+</body>
+</html>
