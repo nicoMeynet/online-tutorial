@@ -22,6 +22,7 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("le cercle trigonométrique", "le-cercle-trigonometrique.html"),
     ("la forme exponentielle", "la-forme-exponentielle.html"),
     ("la formule d'Euler", "la-forme-exponentielle.html"),
     ("la formule d’Euler", "la-forme-exponentielle.html"),
