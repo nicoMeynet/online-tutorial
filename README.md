@@ -68,6 +68,7 @@ La page d'accueil ([index.html](index.html)) ne montre que les matières. La pag
 | [Les suites](les-suites.html) | Avant-goût du secondaire II : suites arithmétiques et géométriques, croissance linéaire contre exponentielle, limites, la conjecture de Syracuse, un quiz. |
 | [La dérivée](la-derivee.html) | Avant-goût du secondaire II : de la vitesse moyenne à la vitesse instantanée, de la sécante à la tangente, le sens de variation, un quiz. |
 | [L'intégrale](l-integrale.html) | Avant-goût du secondaire II : l'aire sous une courbe : accumuler une vitesse, des rectangles de plus en plus fins, le symbole ∫ et le lien avec la dérivée. |
+| [La croissance logistique](la-croissance-logistique.html) | Quand la croissance rencontre un plafond : le modèle de Verhulst, la courbe en S, récolter sans épuiser, puis les cycles et le chaos. |
 | [Les sommes et les séries](les-sommes-et-les-series.html) | L'astuce de Gauss, sommer une suite arithmétique ou géométrique, ½ + ¼ + ⅛ + … = 1, Achille et la tortue, la série harmonique et des séries pour π. |
 | [L'exponentielle et le logarithme](l-exponentielle-et-le-logarithme.html) | Doubler et doubler encore, la croissance en %, la demi-vie, le logarithme qui compte les doublements, les échelles log et la règle à calcul. |
 | [Les nombres complexes](les-nombres-complexes.html) | Avant-goût du secondaire II : i² = −1, le plan complexe, addition et rotation, module, résoudre x² + 1 = 0, Mandelbrot, un quiz. |

@@ -22,6 +22,7 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la croissance logistique", "la-croissance-logistique.html"),
     ("les sommes et les séries", "les-sommes-et-les-series.html"),
     ("les suites célèbres", "les-suites-celebres.html"),
     ("la croissance exponentielle", "la-croissance-exponentielle.html"),
