@@ -167,6 +167,7 @@ Accueil : [geographie.html](geographie.html). La Suisse et son histoire, le mond
 | [La géographie de la Suisse](la-geographie-de-la-suisse.html) | Jura, Plateau et Alpes, lacs et rivières, le château d'eau de l'Europe, les 26 cantons et les quatre langues nationales. |
 | [L'histoire de la Suisse](l-histoire-de-la-suisse.html) | Des palafittes à aujourd'hui : Helvètes et Romains, 1291 entre histoire et légende, Réforme, 1848, Croix-Rouge et XXᵉ siècle. |
 | [La révolution industrielle](la-revolution-industrielle.html) | Machines à vapeur, usines et chemins de fer : comment le monde et la Suisse se sont industrialisés, et ce que cela a changé pour les gens. |
+| [Le taylorisme et le fordisme](le-taylorisme-et-le-fordisme.html) | Le chronomètre de Taylor, la chaîne de montage de Ford, produire plus pour moins cher, la vie à la chaîne, puis le toyotisme et aujourd'hui. |
 | [La géographie du monde](la-geographie-du-monde.html) | Continents et océans, pays et capitales en jeu, fuseaux horaires, records de la planète et cartes qui déforment. |
 | [La politique suisse](la-politique-suisse.html) | Commune, canton et Confédération, Parlement et Conseil fédéral, élections, votations, référendum et initiative. |
 | [La retraite en Suisse : les trois piliers](la-retraite-en-suisse.html) | AVS, caisse de pension et 3e pilier : qui paie quoi, répartition ou capitalisation, un parcours de vie et les débats actuels. |

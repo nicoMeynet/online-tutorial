@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("le taylorisme et le fordisme", "le-taylorisme-et-le-fordisme.html"),
+    ("le taylorisme", "le-taylorisme-et-le-fordisme.html"),
+    ("le fordisme", "le-taylorisme-et-le-fordisme.html"),
     ("la révolution industrielle", "la-revolution-industrielle.html"),
     ("l'industrialisation", "la-revolution-industrielle.html"),
     ("l’industrialisation", "la-revolution-industrielle.html"),
