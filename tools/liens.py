@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("l'exponentielle et le logarithme", "l-exponentielle-et-le-logarithme.html"),
+    ("l’exponentielle et le logarithme", "l-exponentielle-et-le-logarithme.html"),
+    ("le logarithme", "l-exponentielle-et-le-logarithme.html"),
     ("le taylorisme et le fordisme", "le-taylorisme-et-le-fordisme.html"),
     ("le taylorisme", "le-taylorisme-et-le-fordisme.html"),
     ("le fordisme", "le-taylorisme-et-le-fordisme.html"),

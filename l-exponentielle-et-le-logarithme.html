@@ -1,0 +1,1279 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>L'exponentielle et le logarithme</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux et même marge rouge que les pages sur la dérivée et l'intégrale. Accent violet (#6d28d9, encre #4c1d95 pour le texte) ; orange (--two) pour la croissance « linéaire » et les comparaisons. */
+:root {
+  --paper: #f8f6fc;
+  --grid: #e6e0f2;
+  --card: #ffffff;
+  --ink: #1d1530;
+  --ink-soft: #5a4f73;
+  --acc: #6d28d9;
+  --acc-ink: #4c1d95;
+  --acc-soft: #ede4fb;
+  --two: #c2410c;
+  --two-soft: #fde5d6;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --warn: #b7791f;
+  --warn-soft: #fdf0d5;
+  --warn-ink: #8a5a00;
+  --hl: #fff0a3;
+  --line: #ddd4ec;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #110d1a; --grid: #1c1629; --card: #171225; --ink: #ece6f7; --ink-soft: #b0a5c8;
+    --acc: #b794ff; --acc-ink: #d4bfff; --acc-soft: #261a44; --two: #ff9a5c; --two-soft: #3a2112;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+    --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #2f2645;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #110d1a; --grid: #1c1629; --card: #171225; --ink: #ece6f7; --ink-soft: #b0a5c8;
+  --acc: #b794ff; --acc-ink: #d4bfff; --acc-soft: #261a44; --two: #ff9a5c; --two-soft: #3a2112;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27;
+  --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #2f2645;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+@media (max-width: 520px) { .page { padding-block: 28px 64px; gap: 44px; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+sup { font-size: .74em; line-height: 0; vertical-align: .5em; font-weight: inherit; }
+sub { font-size: .74em; line-height: 0; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 180px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.ok { border-left-color: var(--ok); background: var(--ok-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Curseurs faciles à prendre au pouce, avec des boutons − et + */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--acc); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+.param { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.param label { font-weight: 700; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; }
+.graph.sq svg { max-width: 460px; margin: 0 auto; }
+.graph.rule svg { max-width: 560px; margin: 0 auto; }
+.readout { font-family: var(--f-mono); font-size: .98rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.readout b { color: var(--acc-ink); }
+.c-acc { color: var(--acc-ink); font-weight: 700; }
+.c-two { color: var(--two); font-weight: 700; }
+.c-ok { color: var(--ok); font-weight: 700; }
+.c-red { color: var(--red); font-weight: 700; }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; background: var(--paper); overflow-wrap: anywhere; }
+.verdict.yes { background: var(--ok-soft); color: var(--ok); }
+.verdict.no { background: var(--two-soft); color: var(--two); }
+.verdict.flat { background: var(--acc-soft); color: var(--acc-ink); }
+.verdict span { font-weight: 400; color: var(--ink); }
+.formula { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.1rem, 4.4vw, 1.35rem); color: var(--acc-ink); overflow-wrap: anywhere; }
+
+.scroll { overflow-x: auto; max-width: 100%; }
+table.tb { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+table.tb th, table.tb td { border: 1.5px solid var(--line); padding: 6px 8px; text-align: center; font-family: var(--f-mono); font-size: .95rem; }
+table.tb thead th { font-family: var(--f-display); background: var(--acc-soft); }
+table.tb tbody th { font-family: var(--f-body); background: var(--paper); text-align: left; }
+table.tb td.al { text-align: left; font-family: var(--f-body); }
+table.tb tr.cur td, table.tb tr.cur th { background: var(--hl); font-weight: 600; }
+table.tb tr.done td, table.tb tr.done th { color: var(--ok); }
+@media (max-width: 520px) { table.tb th, table.tb td { padding: 5px 3px; font-size: .84rem; } }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.ok { color: var(--ok); }
+.tag.no { color: var(--red); }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+
+/* Jeux « une carte à la fois » et dérouleurs pas à pas */
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.say { min-height: 4.2em; }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 130px; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .ask { font-family: var(--f-body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); }
+.card-big .expr { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.15rem, 5vw, 1.5rem); color: var(--acc-ink); }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+.stage { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.big { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.15rem, 5.4vw, 1.6rem); color: var(--acc-ink); overflow-wrap: anywhere; line-height: 1.5; }
+.chain { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.chip { font-family: var(--f-mono); font-weight: 600; font-size: .98rem; padding: 3px 8px; border: 1.5px solid var(--acc); background: var(--acc-soft); border-radius: 6px; }
+.chip.goal { border-color: var(--two); background: var(--two-soft); }
+.chip.last { background: var(--hl); border-color: var(--ink); }
+.arr { font-family: var(--f-mono); color: var(--ink-soft); font-size: .85rem; }
+.badge { display: inline-block; font-family: var(--f-mono); font-weight: 600; background: var(--hl); border: 1.5px solid var(--ink); border-radius: 6px; padding: 2px 8px; }
+
+.errs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.errs li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.errs .bad { color: var(--red); text-decoration: line-through; overflow-wrap: anywhere; font-weight: 700; }
+.errs .good { color: var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: 1rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline li { display: grid; grid-template-columns: 120px 1fr; gap: 16px; padding-block: 14px; border-bottom: 1px dashed var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline .when { font-family: var(--f-mono); font-weight: 600; color: var(--red); font-size: .95rem; }
+.timeline .what { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 520px) { .timeline li { grid-template-columns: 1fr; gap: 4px; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="maths.html">← <span class="tnav-long">Tous les tutoriels de maths</span><span class="tnav-short">Maths</span></a><span class="diff d3" title="Difficulté : difficile">Difficile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg viewBox="0 0 200 170" role="img" aria-label="Des points qui doublent : 1, 2, 4, 8, 16, sur une courbe qui monte de plus en plus vite">
+        <rect x="4" y="4" width="192" height="162" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="22" y1="146" x2="186" y2="146" stroke="var(--ink)" stroke-width="2"/>
+        <line x1="22" y1="146" x2="22" y2="16" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M22 142 C 90 140, 140 120, 176 24" fill="none" stroke="var(--acc)" stroke-width="3"/>
+        <line x1="22" y1="138" x2="182" y2="98" stroke="var(--two)" stroke-width="2.5" stroke-dasharray="6 4"/>
+        <circle cx="40" cy="141" r="5" fill="var(--acc)"/><circle cx="76" cy="138" r="5" fill="var(--acc)"/><circle cx="112" cy="131" r="5" fill="var(--acc)"/><circle cx="146" cy="110" r="5" fill="var(--acc)"/><circle cx="174" cy="32" r="5" fill="var(--acc)"/>
+        <text x="40" y="128" font-size="13" text-anchor="middle">1</text><text x="76" y="125" font-size="13" text-anchor="middle">2</text><text x="112" y="118" font-size="13" text-anchor="middle">4</text><text x="140" y="96" font-size="13" text-anchor="middle">8</text><text x="156" y="34" font-size="13" text-anchor="end" style="font-weight:600">16</text>
+        <text x="30" y="30" font-size="15" style="fill:var(--acc-ink);font-weight:600">× 2</text>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 280px">
+        <span class="eyebrow">Tutoriel de maths · avant-goût du secondaire II</span>
+        <h1>Doubler, doubler encore… et compter les doublements</h1>
+      </div>
+    </div>
+    <p class="lead">Une rumeur qui se répand, une feuille qu'on plie, de l'argent qui rapporte, du café qui s'élimine : tout ça <strong>se multiplie</strong> au lieu de s'additionner. C'est le monde de l'<strong>exponentielle</strong>. Et pour répondre à la question « combien de fois ? », on a inventé son contraire : le <strong>logarithme</strong>.</p>
+    <p class="soft">Ici, pas besoin de tout démontrer : tu vas surtout jouer avec des curseurs, regarder des courbes et compter. Les calculs sont faits par la page.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Linéaire ou exponentiel ?</span>
+    <h2>Deux rumeurs dans l'école</h2>
+    <p>Lundi matin (jour 0), une seule personne connaît un secret. Deux scénarios :</p>
+    <div class="cards">
+      <div class="box"><span class="tag two">Rumeur A · + 10</span><span>Chaque jour, <strong>10 nouvelles personnes</strong> apprennent le secret. Après n jours : 1 + 10 × n. On <strong>ajoute</strong> toujours la même quantité : c'est une croissance <strong>linéaire</strong>, comme dans le tutoriel sur <a class="tlink" href="les-fonctions-affines.html">les fonctions affines</a>.</span></div>
+      <div class="box"><span class="tag acc">Rumeur B · × 2</span><span>Chaque jour, chaque personne qui connaît le secret le raconte à <strong>une</strong> nouvelle personne : le nombre <strong>double</strong>. Après n jours : 2<sup>n</sup>. On <strong>multiplie</strong> toujours par le même nombre : c'est une croissance <strong>exponentielle</strong>.</span></div>
+    </div>
+    <div class="box">
+      <div class="graph"><svg id="rumSvg" viewBox="0 0 400 300" role="img" aria-label="Nombre de personnes au courant, rumeur A en orange et rumeur B en violet, en fonction du jour"></svg></div>
+      <div class="param">
+        <label for="rumD">Jour : <span class="mono" id="rumDOut">3</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="rumD" data-d="-1" aria-label="Un jour de moins">−</button><input id="rumD" type="range" min="0" max="14" step="1" value="3"><button type="button" class="pm" data-for="rumD" data-d="1" aria-label="Un jour de plus">+</button></div>
+      </div>
+      <div class="readout" id="rumOut" aria-live="polite"></div>
+      <div class="verdict" id="rumVerdict" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Ce qu'il faut retenir</span>
+      <span>Au début, l'exponentielle est <strong>lente</strong> : la rumeur B est en retard pendant presque une semaine. Puis elle double, double, double… et plus rien ne la rattrape. Dans la vraie vie, elle finit quand même par ralentir : une école n'a pas une infinité d'élèves !</span>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · Doubler encore et encore</span>
+    <h2>Une feuille pliée jusqu'à la Lune</h2>
+    <p>Une feuille de papier mesure environ <strong>0,1 mm</strong> d'épaisseur. Plie-la en deux : 2 épaisseurs, 0,2 mm. Encore : 4 épaisseurs, 0,4 mm. Chaque pliage <strong>double</strong> l'épaisseur. Après n pliages : 0,1 mm × 2<sup>n</sup>.</p>
+    <p class="soft">En vrai, une feuille ordinaire devient impossible à plier après quelques pliages seulement (on parle souvent de 7 ou 8). C'est donc une expérience <strong>dans la tête</strong>.</p>
+    <div class="box">
+      <div class="param">
+        <label for="fold">Nombre de pliages : <span class="mono" id="foldOut">10</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="fold" data-d="-1" aria-label="Un pliage de moins">−</button><input id="fold" type="range" min="0" max="51" step="1" value="10"><button type="button" class="pm" data-for="fold" data-d="1" aria-label="Un pliage de plus">+</button></div>
+      </div>
+      <div class="readout" id="foldRead" aria-live="polite"></div>
+      <div class="graph rule"><svg id="foldSvg" viewBox="0 0 400 106" role="img" aria-label="Règle spéciale où chaque graduation vaut 1 000 fois la précédente, avec l'épaisseur de la pile"></svg></div>
+      <p class="soft" style="font-size:.92rem">Points : les objets du tableau (en vert, ceux qui sont déjà dépassés). Sur cette règle, chaque grande graduation vaut 1 000 fois la précédente. C'est une <strong>échelle logarithmique</strong> : tu la retrouveras à l'étape 7.</p>
+      <div class="scroll"><table class="tb" id="foldTable" aria-label="Pliages nécessaires pour dépasser chaque hauteur"></table></div>
+    </div>
+    <div class="note two">
+      <span class="note-title">L'échiquier et les grains de riz</span>
+      <span id="chessTxt">Une vieille légende : on pose 1 grain sur la première case d'un échiquier, 2 sur la deuxième, 4 sur la troisième, et on double à chaque case. Sur les 64 cases, il faudrait 2<sup>64</sup> − 1 grains. Un nombre géant, comme ceux du tutoriel sur <a class="tlink" href="les-grands-nombres-et-l-infini.html">les grands nombres et l'infini</a>.</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · La fonction exponentielle</span>
+    <h2>f(x) = c × a<sup>x</sup></h2>
+    <p>Une fonction exponentielle part d'une <strong>valeur de départ c</strong> et la multiplie par le même nombre <strong>a</strong> (la base) chaque fois que x augmente de 1. Les règles des puissances (a<sup>0</sup> = 1, a<sup>−1</sup> = 1/a…) sont dans le tutoriel sur <a class="tlink" href="les-regles-de-calcul-des-puissances.html">les règles de calcul des puissances</a> : ici, on regarde surtout la <strong>forme</strong> de la courbe.</p>
+    <div class="box">
+      <div class="graph"><svg id="expSvg" viewBox="0 0 400 300" role="img" aria-label="Courbe de c fois a puissance x"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="expA">Base a = <span class="mono" id="expAOut">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="expA" data-d="-0.1" aria-label="Base plus petite">−</button><input id="expA" type="range" min="0.5" max="3" step="0.1" value="2"><button type="button" class="pm" data-for="expA" data-d="0.1" aria-label="Base plus grande">+</button></div>
+        </div>
+        <div class="param">
+          <label for="expC">Valeur de départ c = <span class="mono" id="expCOut">1</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="expC" data-d="-0.5" aria-label="Valeur de départ plus petite">−</button><input id="expC" type="range" min="0.5" max="5" step="0.5" value="1"><button type="button" class="pm" data-for="expC" data-d="0.5" aria-label="Valeur de départ plus grande">+</button></div>
+        </div>
+      </div>
+      <div class="btns" role="group" aria-label="Bases toutes prêtes">
+        <button type="button" class="expP" data-a="2">a = 2</button>
+        <button type="button" class="expP" data-a="1">a = 1</button>
+        <button type="button" class="expP" data-a="0.5">a = 0,5</button>
+      </div>
+      <div class="scroll"><table class="tb" id="expTable" aria-label="Valeurs de la fonction"></table></div>
+      <div class="verdict" id="expVerdict" aria-live="polite"></div>
+    </div>
+    <div class="cards">
+      <div class="box"><span class="tag acc">x = 0</span><strong>f(0) = c</strong><span class="soft">Car a<sup>0</sup> = 1. La courbe coupe l'axe vertical à la valeur de départ.</span></div>
+      <div class="box"><span class="tag acc">x négatif</span><strong>On divise par a</strong><span class="soft">Reculer de 1, c'est diviser par a : 2<sup>−1</sup> = 1/2, 2<sup>−2</sup> = 1/4. La courbe s'approche de 0 sans jamais le toucher.</span></div>
+      <div class="box"><span class="tag two">Toujours positive</span><strong>a<sup>x</sup> &gt; 0</strong><span class="soft">Pour a &gt; 0, a<sup>x</sup> n'est jamais nul ni négatif. Retiens-le pour l'étape 6.</span></div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · Croissance en pourcentage</span>
+    <h2>+ 5 % par an, c'est × 1,05</h2>
+    <p>Augmenter de 5 %, c'est garder 100 % et ajouter 5 % : on multiplie par <strong>1,05</strong>. Si ça recommence chaque année, on multiplie par 1,05, puis encore par 1,05… : c'est une exponentielle de base 1,05. C'est le principe des <strong>intérêts composés</strong>, que le tutoriel sur <a class="tlink" href="les-suites.html">les suites</a> raconte plus en détail.</p>
+    <p class="soft">Exemple inventé : tu places 1 000 CHF sur un compte qui rapporte un taux fixe chaque année (les vrais taux varient et sont souvent bien plus bas).</p>
+    <div class="box">
+      <div class="graph"><svg id="pctSvg" viewBox="0 0 400 300" role="img" aria-label="Montant sur le compte en fonction des années, avec et sans intérêts composés"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="pctT">Taux : <span class="mono" id="pctTOut">5</span> % par an</label>
+          <div class="srow"><button type="button" class="pm" data-for="pctT" data-d="-0.5" aria-label="Taux plus bas">−</button><input id="pctT" type="range" min="1" max="15" step="0.5" value="5"><button type="button" class="pm" data-for="pctT" data-d="0.5" aria-label="Taux plus haut">+</button></div>
+        </div>
+        <div class="param">
+          <label for="pctY">Durée : <span class="mono" id="pctYOut">20</span> ans</label>
+          <div class="srow"><button type="button" class="pm" data-for="pctY" data-d="-1" aria-label="Une année de moins">−</button><input id="pctY" type="range" min="1" max="50" step="1" value="20"><button type="button" class="pm" data-for="pctY" data-d="1" aria-label="Une année de plus">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="pctOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">La « règle de 70 »</span>
+      <span>Pour savoir en combien d'années une somme <strong>double</strong> avec un taux de t % par an, on calcule environ <strong>70 ÷ t</strong>. À 5 % : 70 ÷ 5 = 14 ans. Le tableau compare avec la valeur exacte, que tu sauras calculer à l'étape 11.</span>
+    </div>
+    <div class="scroll"><table class="tb" id="r70Table" aria-label="Règle de 70 et temps de doublement exact"></table></div>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · La décroissance</span>
+    <h2>La demi-vie : diviser par 2, encore et encore</h2>
+    <p>Quand on multiplie par un nombre entre 0 et 1, la quantité <strong>diminue</strong>. La <strong>demi-vie</strong>, c'est la durée au bout de laquelle il ne reste que la <strong>moitié</strong>. Après 2 demi-vies, il reste la moitié de la moitié, 1/4. Après 3 demi-vies, 1/8…</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">La caféine</span><span>Chez un adulte en bonne santé, la moitié de la caféine d'un café est éliminée en <strong>environ 5 heures</strong>. Ça varie beaucoup selon les personnes (souvent entre 3 et 7 heures).</span></div>
+      <div class="box"><span class="tag two">Le carbone 14</span><span>Les êtres vivants contiennent un peu de carbone 14. Après leur mort, il disparaît lentement : la moitié en <strong>environ 5 700 ans</strong> (on lit souvent 5 730 ans). En mesurant ce qui reste, on <strong>date</strong> des os, du bois, des tissus.</span></div>
+    </div>
+    <div class="box">
+      <div class="btns" role="group" aria-label="Choix de l'exemple">
+        <button type="button" id="hlCaf">Caféine</button>
+        <button type="button" id="hlC14">Carbone 14</button>
+      </div>
+      <div class="graph rule"><svg id="hlSvg" viewBox="0 0 400 236" role="img" aria-label="Cent points dont une partie a disparu, et la courbe de ce qui reste"></svg></div>
+      <div class="param">
+        <label for="hlT">Temps écoulé : <span class="mono" id="hlTOut">0</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="hlT" data-d="-1" aria-label="Moins de temps">−</button><input id="hlT" type="range" min="0" max="30" step="1" value="5"><button type="button" class="pm" data-for="hlT" data-d="1" aria-label="Plus de temps">+</button></div>
+      </div>
+      <div class="readout" id="hlOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Sur la courbe, les lignes verticales marquent 1, 2, 3… demi-vies. Chaque molécule ou chaque atome disparaît « au hasard » : on ne sait pas lequel s'en ira, mais on sait très bien <strong>combien</strong> en moyenne. Les points qui s'effacent le montrent.</p>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · Le logarithme</span>
+    <h2>Le logarithme répond à « combien de fois ? »</h2>
+    <p>L'exponentielle répond à : « je double 3 fois, j'arrive à combien ? » Réponse : 2<sup>3</sup> = 8. Le <strong>logarithme</strong> pose la question à l'envers : « combien de fois faut-il doubler pour arriver à 8 ? » Réponse : 3. On écrit <strong>log<sub>2</sub>(8) = 3</strong>.</p>
+    <div class="box"><p class="formula">log<sub>a</sub>(y) = x &nbsp;veut dire&nbsp; a<sup>x</sup> = y</p><p class="soft">Le logarithme en base a, c'est l'<strong>exposant</strong> qu'il faut mettre sur a pour obtenir y. Exemples : log<sub>2</sub>(8) = 3 car 2<sup>3</sup> = 8 ; log<sub>10</sub>(1 000) = 3 car 10<sup>3</sup> = 1 000 ; log<sub>5</sub>(1) = 0 car 5<sup>0</sup> = 1.</p></div>
+    <div class="box">
+      <h3>Compte les multiplications</h3>
+      <p class="soft">Choisis une base et une cible, puis avance avec « Suivant » : la page multiplie et compte.</p>
+      <div class="btns" id="lgBase" role="group" aria-label="Choix de la base"></div>
+      <div class="btns" id="lgTarget" role="group" aria-label="Choix de la cible"></div>
+      <div class="btns"><span class="score" id="lgPos"></span></div>
+      <div class="stage" id="lgVis" aria-live="polite"></div>
+      <div class="fbk info say" id="lgSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="lgPrev">← Précédent</button><button type="button" id="lgNext" class="main">Suivant →</button><button type="button" id="lgReset">Recommencer</button></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Et quand ça ne tombe pas juste ?</span>
+      <span>Pour arriver à 100 en doublant : 2<sup>6</sup> = 64, c'est trop peu ; 2<sup>7</sup> = 128, c'est trop. Donc log<sub>2</sub>(100) est entre 6 et 7. La calculatrice donne <strong>log<sub>2</sub>(100) ≈ 6,64</strong> : il faut « 6 doublements et un bout ». Les exposants à virgule existent, et la courbe de l'étape 3 passe bien entre les points entiers.</span>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · Le logarithme décimal</span>
+    <h2>Compter les zéros et les ordres de grandeur</h2>
+    <p>En base 10, on écrit souvent simplement <strong>log</strong> (sans le petit 10). log(10) = 1, log(100) = 2, log(1 000 000) = 6 : pour une puissance de 10, le log compte les zéros. Pour un nombre entier qui a k chiffres, log est entre k − 1 et k. Par exemple, 350 a 3 chiffres, et log(350) ≈ 2,54.</p>
+    <p>Sur une <strong>échelle logarithmique</strong>, on ne place pas les nombres à leur valeur, mais à leur log : chaque pas vers la droite <strong>multiplie</strong> par 10. Touche les boutons pour comparer.</p>
+    <div class="box">
+      <div class="btns" role="group" aria-label="Type d'échelle">
+        <button type="button" id="axLin">Échelle normale</button>
+        <button type="button" id="axLog">Échelle logarithmique</button>
+      </div>
+      <div class="graph rule"><svg id="axSvg" viewBox="0 0 400 104" role="img" aria-label="Les nombres 1, 10, 100, jusqu'à un million placés sur une échelle"></svg></div>
+      <div class="param">
+        <label for="axE">Un nombre à placer : <span class="mono" id="axEOut">350</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="axE" data-d="-0.05" aria-label="Nombre plus petit">−</button><input id="axE" type="range" min="0" max="6" step="0.05" value="2.55"><button type="button" class="pm" data-for="axE" data-d="0.05" aria-label="Nombre plus grand">+</button></div>
+      </div>
+      <div class="readout" id="axOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · Les règles du logarithme</span>
+    <h2>Multiplier devient additionner</h2>
+    <p>Comme le logarithme compte des exposants, il hérite des règles des puissances. La plus importante : 10<sup>2</sup> × 10<sup>3</sup> = 10<sup>5</sup>, on <strong>additionne</strong> les exposants. Donc le log d'un produit est la somme des logs.</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Produit</span><strong>log(a × b) = log a + log b</strong><span class="soft">log(100 × 1 000) = 2 + 3 = 5.</span></div>
+      <div class="box"><span class="tag acc">Quotient</span><strong>log(a ÷ b) = log a − log b</strong><span class="soft">log(1 000 ÷ 10) = 3 − 1 = 2.</span></div>
+      <div class="box"><span class="tag acc">Puissance</span><strong>log(a<sup>n</sup>) = n × log a</strong><span class="soft">log(1 000<sup>2</sup>) = 2 × 3 = 6.</span></div>
+    </div>
+    <p>Pendant plus de 300 ans, ces règles ont servi à calculer plus vite : une addition est bien plus facile qu'une multiplication. La <strong>règle à calcul</strong> fait exactement ça. Ses graduations sont placées à la distance log(nombre). Glisser la réglette du haut, c'est <strong>ajouter deux longueurs</strong>, donc multiplier deux nombres !</p>
+    <div class="box">
+      <h3>Une règle à calcul</h3>
+      <div class="graph rule"><svg id="srSvg" viewBox="0 0 400 165" role="img" aria-label="Règle à calcul : réglette du haut qui glisse au-dessus de la règle fixe du bas"></svg></div>
+      <div class="params">
+        <div class="param">
+          <label for="srA">Premier nombre a = <span class="mono" id="srAOut">2</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="srA" data-d="-0.1" aria-label="a plus petit">−</button><input id="srA" type="range" min="1" max="9.9" step="0.1" value="2"><button type="button" class="pm" data-for="srA" data-d="0.1" aria-label="a plus grand">+</button></div>
+        </div>
+        <div class="param">
+          <label for="srB">Deuxième nombre b = <span class="mono" id="srBOut">3</span></label>
+          <div class="srow"><button type="button" class="pm" data-for="srB" data-d="-0.1" aria-label="b plus petit">−</button><input id="srB" type="range" min="1" max="9.9" step="0.1" value="3"><button type="button" class="pm" data-for="srB" data-d="0.1" aria-label="b plus grand">+</button></div>
+        </div>
+      </div>
+      <div class="readout" id="srOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">En violet, la réglette qui glisse ; en noir, la règle fixe ; en rouge, le curseur. Mode d'emploi : on place le « 1 » de la réglette (en haut) sur a (en bas). Sous le b de la réglette, on lit a × b sur la règle du bas. Si le résultat dépasse 10, on utilise le « 10 » de la réglette et on multiplie la lecture par 10.</p>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Les échelles logarithmiques dans la vie</span>
+    <h2>Décibels, séismes, pH, étoiles</h2>
+    <p>Quand les valeurs vont du minuscule au gigantesque, on les range sur une échelle logarithmique. Un pas de plus sur l'échelle, c'est une <strong>multiplication</strong>, pas une addition.</p>
+    <div class="cards">
+      <div class="box"><span class="tag acc">Le son</span><strong>Décibels (dB)</strong><span class="soft">+ 10 dB, c'est une intensité sonore × 10. + 3 dB, c'est environ × 2. Plus de détails dans le tutoriel sur <a class="tlink" href="le-son.html">le son</a>.</span></div>
+      <div class="box"><span class="tag acc">Les séismes</span><strong>Magnitude</strong><span class="soft">+ 1 de magnitude, c'est une amplitude des ondes × 10 sur le sismographe, et une énergie libérée environ × 32.</span></div>
+      <div class="box"><span class="tag acc">La chimie</span><strong>pH</strong><span class="soft">pH = − log de la concentration en ions H<sup>+</sup>. Un pH plus petit de 1 veut dire 10 fois plus d'ions H<sup>+</sup> (plus acide). Voir le tutoriel sur <a class="tlink" href="les-acides-et-les-bases.html">les acides et les bases</a>.</span></div>
+      <div class="box"><span class="tag acc">Les étoiles</span><strong>Magnitude apparente</strong><span class="soft">Une étoile de magnitude 1 est environ 100 fois plus brillante qu'une de magnitude 6. Attention : ici, plus le nombre est petit, plus l'étoile brille.</span></div>
+    </div>
+    <div class="box">
+      <h3>Combien de fois plus ?</h3>
+      <div class="btns"><span class="score" id="lvScore">Question 1 / 12</span><span class="step-n" id="lvPos"></span></div>
+      <div class="card-big" id="lvCard" aria-live="polite"></div>
+      <div class="btns choice" id="lvBtns" role="group" aria-label="Ta réponse"></div>
+      <div class="fbk" id="lvOut" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="lvPrev">← Précédent</button><button type="button" id="lvNext">Suivant →</button><button type="button" id="lvReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · ln et le nombre e (aperçu)</span>
+    <h2>Deux courbes en miroir</h2>
+    <p>En sciences, une base revient partout : le nombre <strong>e ≈ 2,718</strong>. Son histoire est racontée dans le tutoriel sur <a class="tlink" href="le-nombre-e.html">le nombre e</a>. La fonction <strong>e<sup>x</sup></strong> s'appelle « la » fonction exponentielle, et son logarithme, le <strong>logarithme naturel</strong>, s'écrit <strong>ln</strong>. Par exemple, ln(e) = 1 et ln(1) = 0.</p>
+    <p>Comme e<sup>x</sup> et ln font des chemins inverses, leurs courbes sont <strong>symétriques</strong> par rapport à la droite y = x, comme dans un miroir. Le point (x ; e<sup>x</sup>) a son reflet au point (e<sup>x</sup> ; x).</p>
+    <div class="box">
+      <div class="btns" role="group" aria-label="Courbes à afficher">
+        <button type="button" class="eTg" data-k="exp">y = e<sup>x</sup></button>
+        <button type="button" class="eTg" data-k="ln">y = ln x</button>
+        <button type="button" class="eTg" data-k="id">y = x (miroir)</button>
+      </div>
+      <div class="graph sq"><svg id="eSvg" viewBox="0 0 400 400" role="img" aria-label="Courbes de e puissance x et de ln x, symétriques par rapport à la droite y = x"></svg></div>
+      <div class="param">
+        <label for="eT">x = <span class="mono" id="eTOut">1</span></label>
+        <div class="srow"><button type="button" class="pm" data-for="eT" data-d="-0.1" aria-label="x plus petit">−</button><input id="eT" type="range" min="-2" max="1.6" step="0.1" value="1"><button type="button" class="pm" data-for="eT" data-d="0.1" aria-label="x plus grand">+</button></div>
+      </div>
+      <div class="readout" id="eOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">La courbe de ln n'existe qu'à droite de 0 : ln x n'a de sens que pour x &gt; 0, car e<sup>x</sup> est toujours positif.</p>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Résoudre « quand ? »</span>
+    <h2>Trouver l'exposant avec un logarithme</h2>
+    <p>« Combien de doublements pour arriver à 100 ? » On cherche x tel que 2<sup>x</sup> = 100. On prend le log des deux côtés : log(2<sup>x</sup>) = log(100), donc x × log 2 = 2, et <strong>x = log 100 ÷ log 2 ≈ 6,64</strong>. La règle « log(a<sup>n</sup>) = n × log a » fait descendre l'exposant !</p>
+    <div class="box">
+      <h3>Trois problèmes, pas à pas</h3>
+      <div class="btns" id="qdBtns" role="group" aria-label="Choisir un problème"></div>
+      <div class="btns"><span class="score" id="qdPos"></span></div>
+      <div class="stage" id="qdVis" aria-live="polite"></div>
+      <div class="fbk info say" id="qdSay" aria-live="polite"></div>
+      <div class="btns"><button type="button" id="qdPrev">← Précédent</button><button type="button" id="qdNext" class="main">Suivant →</button><button type="button" id="qdReset">Recommencer</button></div>
+    </div>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · Un peu d'histoire</span>
+    <h2>Des tables de logarithmes aux calculatrices</h2>
+    <ol class="timeline">
+      <li><span class="when">1614</span><div class="what"><strong>John Napier invente les logarithmes</strong><span>L'Écossais publie un livre en latin (<em>Mirifici Logarithmorum Canonis Descriptio</em>) avec des tables qui transforment les multiplications en additions. Les astronomes, qui font des calculs énormes, sont ravis.</span></div></li>
+      <li><span class="when">1617</span><div class="what"><strong>Henry Briggs passe en base 10</strong><span>L'Anglais Henry Briggs, qui a rendu visite à Napier, publie des logarithmes en base 10 pour les nombres de 1 à 1 000. En 1624, son <em>Arithmetica Logarithmica</em> en donne pour 30 000 nombres, avec 14 décimales, calculées à la main.</span></div></li>
+      <li><span class="when">1620</span><div class="what"><strong>Jost Bürgi, un Suisse</strong><span>Né à Lichtensteig, dans le Toggenburg, cet horloger et astronome avait construit des tables semblables de son côté. Il les publie à Prague en 1620, après Napier.</span></div></li>
+      <li><span class="when">vers 1620–1630</span><div class="what"><strong>La règle à calcul</strong><span>Edmund Gunter dessine une échelle logarithmique sur une règle (1620). Vers 1622, William Oughtred en fait glisser deux l'une contre l'autre : la règle à calcul est née.</span></div></li>
+      <li><span class="when">XVIII<sup>e</sup> siècle</span><div class="what"><strong>e et ln</strong><span>Leonhard Euler, le grand mathématicien bâlois, fait de e<sup>x</sup> et du logarithme naturel des outils centraux des mathématiques.</span></div></li>
+      <li><span class="when">années 1970</span><div class="what"><strong>La fin d'une époque</strong><span>La première calculatrice scientifique de poche (1972) coûte très cher. Vers le milieu des années 1970, les prix baissent fortement, et la règle à calcul disparaît des écoles et des bureaux en quelques années.</span></div></li>
+    </ol>
+  </section>
+
+  <section>
+    <span class="eyebrow">Les idées reçues</span>
+    <h2>Attention aux pièges</h2>
+    <div class="box">
+      <ul class="errs">
+        <li><span class="bad">« Exponentiel, ça veut dire très rapide dès le début. »</span><span class="good">Au début, une exponentielle peut être lente.</span><span class="soft">À l'étape 1, la rumeur « × 2 » est derrière la rumeur « + 10 » pendant 5 jours. Ce qui caractérise l'exponentielle, c'est qu'elle <strong>multiplie</strong> par le même nombre à chaque pas : à la fin, elle dépasse toujours une croissance linéaire.</span></li>
+        <li><span class="bad">« Un séisme de magnitude 6 est deux fois plus fort qu'un séisme de magnitude 3. »</span><span class="good">3 magnitudes de plus : amplitude × 1 000, énergie environ × 32 000.</span><span class="soft">L'échelle est logarithmique : chaque + 1 multiplie l'amplitude par 10 (10 × 10 × 10 = 1 000) et l'énergie par environ 32 (32 × 32 × 32 ≈ 32 768).</span></li>
+        <li><span class="bad">« On peut calculer le logarithme d'un nombre négatif. »</span><span class="good">Le logarithme d'un nombre négatif (ou de 0) n'existe pas.</span><span class="soft">log(y) est l'exposant x tel que 10<sup>x</sup> = y. Or 10<sup>x</sup> est toujours positif. Aucun x ne donne −5 ni 0. Les logs de nombres entre 0 et 1, eux, existent : ils sont négatifs (log 0,01 = −2).</span></li>
+        <li><span class="bad">« log(a + b) = log a + log b »</span><span class="good">log(a × b) = log a + log b</span><span class="soft">C'est le <strong>produit</strong> qui devient une somme. Contre-exemple : log(10 + 10) = log 20 ≈ 1,30, mais log 10 + log 10 = 2.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Le savais-tu ?</span>
+    <h2>Des logarithmes cachés partout</h2>
+    <div class="cards">
+      <div class="box"><span class="tag two">2<sup>10</sup> ≈ 10<sup>3</sup></span><span>2<sup>10</sup> = 1 024, presque 1 000. Donc 10 doublements, c'est environ × 1 000, et 20 doublements, environ × 1 000 000. Pratique pour estimer de tête !</span></div>
+      <div class="box"><span class="tag two">L'échiquier</span><span>Les 2<sup>64</sup> − 1 grains de la légende pèseraient plus de mille milliards de tonnes : plus de 1 000 fois la récolte de blé mondiale d'une année.</span></div>
+      <div class="box"><span class="tag acc">Les étoiles</span><span>Au XIX<sup>e</sup> siècle, l'astronome Norman Pogson a fixé la règle : 5 magnitudes d'écart = 100 fois plus de lumière. Une magnitude vaut donc un facteur d'environ 2,5.</span></div>
+      <div class="box"><span class="tag acc">Le pH</span><span>Le chimiste danois Søren Sørensen a inventé le pH en 1909, en travaillant dans le laboratoire d'une brasserie à Copenhague.</span></div>
+      <div class="box"><span class="tag ok">Ton oreille</span><span>On utilise les décibels parce que notre oreille perçoit une énorme plage d'intensités : un son très fort peut être des milliards de fois plus intense qu'un son à peine audible.</span></div>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">Quiz</span>
+    <h2>Huit questions pour t'entraîner</h2>
+    <p>Choisis ta réponse, puis vérifie.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Recommencer</button>
+    </div>
+  </section>
+
+  <section>
+    <span class="eyebrow">À toi de jouer</span>
+    <h2>Six exercices</h2>
+    <p>Fais chaque exercice sur une feuille (calculatrice autorisée pour les deux derniers), puis ouvre la correction.</p>
+    <div class="exos">
+      <details>
+        <summary>Linéaire ou exponentiel ?<span class="q">Pour chaque suite, dis si elle est linéaire ou exponentielle : a) 3, 6, 9, 12… &nbsp; b) 3, 6, 12, 24… &nbsp; c) 800, 400, 200, 100…</span></summary>
+        <div>
+          <span>a) On <strong>ajoute</strong> 3 à chaque fois : <strong>linéaire</strong>.</span>
+          <span>b) On <strong>multiplie</strong> par 2 : <strong>exponentielle</strong> (croissante).</span>
+          <span>c) On multiplie par 0,5 : <strong>exponentielle</strong> (décroissante), avec une « demi-vie » d'un pas.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Sans calculatrice<span class="q">Calcule : a) log<sub>2</sub>(64) &nbsp; b) log<sub>3</sub>(81) &nbsp; c) log(0,01) &nbsp; d) log<sub>5</sub>(1)</span></summary>
+        <div>
+          <span>a) 2<sup>6</sup> = 64, donc <strong>6</strong>.</span>
+          <span>b) 3<sup>4</sup> = 81, donc <strong>4</strong>.</span>
+          <span>c) 10<sup>−2</sup> = 0,01, donc <strong>−2</strong>.</span>
+          <span>d) 5<sup>0</sup> = 1, donc <strong>0</strong>.</span>
+        </div>
+      </details>
+      <details>
+        <summary>La pile de papier<span class="q">Une feuille fait 0,1 mm. Combien de pliages faut-il (en théorie) pour dépasser 1 m d'épaisseur ?</span></summary>
+        <div>
+          <span>1 m = 1 000 mm, donc il faut 2<sup>n</sup> ≥ 10 000 épaisseurs.</span>
+          <span>2<sup>13</sup> = 8 192 (trop peu) et 2<sup>14</sup> = 16 384 : il faut <strong>14 pliages</strong>, pour une pile d'environ 1,64 m.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Le café du matin<span class="q">À 8 h, tu bois un café qui contient environ 100 mg de caféine. Avec une demi-vie de 5 h, combien en reste-t-il à 18 h ?</span></summary>
+        <div>
+          <span>De 8 h à 18 h : 10 h = 2 demi-vies.</span>
+          <span>100 → 50 → <strong>25 mg</strong> environ (le quart). Avec une demi-vie de 5 h, c'est une estimation : chez certaines personnes, il en reste plus ou moins.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Doubler son épargne<span class="q">2 000 CHF sont placés à 3 % par an (intérêts composés). En combien d'années la somme double-t-elle ? Compare la règle de 70 et le calcul avec les logarithmes.</span></summary>
+        <div>
+          <span>Règle de 70 : 70 ÷ 3 ≈ <strong>23,3 ans</strong>.</span>
+          <span>Calcul exact : 1,03<sup>x</sup> = 2, donc x = log 2 ÷ log 1,03 ≈ <strong>23,4 ans</strong>. La règle est très proche.</span>
+          <span>La somme de départ ne compte pas : 2 000 CHF ou 50 CHF doublent dans le même temps.</span>
+        </div>
+      </details>
+      <details>
+        <summary>Citron ou eau ?<span class="q">Le jus de citron a un pH d'environ 2, l'eau pure un pH de 7. Combien de fois plus d'ions H<sup>+</sup> y a-t-il dans le jus de citron ?</span></summary>
+        <div>
+          <span>Différence de pH : 7 − 2 = 5. Chaque unité, c'est × 10.</span>
+          <span>10<sup>5</sup> = <strong>100 000 fois plus</strong> d'ions H<sup>+</sup> dans le jus de citron.</span>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · Doubler, doubler encore… et compter les doublements</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <div class="scroll">
+        <table class="tb" aria-label="Exponentielle et logarithme : la même phrase dans les deux sens">
+          <thead><tr><th>Exponentielle a<sup>x</sup> = y</th><th>Logarithme log<sub>a</sub>(y) = x</th></tr></thead>
+          <tbody>
+            <tr><td>2<sup>3</sup> = 8</td><td>log<sub>2</sub>(8) = 3</td></tr>
+            <tr><td>10<sup>3</sup> = 1 000</td><td>log(1 000) = 3</td></tr>
+            <tr><td>10<sup>−2</sup> = 0,01</td><td>log(0,01) = −2</td></tr>
+            <tr><td>a<sup>0</sup> = 1</td><td>log<sub>a</sub>(1) = 0</td></tr>
+            <tr><td>e<sup>1</sup> = e</td><td>ln(e) = 1</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <span>• <strong>Linéaire</strong> : on ajoute toujours la même quantité. <strong>Exponentiel</strong> : on multiplie toujours par le même nombre. À la fin, l'exponentielle gagne toujours (si on multiplie par plus que 1).</span>
+      <span>• f(x) = c × a<sup>x</sup> : c est la valeur de départ ; a &gt; 1 donne une croissance, 0 &lt; a &lt; 1 une décroissance. + t % par an = × (1 + t/100). Temps de doublement ≈ 70 ÷ t.</span>
+      <span>• <strong>Demi-vie</strong> : durée pour qu'il ne reste que la moitié. Après n demi-vies, il reste (1/2)<sup>n</sup>.</span>
+      <span>• Le <strong>logarithme</strong> répond à « combien de fois faut-il multiplier par a ? ». Il n'existe que pour les nombres positifs.</span>
+      <span>• <strong>log(a × b) = log a + log b</strong> ; log(a<sup>n</sup>) = n × log a. Pour résoudre a<sup>x</sup> = y : x = log y ÷ log a.</span>
+      <span>• Échelles logarithmiques : + 10 dB = intensité × 10 ; magnitude + 1 = amplitude × 10 (énergie ≈ × 32) ; pH − 1 = 10 fois plus d'ions H<sup>+</sup>.</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="l-integrale.html"><span>← Précédent</span><strong>L&#x27;intégrale</strong></a><a class="next" href="les-nombres-complexes.html"><span>Suivant →</span><strong>Les nombres complexes</strong></a></div><div class="tnav-end"><a class="tnav-home" href="maths.html">⌂ Tous les tutoriels de maths</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · L'exponentielle et le logarithme<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 14 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+(function () {
+  /* Test hooks (window.__explog) :
+     nf(x, d?)                 -> nombre à la française (virgule, espace fine insécable U+202F pour les milliers, signe −)
+     sci(x, d?)                -> notation scientifique en HTML « m × 10<sup>e</sup> »
+     fmt(s), uni(s)            -> balisage « ^3 », « ^{−2} » et « _2 » -> HTML (<sup>, <sub>) ou caractères Unicode
+     rumA(n), rumB(n), crossDay() -> étape 1 : 1 + 10n, 2^n, premier jour où B dépasse A (6)
+     foldMM(n), foldsFor(mm), FOLDREF -> étape 2 : épaisseur en mm après n pliages (0,1 × 2^n), pliages nécessaires pour dépasser mm, objets de comparaison
+     chess()                   -> 2^64 − 1 en texte (BigInt)
+     expF(c, a, x)             -> étape 3 : c × a^x
+     money(t, n), simple(t, n), dblExact(t), r70(t) -> étape 4 : intérêts composés et simples sur 1 000 CHF, temps de doublement exact et règle de 70
+     HL, remain(T, t), dotOrder -> étape 5 : exemples de demi-vie, fraction restante (1/2)^(t/T), ordre de disparition des 100 points
+     logb(b, y), lgSteps(base, target) -> étape 6 : logarithme en base b, étapes du compteur de multiplications
+     digits(N)                 -> étape 7 : nombre de chiffres d’un entier
+     slide(a, b)               -> étape 8 : { p, read, times10 } lecture de la règle à calcul
+     levels, lvScore           -> étape 9 : cartes « combien de fois plus ? » (12)
+     QD, qdSteps(i)            -> étape 11 : trois problèmes pas à pas
+     quiz                      -> les 8 questions du quiz
+  */
+  var NS = 'http://www.w3.org/2000/svg', NB = ' ', MI = '−';
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ci(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+  function log10(x) { return Math.log(x) / Math.LN10; }
+
+  /* ---------- Nombres à la française ---------- */
+  function grp(s) { return s.length > 3 ? s.replace(/\B(?=(\d{3})+(?!\d))/g, NB) : s; }
+  function nf(x, d) {
+    x = Number(x); if (!isFinite(x)) return '—';
+    d = d == null ? 2 : d;
+    if (Math.abs(x) >= 1e15) return sci(x, 2);
+    var p = Math.pow(10, d), r = Math.round(x * p) / p;
+    if (Object.is(r, -0) || r === 0) r = 0;
+    var neg = r < 0, s = Math.abs(r).toFixed(d);
+    if (d > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var pr = s.split('.');
+    return (neg ? MI : '') + grp(pr[0]) + (pr[1] ? ',' + pr[1] : '');
+  }
+  function sciParts(x, d) {
+    var e = Math.floor(log10(Math.abs(x))), m = x / Math.pow(10, e), p = Math.pow(10, d == null ? 2 : d);
+    m = Math.round(m * p) / p; if (Math.abs(m) >= 10) { m /= 10; e++; }
+    return { m: m, e: e };
+  }
+  function sci(x, d) { if (!x) return '0'; var s = sciParts(x, d); return nf(s.m, d == null ? 2 : d) + ' × 10<sup>' + (s.e < 0 ? MI + (-s.e) : s.e) + '</sup>'; }
+  function bigN(x, d) { return Math.abs(x) >= 1e7 ? sci(x, 2) : nf(x, d); }
+
+  /* ---------- Exposants et indices : balisage « ^ » et « _ » ---------- */
+  var SUPU = { '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹', '−': '⁻', '-': '⁻', '+': '⁺', 'x': 'ˣ', 'n': 'ⁿ' };
+  var SUBU = { '0': '₀', '1': '₁', '2': '₂', '3': '₃', '4': '₄', '5': '₅', '6': '₆', '7': '₇', '8': '₈', '9': '₉', 'a': 'ₐ' };
+  function fmt(s) { return esc(s).replace(/\^\{([^}]*)\}/g, '<sup>$1</sup>').replace(/\^(−?\d+|[a-z+])/g, '<sup>$1</sup>').replace(/_(\d+|[a-z])/g, '<sub>$1</sub>'); }
+  function mapU(g, T) { return g.split('').map(function (ch) { return T[ch] || ch; }).join(''); }
+  function uni(s) { return String(s).replace(/\^\{([^}]*)\}/g, function (m, g) { return mapU(g, SUPU); }).replace(/\^(−?\d+|[a-z+])/g, function (m, g) { return mapU(g, SUPU); }).replace(/_(\d+|[a-z])/g, function (m, g) { return mapU(g, SUBU); }); }
+
+  /* ---------- Repère SVG (même style que les pages sur la dérivée et l’intégrale) ---------- */
+  var FS = 15;
+  function mk(parent, name, attrs, text) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; parent.appendChild(e); return e; }
+  function clear(svg) { while (svg.firstChild) svg.removeChild(svg.firstChild); }
+  function niceStep(span, n) { var raw = span / (n || 5), mag = Math.pow(10, Math.floor(log10(raw))), f = raw / mag; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag; }
+  function frame(svg, v) {
+    clear(svg);
+    var vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
+    var L = v.L != null ? v.L : 40, R = 12, T = v.yl ? 30 : 10, B = v.xl ? 50 : 30;
+    var pw = W - L - R, ph = H - T - B;
+    function X(x) { return L + (x - v.x0) / (v.x1 - v.x0) * pw; }
+    function Y(y) { return T + (v.y1 - y) / (v.y1 - v.y0) * ph; }
+    var cid = svg.id + '-clip';
+    var defs = mk(svg, 'defs', {}), cp = mk(defs, 'clipPath', { id: cid });
+    mk(cp, 'rect', { x: L, y: T, width: pw, height: ph });
+    mk(svg, 'rect', { x: L, y: T, width: pw, height: ph, fill: 'var(--card)', stroke: 'var(--line)' });
+    var i, sx = v.sx || 1, sy = v.sy || 1, lx = v.lx || sx, ly = v.ly || sy, fy = v.fy || function (y) { return nf(y, 2); };
+    for (i = Math.ceil(v.x0 / sx - 1e-9); i * sx <= v.x1 + 1e-9; i++) {
+      var gx = i * sx;
+      mk(svg, 'line', { x1: X(gx), y1: T, x2: X(gx), y2: T + ph, stroke: 'var(--line)', 'stroke-width': 1 });
+      if (Math.abs(gx / lx - Math.round(gx / lx)) < 1e-9) mk(svg, 'text', { x: X(gx), y: T + ph + 20, 'text-anchor': 'middle', 'font-size': FS }, nf(gx, 2));
+    }
+    for (i = Math.ceil(v.y0 / sy - 1e-9); i * sy <= v.y1 + 1e-9; i++) {
+      var gy = i * sy;
+      mk(svg, 'line', { x1: L, y1: Y(gy), x2: L + pw, y2: Y(gy), stroke: 'var(--line)', 'stroke-width': 1 });
+      if (Math.abs(gy / ly - Math.round(gy / ly)) < 1e-9) mk(svg, 'text', { x: L - 5, y: Y(gy) + 5, 'text-anchor': 'end', 'font-size': FS }, fy(gy));
+    }
+    if (v.y0 <= 0 && v.y1 >= 0) mk(svg, 'line', { x1: L, y1: Y(0), x2: L + pw, y2: Y(0), stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    if (v.x0 <= 0 && v.x1 >= 0) mk(svg, 'line', { x1: X(0), y1: T, x2: X(0), y2: T + ph, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    if (v.xl) mk(svg, 'text', { x: L + pw, y: H - 6, 'text-anchor': 'end', 'font-size': FS }, v.xl);
+    if (v.yl) mk(svg, 'text', { x: 4, y: 19, 'font-size': FS }, v.yl);
+    var g = mk(svg, 'g', { 'clip-path': 'url(#' + cid + ')' });
+    return { X: X, Y: Y, g: g, v: v, L: L, T: T, pw: pw, ph: ph };
+  }
+  function curvePath(fn, lo, hi, P, n) {
+    var d = '', k = n || 200, started = false;
+    for (var i = 0; i <= k; i++) {
+      var x = lo + (hi - lo) * i / k, y = fn(x);
+      if (!isFinite(y)) { started = false; continue; }
+      y = clamp(y, P.v.y0 - 10 * (P.v.y1 - P.v.y0), P.v.y1 + 10 * (P.v.y1 - P.v.y0));
+      d += (started ? 'L' : 'M') + P.X(x).toFixed(2) + ' ' + P.Y(y).toFixed(2) + ' '; started = true;
+    }
+    return d;
+  }
+  function dot(P, x, y, color, r) { return mk(P.g, 'circle', { cx: P.X(x), cy: P.Y(y), r: r || 6, fill: color, stroke: 'var(--card)', 'stroke-width': 2 }); }
+  function setRange(inp, x) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    x = clamp(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(Math.round(x * 1e6) / 1e6);
+    inp.dispatchEvent(new Event('input'));
+  }
+  /* Boutons − et + à côté des curseurs */
+  Array.prototype.forEach.call(document.querySelectorAll('.pm'), function (b) {
+    b.addEventListener('click', function () { var inp = $(b.getAttribute('data-for')); setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d'))); });
+  });
+
+  /* ---------- Étape 1 : deux rumeurs ---------- */
+  function rumA(n) { return 1 + 10 * n; }
+  function rumB(n) { return Math.pow(2, n); }
+  function crossDay() { for (var n = 1; n < 100; n++) if (rumB(n) > rumA(n)) return n; return null; }
+  var CROSS = crossDay(), rumD = $('rumD');
+  function drawRum() {
+    var d = Number(rumD.value), a = rumA(d), b = rumB(d);
+    $('rumDOut').textContent = d;
+    var top = Math.max(a, b, 40) * 1.12, sy = niceStep(top, 5);
+    var P = frame($('rumSvg'), { x0: 0, x1: 14, y0: 0, y1: top, sx: 1, lx: 2, sy: sy, L: 62, xl: 'jour', yl: 'personnes au courant' });
+    function poly(fn, color) {
+      var pts = [];
+      for (var n = 0; n <= d; n++) pts.push(P.X(n).toFixed(1) + ',' + P.Y(fn(n)).toFixed(1));
+      if (pts.length > 1) mk(P.g, 'polyline', { points: pts.join(' '), fill: 'none', stroke: color, 'stroke-width': 3, 'stroke-linejoin': 'round' });
+      for (n = 0; n <= d; n++) dot(P, n, fn(n), color, n === d ? 7 : 4.5);
+    }
+    if (d >= CROSS) mk(P.g, 'line', { x1: P.X(CROSS), y1: P.T, x2: P.X(CROSS), y2: P.T + P.ph, stroke: 'var(--ink-soft)', 'stroke-width': 1.5, 'stroke-dasharray': '5 4' });
+    poly(rumA, 'var(--two)'); poly(rumB, 'var(--acc)');
+    var lines = ['<span class="c-two">Rumeur A (+ 10) : 1 + 10 × ' + d + ' = ' + nf(a, 0) + ' personnes</span>',
+      '<span class="c-acc">Rumeur B (× 2) : 2<sup>' + d + '</sup> = ' + nf(b, 0) + ' personnes</span>'];
+    if (d > 0) lines.push('<span class="soft">Depuis la veille : A a gagné 10 personnes, B en a gagné ' + nf(rumB(d - 1), 0) + ' (elle a doublé).</span>');
+    $('rumOut').innerHTML = lines.join('');
+    var vd = $('rumVerdict');
+    if (d === 0) { vd.className = 'verdict flat'; vd.innerHTML = 'Jour 0 : égalité, 1 personne de chaque côté.<span>Avance jour par jour avec le bouton +.</span>'; }
+    else if (b < a) { vd.className = 'verdict no'; vd.innerHTML = 'La rumeur A (+ 10) est devant.<span>Il lui manque encore ' + nf(a - b, 0) + ' personnes… mais B double chaque jour. Continue !</span>'; }
+    else if (d === CROSS) { vd.className = 'verdict yes'; vd.innerHTML = 'Jour ' + CROSS + ' : la rumeur B passe devant !<span>' + nf(b, 0) + ' contre ' + nf(a, 0) + '. À partir de maintenant, elle ne sera plus jamais rattrapée.</span>'; }
+    else { vd.className = 'verdict yes'; vd.innerHTML = 'La rumeur B (× 2) écrase la rumeur A.<span>' + nf(b, 0) + ' personnes, soit environ ' + nf(b / a, 0) + ' fois plus que A.</span>'; }
+  }
+  rumD.addEventListener('input', drawRum); drawRum();
+
+  /* ---------- Étape 2 : la feuille pliée ---------- */
+  function foldMM(n) { return 0.1 * Math.pow(2, n); }
+  function foldsFor(mm) { var n = Math.ceil(Math.log(mm / 0.1) / Math.LN2 - 1e-12); return Math.max(0, n); }
+  var FOLDREF = [
+    { s: 'un livre épais', h: 'environ 5 cm', mm: 50 },
+    { s: 'toi', h: 'environ 1,6 m', mm: 1600 },
+    { s: 'un immeuble de 10 étages', h: 'environ 30 m', mm: 3e4 },
+    { s: 'la tour Eiffel', h: 'environ 330 m', mm: 3.3e5 },
+    { s: 'le Cervin', h: '4 478 m', mm: 4.478e6 },
+    { s: 'l’Everest', h: '8 849 m', mm: 8.849e6 },
+    { s: 'la Station spatiale internationale', h: 'environ 400 km d’altitude', mm: 4e8 },
+    { s: 'la Lune', h: 'environ 384 400 km', mm: 3.844e11 },
+    { s: 'le Soleil', h: 'environ 150 millions de km', mm: 1.496e14 }
+  ];
+  function lenStr(mm) {
+    if (mm < 10) return nf(mm, 2) + ' mm';
+    if (mm < 1000) return nf(mm / 10, 1) + ' cm';
+    if (mm < 1e6) return nf(mm / 1000, 1) + ' m';
+    if (mm < 1e13) return nf(mm / 1e6, 0) + ' km';
+    return sci(mm / 1e6, 2) + ' km';
+  }
+  function lenTxt(mm) { return lenStr(mm).replace(/<sup>([^<]*)<\/sup>/, function (m, g) { return mapU(g, SUPU); }); }
+  var fold = $('fold');
+  function drawFold() {
+    var n = Number(fold.value), mm = foldMM(n), sheets = Math.pow(2, n);
+    $('foldOut').textContent = n;
+    var passed = FOLDREF.filter(function (r) { return mm >= r.mm; }), next = FOLDREF.filter(function (r) { return mm < r.mm; })[0];
+    var lines = ['<span>Nombre d’épaisseurs : 2<sup>' + n + '</sup> = ' + bigN(sheets, 0) + '</span>',
+      '<span><b>Épaisseur : 0,1 mm × 2<sup>' + n + '</sup> ≈ ' + lenStr(mm) + '</b></span>'];
+    if (passed.length) lines.push('<span class="c-ok">Déjà dépassé : ' + passed[passed.length - 1].s + ' (' + passed[passed.length - 1].h + ').</span>');
+    if (next) lines.push('<span class="soft">Prochain objectif : ' + next.s + ', encore ' + (foldsFor(next.mm) - n) + ' pliage' + (foldsFor(next.mm) - n > 1 ? 's' : '') + '.</span>');
+    else lines.push('<span class="c-ok">Plus loin que le Soleil ! Il a suffi de ' + foldsFor(FOLDREF[8].mm) + ' pliages.</span>');
+    $('foldRead').innerHTML = lines.join('');
+    $('foldTable').innerHTML = '<thead><tr><th>Dépasser…</th><th>hauteur</th><th>pliages</th></tr></thead><tbody>' + FOLDREF.map(function (r) {
+      var k = foldsFor(r.mm);
+      return '<tr' + (mm >= r.mm ? ' class="done"' : '') + '><th>' + (mm >= r.mm ? '✓ ' : '') + r.s + '</th><td class="al">' + r.h + '</td><td>' + k + '</td></tr>';
+    }).join('') + '</tbody>';
+    /* Règle logarithmique : de 0,1 mm (10^−1) à 10^15 mm */
+    var svg = $('foldSvg'); clear(svg);
+    var x0 = 20, x1 = 380; function X(mmv) { return x0 + (log10(mmv) + 1) / 16 * (x1 - x0); }
+    mk(svg, 'rect', { x: x0, y: 34, width: x1 - x0, height: 18, rx: 4, fill: 'var(--card)', stroke: 'var(--line)', 'stroke-width': 1.5 });
+    mk(svg, 'rect', { x: x0, y: 34, width: Math.max(0, X(mm) - x0), height: 18, rx: 4, fill: 'var(--acc)', 'fill-opacity': 0.35 });
+    var lab = [[1, '1 mm'], [1e3, '1 m'], [1e6, '1 km'], [1e9, '10³ km'], [1e12, '10⁶ km']];
+    for (var e = -1; e <= 15; e++) { var big = (e % 3 === 0); mk(svg, 'line', { x1: X(Math.pow(10, e)), y1: big ? 26 : 30, x2: X(Math.pow(10, e)), y2: 52, stroke: 'var(--ink)', 'stroke-width': big ? 1.8 : 1 }); }
+    lab.forEach(function (l) { mk(svg, 'text', { x: X(l[0]), y: 20, 'text-anchor': 'middle', 'font-size': 15 }, l[1]); });
+    FOLDREF.forEach(function (r) { mk(svg, 'circle', { cx: X(r.mm), cy: 66, r: 4.5, fill: mm >= r.mm ? 'var(--ok)' : 'var(--two)' }); });
+    mk(svg, 'path', { d: 'M' + X(mm).toFixed(1) + ' 54 l -7 -12 h 14 z', fill: 'var(--acc-ink)', transform: 'translate(0,-12)' });
+    var lx = X(mm) < 200; mk(svg, 'text', { x: lx ? Math.max(6, X(mm) - 12) : Math.min(394, X(mm) + 12), y: 96, 'text-anchor': lx ? 'start' : 'end', 'font-size': 16, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, n + ' pliage' + (n > 1 ? 's' : '') + ' : ' + lenTxt(mm));
+  }
+  fold.addEventListener('input', drawFold); drawFold();
+  function chess() { var v = (BigInt(1) << BigInt(64)) - BigInt(1); return grp(v.toString()); }
+  $('chessTxt').innerHTML += ' Exactement : <strong>' + chess() + '</strong> grains, soit environ 1,8 × 10<sup>19</sup>.';
+
+  /* ---------- Étape 3 : la fonction exponentielle ---------- */
+  function expF(c, a, x) { return c * Math.pow(a, x); }
+  var expA = $('expA'), expC = $('expC');
+  function drawExp() {
+    var a = Math.round(Number(expA.value) * 10) / 10, c = Number(expC.value);
+    $('expAOut').textContent = nf(a, 1); $('expCOut').textContent = nf(c, 1);
+    Array.prototype.forEach.call(document.querySelectorAll('.expP'), function (b) { b.setAttribute('aria-pressed', Math.abs(Number(b.getAttribute('data-a')) - a) < 1e-9 ? 'true' : 'false'); });
+    var P = frame($('expSvg'), { x0: -3, x1: 4, y0: 0, y1: 16, sx: 1, sy: 2, ly: 4, L: 34, xl: 'x', yl: 'y = c × aˣ' });
+    mk(P.g, 'path', { d: curvePath(function (x) { return expF(c, a, x); }, -3, 4, P), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5 });
+    for (var x = -3; x <= 4; x++) { var y = expF(c, a, x); if (y <= 16) dot(P, x, y, x === 0 ? 'var(--two)' : 'var(--acc-ink)', x === 0 ? 7 : 5); }
+    var xs = [-2, -1, 0, 1, 2, 3, 4];
+    $('expTable').innerHTML = '<thead><tr><th>x</th>' + xs.map(function (v) { return '<th>' + nf(v, 0) + '</th>'; }).join('') + '</tr></thead><tbody><tr><th>y</th>' + xs.map(function (v) { return '<td>' + nf(expF(c, a, v), 2) + '</td>'; }).join('') + '</tr></tbody>';
+    var vd = $('expVerdict');
+    if (a > 1) { vd.className = 'verdict yes'; vd.innerHTML = 'a = ' + nf(a, 1) + ' &gt; 1 : croissance exponentielle.<span>Chaque fois que x augmente de 1, y est multiplié par ' + nf(a, 1) + '. Départ : f(0) = ' + nf(c, 1) + '. À gauche, la courbe s’aplatit vers 0 : f(−1) = ' + nf(c, 1) + ' ÷ ' + nf(a, 1) + ' ≈ ' + nf(expF(c, a, -1), 2) + '.</span>'; }
+    else if (a < 1) { vd.className = 'verdict no'; vd.innerHTML = 'a = ' + nf(a, 1) + ' &lt; 1 : décroissance exponentielle.<span>Chaque fois que x augmente de 1, y est multiplié par ' + nf(a, 1) + ' : il diminue, mais ne devient jamais 0. ' + (Math.abs(a - 0.5) < 1e-9 ? 'Avec a = 0,5, on divise par 2 à chaque pas : c’est une demi-vie (étape 5).' : '') + '</span>'; }
+    else { vd.className = 'verdict flat'; vd.innerHTML = 'a = 1 : rien ne change.<span>1<sup>x</sup> = 1 pour tout x : la « courbe » est une droite horizontale à la hauteur c = ' + nf(c, 1) + '.</span>'; }
+  }
+  expA.addEventListener('input', drawExp); expC.addEventListener('input', drawExp);
+  Array.prototype.forEach.call(document.querySelectorAll('.expP'), function (b) { b.addEventListener('click', function () { setRange(expA, Number(b.getAttribute('data-a'))); }); });
+  drawExp();
+
+  /* ---------- Étape 4 : croissance en pourcentage ---------- */
+  var START = 1000;
+  function money(t, n) { return START * Math.pow(1 + t / 100, n); }
+  function simple(t, n) { return START * (1 + t / 100 * n); }
+  function dblExact(t) { return Math.log(2) / Math.log(1 + t / 100); }
+  function r70(t) { return 70 / t; }
+  var pctT = $('pctT'), pctY = $('pctY');
+  function drawPct() {
+    var t = Number(pctT.value), n = Number(pctY.value), M = money(t, n), S = simple(t, n), Td = dblExact(t);
+    $('pctTOut').textContent = nf(t, 1); $('pctYOut').textContent = n;
+    var xmax = Math.max(n, 10), top = Math.max(money(t, xmax), 2000) * 1.1, sy = niceStep(top, 5);
+    var P = frame($('pctSvg'), { x0: 0, x1: xmax, y0: 0, y1: top, sx: niceStep(xmax, 5), sy: sy, L: 66, xl: 'années', yl: 'CHF sur le compte', fy: function (y) { return nf(y, 0); } });
+    for (var k = 1; START * Math.pow(2, k) <= top && k < 12; k++) {
+      var tk = k * Td; if (tk > xmax) break;
+      mk(P.g, 'line', { x1: P.X(0), y1: P.Y(START * Math.pow(2, k)), x2: P.X(tk), y2: P.Y(START * Math.pow(2, k)), stroke: 'var(--ink-soft)', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' });
+      mk(P.g, 'line', { x1: P.X(tk), y1: P.Y(0), x2: P.X(tk), y2: P.Y(START * Math.pow(2, k)), stroke: 'var(--ink-soft)', 'stroke-width': 1.2, 'stroke-dasharray': '4 4' });
+      if (P.X(tk) - P.L > 30 && k <= 4) mk(P.g, 'text', { x: P.X(tk) - 4, y: P.Y(START * Math.pow(2, k)) - 6, 'text-anchor': 'end', 'font-size': 13, style: 'fill:var(--ink-soft)' }, '× ' + Math.pow(2, k));
+    }
+    mk(P.g, 'path', { d: curvePath(function (x) { return simple(t, x); }, 0, n, P), fill: 'none', stroke: 'var(--two)', 'stroke-width': 3, 'stroke-dasharray': '8 5' });
+    mk(P.g, 'path', { d: curvePath(function (x) { return money(t, x); }, 0, n, P), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5 });
+    dot(P, n, M, 'var(--acc)', 7); dot(P, n, S, 'var(--two)', 6);
+    var f = 1 + t / 100;
+    $('pctOut').innerHTML = '<span>Chaque année : × ' + nf(f, 3) + '</span>' +
+      '<span class="c-acc">Intérêts composés : 1 000 × ' + nf(f, 3) + '<sup>' + n + '</sup> ≈ ' + nf(M, 2) + ' CHF</span>' +
+      '<span class="c-two">Sans intérêts sur les intérêts (pointillés) : 1 000 + ' + n + ' × ' + nf(START * t / 100, 2) + ' = ' + nf(S, 2) + ' CHF</span>' +
+      '<span><b>Temps de doublement : ' + nf(Td, 2) + ' ans</b> (règle de 70 : 70 ÷ ' + nf(t, 1) + ' ≈ ' + nf(r70(t), 2) + ' ans)</span>' +
+      '<span class="soft">Les pointillés gris marquent chaque doublement : ils sont tous espacés de la même durée.</span>';
+  }
+  pctT.addEventListener('input', drawPct); pctY.addEventListener('input', drawPct); drawPct();
+  $('r70Table').innerHTML = '<thead><tr><th>Taux</th><th>règle de 70</th><th>valeur exacte</th></tr></thead><tbody>' + [1, 2, 3, 5, 7, 10, 15].map(function (t) {
+    return '<tr><th>' + t + ' %</th><td>' + nf(r70(t), 1) + ' ans</td><td>' + nf(dblExact(t), 1) + ' ans</td></tr>';
+  }).join('') + '</tbody>';
+
+  /* ---------- Étape 5 : demi-vie ---------- */
+  var HL = {
+    caf: { T: 5, max: 30, step: 1, pm: 1, unit: 'h', start: 100, what: 'mg de caféine', note: 'Un café contient souvent autour de 100 mg de caféine (ça varie beaucoup). Demi-vie choisie : 5 h, une valeur moyenne.' },
+    c14: { T: 5730, max: 40000, step: 10, pm: 500, unit: 'ans', start: 100, what: '% du carbone 14 de départ', note: 'Demi-vie choisie : 5 730 ans (valeur classique ; les mesures récentes donnent plutôt environ 5 700 ans).' }
+  };
+  function remain(T, t) { return Math.pow(0.5, t / T); }
+  var dotOrder = (function () { var a = [], s = 12345, i, j, tmp; for (i = 0; i < 100; i++) a.push(i); for (i = 99; i > 0; i--) { s = (s * 1103515245 + 12345) % 2147483648; j = s % (i + 1); tmp = a[i]; a[i] = a[j]; a[j] = tmp; } var rank = []; a.forEach(function (d, r) { rank[d] = r; }); return rank; })();
+  var hlKey = 'caf', hlT = $('hlT');
+  function setHL(k) {
+    hlKey = k; var H = HL[k];
+    hlT.max = H.max; hlT.step = H.step;
+    Array.prototype.forEach.call(document.querySelectorAll('.pm[data-for="hlT"]'), function (b) { b.setAttribute('data-d', (b.textContent === '−' ? -1 : 1) * H.pm); });
+    hlT.value = String(H.T);
+    $('hlCaf').setAttribute('aria-pressed', k === 'caf' ? 'true' : 'false');
+    $('hlC14').setAttribute('aria-pressed', k === 'c14' ? 'true' : 'false');
+    drawHL();
+  }
+  function drawHL() {
+    var H = HL[hlKey], t = clamp(Number(hlT.value), 0, H.max), f = remain(H.T, t), keep = Math.round(100 * f);
+    $('hlTOut').textContent = nf(t, 0) + ' ' + H.unit;
+    var svg = $('hlSvg'); clear(svg);
+    /* 100 points (10 × 10) à gauche */
+    for (var i = 0; i < 100; i++) {
+      var on = dotOrder[i] < keep, cx = 14 + (i % 10) * 16, cy = 40 + Math.floor(i / 10) * 17;
+      mk(svg, 'circle', { cx: cx, cy: cy, r: 5.5, fill: on ? 'var(--acc)' : 'none', stroke: on ? 'var(--acc)' : 'var(--line)', 'stroke-width': 1.5 });
+    }
+    mk(svg, 'text', { x: 86, y: 22, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600 }, keep + ' / 100');
+    /* courbe à droite */
+    var L = 214, R = 390, T0 = 30, B0 = 200;
+    function X(v) { return L + v / H.max * (R - L); } function Y(v) { return B0 - v * (B0 - T0); }
+    mk(svg, 'rect', { x: L, y: T0, width: R - L, height: B0 - T0, fill: 'var(--card)', stroke: 'var(--line)' });
+    for (var k = 1; k * H.T <= H.max; k++) mk(svg, 'line', { x1: X(k * H.T), y1: T0, x2: X(k * H.T), y2: B0, stroke: 'var(--line)', 'stroke-width': 1 });
+    [0.25, 0.5, 1].forEach(function (v) { mk(svg, 'line', { x1: L, y1: Y(v), x2: R, y2: Y(v), stroke: 'var(--line)' }); mk(svg, 'text', { x: L - 4, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 15 }, v === 1 ? '1' : v === 0.5 ? '0,5' : '0,25'); });
+    var d = ''; for (i = 0; i <= 120; i++) { var tt = H.max * i / 120; d += (i ? 'L' : 'M') + X(tt).toFixed(1) + ' ' + Y(remain(H.T, tt)).toFixed(1) + ' '; }
+    mk(svg, 'path', { d: d, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3 });
+    mk(svg, 'line', { x1: X(t), y1: T0, x2: X(t), y2: B0, stroke: 'var(--two)', 'stroke-width': 2, 'stroke-dasharray': '5 4' });
+    mk(svg, 'circle', { cx: X(t), cy: Y(f), r: 6, fill: 'var(--two)', stroke: 'var(--card)', 'stroke-width': 2 });
+    mk(svg, 'text', { x: L, y: 224, 'font-size': 15 }, '0');
+    mk(svg, 'text', { x: R, y: 224, 'text-anchor': 'end', 'font-size': 15 }, nf(H.max, 0) + ' ' + H.unit);
+    mk(svg, 'text', { x: R, y: 20, 'text-anchor': 'end', 'font-size': 15 }, 'part qui reste');
+    var nh = t / H.T;
+    var lines = ['<span>' + nf(t, 0) + ' ' + H.unit + ' = ' + nf(nh, 2) + ' demi-vie' + (nh >= 2 ? 's' : '') + ' de ' + nf(H.T, 0) + ' ' + H.unit + '</span>',
+      '<span><b>Il reste (1/2)<sup>' + nf(nh, 2) + '</sup> ≈ ' + nf(100 * f, 1) + ' %</b></span>',
+    ];
+    if (hlKey === 'caf') lines.push('<span>Soit environ ' + nf(H.start * f, 1) + ' ' + H.what + ' sur ' + H.start + '.</span>');
+    if (hlKey === 'c14' && t > 0) lines.push('<span class="c-two">Datation : si un os ne contient plus que ' + nf(100 * f, 1) + ' % de son carbone 14, il a environ ' + nf(t, 0) + ' ans.</span>');
+    lines.push('<span class="soft">' + H.note + '</span>');
+    $('hlOut').innerHTML = lines.join('');
+  }
+  hlT.addEventListener('input', drawHL);
+  $('hlCaf').addEventListener('click', function () { setHL('caf'); });
+  $('hlC14').addEventListener('click', function () { setHL('c14'); });
+  setHL('caf');
+
+  /* ---------- Moteur « pas à pas » (comme dans le tutoriel sur les règles des puissances) ---------- */
+  function makeStepper(o) {
+    var idx = 0;
+    function render() {
+      var S = o.get(); idx = ci(idx, S.length);
+      var st = S[idx], last = idx === S.length - 1;
+      $(o.id + 'Pos').textContent = 'Étape ' + (idx + 1) + ' / ' + S.length;
+      $(o.id + 'Vis').innerHTML = st.vis;
+      var say = $(o.id + 'Say');
+      say.className = 'fbk say ' + (st.done ? 'ok' : 'info');
+      say.innerHTML = (st.done ? '<strong>' + (o.doneTitle || 'Terminé !') + '</strong>' : '') + '<span>' + st.say + '</span>';
+      $(o.id + 'Prev').disabled = idx === 0;
+      $(o.id + 'Next').disabled = last;
+      $(o.id + 'Next').style.display = last ? 'none' : '';
+    }
+    $(o.id + 'Prev').addEventListener('click', function () { idx--; render(); });
+    $(o.id + 'Next').addEventListener('click', function () { idx++; render(); });
+    $(o.id + 'Reset').addEventListener('click', function () { idx = 0; render(); });
+    render();
+    return { render: render, restart: function () { idx = 0; render(); } };
+  }
+
+  /* ---------- Étape 6 : compter les multiplications ---------- */
+  function logb(b, y) { return Math.log(y) / Math.log(b); }
+  var LGT = [8, 64, 100, 1000, 1000000];
+  function lgSteps(base, target) {
+    var S = [], vals = [1], k = 0, verb = base === 2 ? 'double' : 'multiplie par 10';
+    function chainH(n) {
+      return '<div class="chain">' + vals.slice(0, n + 1).map(function (v, i) { return (i ? '<span class="arr">× ' + base + ' →</span>' : '') + '<span class="chip' + (i === n ? ' last' : '') + '">' + nf(v, 0) + '</span>'; }).join('') + '</div>' +
+        '<div><span class="chip goal">cible : ' + nf(target, 0) + '</span> <span class="badge">' + n + ' multiplication' + (n > 1 ? 's' : '') + '</span></div>';
+    }
+    while (vals[vals.length - 1] < target) vals.push(vals[vals.length - 1] * base);
+    var K = vals.length - 1;
+    S.push({ vis: chainH(0), say: 'On part de 1 (car ' + base + '<sup>0</sup> = 1) et on cherche combien de fois il faut multiplier par ' + base + ' pour arriver à ' + nf(target, 0) + '.' });
+    for (k = 1; k <= K; k++) {
+      var v = vals[k], last = k === K;
+      if (!last) S.push({ vis: chainH(k), say: 'On ' + verb + ' : ' + nf(vals[k - 1], 0) + ' × ' + base + ' = ' + nf(v, 0) + '. C’est ' + base + '<sup>' + k + '</sup>. Toujours moins que ' + nf(target, 0) + '.' });
+      else if (v === target) S.push({ done: true, vis: chainH(k), say: base + '<sup>' + k + '</sup> = ' + nf(target, 0) + ' : on tombe juste après ' + k + ' multiplications. Donc <strong>log<sub>' + base + '</sub>(' + nf(target, 0) + ') = ' + k + '</strong>.' });
+      else S.push({ done: true, vis: chainH(k), say: base + '<sup>' + (k - 1) + '</sup> = ' + nf(vals[k - 1], 0) + ' est trop petit, ' + base + '<sup>' + k + '</sup> = ' + nf(v, 0) + ' dépasse. Donc log<sub>' + base + '</sub>(' + nf(target, 0) + ') est entre ' + (k - 1) + ' et ' + k + '. La calculatrice donne <strong>log<sub>' + base + '</sub>(' + nf(target, 0) + ') ≈ ' + nf(logb(base, target), 2) + '</strong>.' });
+    }
+    return S;
+  }
+  var lg = { b: 2, t: 8 };
+  var LG = makeStepper({ id: 'lg', doneTitle: 'Compté !', get: function () { return lgSteps(lg.b, lg.t); } });
+  function lgButtons() {
+    $('lgBase').innerHTML = '<span class="step-n">Base :</span>' + [2, 10].map(function (b) { return '<button type="button" data-b="' + b + '" aria-pressed="' + (b === lg.b ? 'true' : 'false') + '">' + (b === 2 ? '× 2 (doubler)' : '× 10') + '</button>'; }).join('');
+    $('lgTarget').innerHTML = '<span class="step-n">Cible :</span>' + LGT.map(function (t) { return '<button type="button" data-t="' + t + '" aria-pressed="' + (t === lg.t ? 'true' : 'false') + '">' + nf(t, 0) + '</button>'; }).join('');
+  }
+  $('lgBase').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; lg.b = Number(b.getAttribute('data-b')); lgButtons(); LG.restart(); });
+  $('lgTarget').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; lg.t = Number(b.getAttribute('data-t')); lgButtons(); LG.restart(); });
+  lgButtons();
+
+  /* ---------- Étape 7 : échelle normale ou logarithmique ---------- */
+  function digits(N) { return String(Math.floor(Math.abs(N))).length; }
+  var axMode = 'log', axE = $('axE');
+  var AXL = ['1', '10', '100', '1 000', '10⁴', '10⁵', '10⁶'];
+  function drawAx() {
+    var e = clamp(Number(axE.value), 0, 6), N = Math.round(Math.pow(10, e)), svg = $('axSvg');
+    $('axEOut').textContent = nf(N, 0);
+    $('axLin').setAttribute('aria-pressed', axMode === 'lin' ? 'true' : 'false');
+    $('axLog').setAttribute('aria-pressed', axMode === 'log' ? 'true' : 'false');
+    clear(svg);
+    var x0 = 24, x1 = 376;
+    function X(v) { return axMode === 'lin' ? x0 + v / 1e6 * (x1 - x0) : x0 + log10(v) / 6 * (x1 - x0); }
+    mk(svg, 'line', { x1: x0, y1: 60, x2: x1, y2: 60, stroke: 'var(--ink)', 'stroke-width': 2 });
+    for (var k = 0; k <= 6; k++) {
+      var v = Math.pow(10, k), x = X(v);
+      mk(svg, 'line', { x1: x, y1: 52, x2: x, y2: 68, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+      mk(svg, 'circle', { cx: x, cy: 60, r: 4.5, fill: 'var(--two)' });
+      if (axMode === 'log' || k === 6) mk(svg, 'text', { x: k === 6 ? x - 6 : x, y: 90, 'text-anchor': 'middle', 'font-size': 15 }, AXL[k]);
+    }
+    if (axMode === 'lin') {
+      mk(svg, 'text', { x: x0, y: 90, 'text-anchor': 'middle', 'font-size': 15 }, '0');
+      mk(svg, 'text', { x: (x0 + x1) / 2, y: 90, 'text-anchor': 'middle', 'font-size': 15 }, '500 000');
+      mk(svg, 'line', { x1: X(5e5), y1: 54, x2: X(5e5), y2: 66, stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    }
+    var xn = X(N);
+    mk(svg, 'path', { d: 'M' + xn.toFixed(1) + ' 48 l -8 -14 h 16 z', fill: 'var(--acc)' });
+    mk(svg, 'text', { x: clamp(xn, 40, 360), y: 24, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, nf(N, 0));
+    var dg = digits(N), lg10 = log10(N);
+    $('axOut').innerHTML = '<span>' + nf(N, 0) + ' a ' + dg + ' chiffre' + (dg > 1 ? 's' : '') + '.</span>' +
+      '<span><b>log(' + nf(N, 0) + ') ≈ ' + nf(lg10, 2) + '</b>, entre ' + (dg - 1) + ' et ' + dg + '.</span>' +
+      '<span class="soft">' + (axMode === 'log' ? 'Échelle logarithmique : chaque graduation vaut 10 fois la précédente, et le nombre est placé à la position ' + nf(lg10, 2) + ' (sur 6).' : 'Échelle normale : le nombre est placé à ' + nf(N / 1e4, 2) + ' % du chemin entre 0 et un million. 1, 10, 100, 1 000 et 10 000 sont tous écrasés à gauche !') + '</span>';
+  }
+  axE.addEventListener('input', drawAx);
+  $('axLin').addEventListener('click', function () { axMode = 'lin'; drawAx(); });
+  $('axLog').addEventListener('click', function () { axMode = 'log'; drawAx(); });
+  drawAx();
+
+  /* ---------- Étape 8 : la règle à calcul ---------- */
+  function slide(a, b) { var p = a * b, t10 = p > 10 + 1e-9; return { p: p, read: t10 ? p / 10 : p, times10: t10 }; }
+  var srA = $('srA'), srB = $('srB'), SRL = 340, SRX = 30;
+  function drawScale(svg, off, y, up, color) {
+    var g = mk(svg, 'g', {});
+    for (var v = 1; v <= 10.001; v += 0.5) {
+      var x = off + SRL * log10(v), major = Math.abs(v - Math.round(v)) < 1e-9;
+      if (x < 8 || x > 392) continue;
+      mk(g, 'line', { x1: x, y1: y, x2: x, y2: y + (up ? -1 : 1) * (major ? 14 : 8), stroke: color, 'stroke-width': major ? 1.8 : 1 });
+      var r = Math.round(v);
+      if (major && r !== 7 && r !== 9) mk(g, 'text', { x: x, y: y + (up ? -19 : 31), 'text-anchor': 'middle', 'font-size': 15, style: 'fill:' + color }, String(r));
+    }
+  }
+  function drawSR() {
+    var a = Math.round(Number(srA.value) * 10) / 10, b = Math.round(Number(srB.value) * 10) / 10, S = slide(a, b);
+    $('srAOut').textContent = nf(a, 1); $('srBOut').textContent = nf(b, 1);
+    var svg = $('srSvg'); clear(svg);
+    var off = SRX + SRL * log10(a) - (S.times10 ? SRL : 0);
+    /* règle fixe (en bas) */
+    mk(svg, 'rect', { x: 6, y: 96, width: 388, height: 54, rx: 6, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    drawScale(svg, SRX, 96, false, 'var(--ink)');
+    /* réglette mobile (en haut) */
+    mk(svg, 'rect', { x: Math.max(2, off - 14), y: 42, width: Math.min(398, off + SRL + 14) - Math.max(2, off - 14), height: 54, rx: 6, fill: 'var(--acc-soft)', stroke: 'var(--acc)', 'stroke-width': 1.5 });
+    drawScale(svg, off, 96, true, 'var(--acc-ink)');
+    /* curseur */
+    var xc = off + SRL * log10(b);
+    mk(svg, 'line', { x1: xc, y1: 34, x2: xc, y2: 158, stroke: 'var(--red)', 'stroke-width': 2.5 });
+    var xa = SRX + SRL * log10(a);
+    mk(svg, 'line', { x1: xa, y1: 96, x2: xa, y2: 158, stroke: 'var(--two)', 'stroke-width': 2, 'stroke-dasharray': '4 3' });
+    mk(svg, 'text', { x: clamp(xc, 60, 340), y: 22, 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 600, style: 'fill:var(--red)' }, 'lecture : ' + nf(S.read, 2) + (S.times10 ? ' (× 10)' : ''));
+    var la = log10(a), lb = log10(b);
+    $('srOut').innerHTML = '<span>Longueurs : log ' + nf(a, 1) + ' ≈ ' + nf(la, 3) + ' et log ' + nf(b, 1) + ' ≈ ' + nf(lb, 3) + '</span>' +
+      '<span>Somme : ' + nf(la, 3) + ' + ' + nf(lb, 3) + ' ≈ ' + nf(la + lb, 3) + ' = log(' + nf(S.p, 2) + ')</span>' +
+      '<span><b>' + nf(a, 1) + ' × ' + nf(b, 1) + ' = ' + nf(S.p, 2) + '</b>' + (S.times10 ? ' (on a lu ' + nf(S.read, 2) + ' avec le « 10 » de la réglette, puis × 10)' : '') + '</span>' +
+      '<span class="soft">Sur une vraie règle, on lit seulement 2 ou 3 chiffres : c’était suffisant pour les ingénieurs.</span>';
+  }
+  srA.addEventListener('input', drawSR); srB.addEventListener('input', drawSR); drawSR();
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels.
+     Si un item a sa propre liste o (options), elle remplace les boutons communs.
+     Si un item a un objet bad, l’explication de la mauvaise réponse choisie s’ajoute.
+     Les textes passent par fmt() pour afficher les exposants. ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + fmt(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + fmt(name(it.a)) + '.') + '</strong>' + (!ok && it.bad && it.bad[a] ? '<span>Ton choix : ' + fmt(it.bad[a]) + '</span>' : '') + '<span>' + fmt(it.why) + '</span>';
+      }
+      var s = o.score(ans), last = idx === o.items.length - 1, left = s.total - s.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + s.total;
+      $(o.pos).textContent = s.answered ? 'Bonnes réponses : ' + s.correct + ' sur ' + s.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = s.correct / s.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + s.correct + ' / ' + s.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = ci(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = ci(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+  }
+  function scorer(items) {
+    return function (ans) { var correct = 0, answered = 0; items.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: items.length }; };
+  }
+
+  /* ---------- Étape 9 : combien de fois plus ? ---------- */
+  var X10 = '× 10', X100 = '× 100', X1K = '× 1 000', X2 = '× 2 environ', X32 = '× 32 environ', X1M = '× 1 000 000';
+  var LEVELS = [
+    { k: 'db1', t: 'Le son', s: 'Une rue animée à 70 dB, une bibliothèque à 40 dB.', q: 'L’intensité sonore de la rue est…', o: [X10, X100, X1K], a: X1K, why: '70 − 40 = 30 dB, soit 3 fois + 10 dB : × 10 × 10 × 10 = × 1 000.', bad: { '× 10': 'tu as peut-être pensé « 30 de plus, donc × 10 ». Chaque tranche de 10 dB multiplie par 10.' } },
+    { k: 'db2', t: 'Le son', s: 'Un son à 60 dB et un son à 50 dB.', q: 'Le son à 60 dB est plus intense…', o: [X2, X10, X100], a: X10, why: '+ 10 dB = intensité × 10.' },
+    { k: 'db3', t: 'Le son', s: 'Une machine à 83 dB et une machine à 80 dB.', q: 'La machine à 83 dB a une intensité…', o: [X2, X10, X32], a: X2, why: '+ 3 dB correspond à une intensité multipliée par environ 2 (10^{0,3} ≈ 2). C’est pour ça que deux machines identiques font environ 3 dB de plus qu’une seule.' },
+    { k: 'db4', t: 'Le son', s: 'Un concert à 100 dB et une conversation à 60 dB.', q: 'L’intensité du concert est…', o: [X100, X1K, '× 10 000'], a: '× 10 000', why: '100 − 60 = 40 dB = 4 × 10 dB : 10^4 = 10 000.' },
+    { k: 'sm1', t: 'Les séismes', s: 'Un séisme de magnitude 6 et un séisme de magnitude 5.', q: 'L’amplitude des ondes sur le sismographe est…', o: [X2, X10, X32], a: X10, why: '+ 1 de magnitude = amplitude × 10.', bad: { '× 32 environ': 'c’est le facteur pour l’énergie, pas pour l’amplitude.' } },
+    { k: 'sm2', t: 'Les séismes', s: 'Un séisme de magnitude 6 et un séisme de magnitude 5.', q: 'L’énergie libérée est…', o: [X2, X10, X32], a: X32, why: '+ 1 de magnitude = énergie × 32 environ.', bad: { '× 10': 'c’est le facteur pour l’amplitude. L’énergie grandit plus vite : environ × 32.' } },
+    { k: 'sm3', t: 'Les séismes', s: 'Un séisme de magnitude 7 et un séisme de magnitude 5.', q: 'L’amplitude est…', o: [X2, X100, X1K], a: X100, why: '2 magnitudes de plus : × 10 × 10 = × 100.', bad: { '× 2 environ': 'magnitude 7 n’est pas « 2 de plus donc × 2 » : chaque + 1 multiplie par 10.' } },
+    { k: 'sm4', t: 'Les séismes', s: 'Un séisme de magnitude 8 et un séisme de magnitude 6.', q: 'L’énergie libérée est…', o: [X100, X1K, X1M], a: X1K, why: '2 magnitudes : environ 32 × 32 ≈ 1 000 fois plus d’énergie.' },
+    { k: 'ph1', t: 'Le pH', s: 'Une solution de pH 3 et une solution de pH 5.', q: 'La solution de pH 3 contient combien de fois plus d’ions H^+ ?', o: [X2, X100, X1K], a: X100, why: '5 − 3 = 2 unités : × 10 × 10 = × 100. Plus le pH est petit, plus c’est acide.' },
+    { k: 'ph2', t: 'Le pH', s: 'Du vinaigre à pH 3 environ et de l’eau pure à pH 7.', q: 'Le vinaigre contient combien de fois plus d’ions H^+ ?', o: [X100, '× 4', '× 10 000'], a: '× 10 000', why: '7 − 3 = 4 unités : 10^4 = 10 000.', bad: { '× 4': 'tu as soustrait les pH sans penser que chaque unité multiplie par 10.' } },
+    { k: 'st1', t: 'Les étoiles', s: 'Une étoile de magnitude 1 et une étoile de magnitude 6.', q: 'L’étoile de magnitude 1 est plus brillante…', o: [X10, X100, '× 5'], a: X100, why: 'Par définition, 5 magnitudes d’écart = 100 fois plus de lumière. Et c’est la magnitude la plus petite qui brille le plus.', bad: { '× 5': 'l’échelle est logarithmique : on ne soustrait pas simplement 6 − 1.' } },
+    { k: 'nb1', t: 'Les nombres', s: 'log(A) = 6 et log(B) = 3.', q: 'A est plus grand que B…', o: [X2, X1K, X1M], a: X1K, why: 'A = 10^6 et B = 10^3. 10^6 ÷ 10^3 = 10^{6−3} = 10^3 = 1 000. Une différence de logs, c’est un rapport de nombres.', bad: { '× 2 environ': '6 = 2 × 3, mais les logs se soustraient : 6 − 3 = 3, donc × 10^3.' } }
+  ];
+  var lvScore = scorer(LEVELS);
+  makeSorter({ items: LEVELS, names: null, order: [], btns: 'lvBtns', card: 'lvCard', pos: 'lvPos', out: 'lvOut', score_: 'lvScore', prev: 'lvPrev', next: 'lvNext', reset: 'lvReset', word: 'Question', score: lvScore,
+    cardHtml: function (it) { return '<span class="ask">' + esc(it.t) + '</span><span>' + fmt(it.s) + '</span><span class="ask">' + fmt(it.q) + '</span>'; } });
+
+  /* ---------- Étape 10 : e^x et ln ---------- */
+  var eShow = { exp: true, ln: true, id: true }, eT = $('eT');
+  function drawE() {
+    var t = Math.round(Number(eT.value) * 10) / 10, et = Math.exp(t);
+    $('eTOut').textContent = nf(t, 1);
+    Array.prototype.forEach.call(document.querySelectorAll('.eTg'), function (b) { b.setAttribute('aria-pressed', eShow[b.getAttribute('data-k')] ? 'true' : 'false'); });
+    var P = frame($('eSvg'), { x0: -2.5, x1: 5.5, y0: -2.5, y1: 5.5, sx: 1, sy: 1, L: 30 });
+    if (eShow.id) mk(P.g, 'path', { d: curvePath(function (x) { return x; }, -2.5, 5.5, P, 2), fill: 'none', stroke: 'var(--ink-soft)', 'stroke-width': 2, 'stroke-dasharray': '6 5' });
+    if (eShow.exp) mk(P.g, 'path', { d: curvePath(Math.exp, -2.5, 1.75, P), fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3.5 });
+    if (eShow.ln) mk(P.g, 'path', { d: curvePath(Math.log, 0.02, 5.5, P, 300), fill: 'none', stroke: 'var(--two)', 'stroke-width': 3.5 });
+    if (eShow.exp && eShow.ln) mk(P.g, 'line', { x1: P.X(t), y1: P.Y(et), x2: P.X(et), y2: P.Y(t), stroke: 'var(--ink)', 'stroke-width': 1.5, 'stroke-dasharray': '3 3' });
+    if (eShow.exp) dot(P, t, et, 'var(--acc)', 7);
+    if (eShow.ln) dot(P, et, t, 'var(--two)', 7);
+    if (eShow.exp) mk($('eSvg'), 'text', { x: P.X(1.45) - 8, y: P.Y(5) + 4, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 600, style: 'fill:var(--acc-ink)' }, 'eˣ');
+    if (eShow.ln) mk($('eSvg'), 'text', { x: P.X(5.3), y: P.Y(Math.log(5.3)) + 22, 'text-anchor': 'end', 'font-size': 15, 'font-weight': 600, style: 'fill:var(--two)' }, 'ln x');
+    if (eShow.id) mk($('eSvg'), 'text', { x: P.X(-2.3), y: P.Y(-2.3) - 8, 'font-size': 14, style: 'fill:var(--ink-soft)' }, 'y = x');
+    $('eOut').innerHTML = '<span class="c-acc">Point violet : (' + nf(t, 1) + ' ; e<sup>' + nf(t, 1) + '</sup>) ≈ (' + nf(t, 1) + ' ; ' + nf(et, 3) + ')</span>' +
+      '<span class="c-two">Son reflet orange : (' + nf(et, 3) + ' ; ' + nf(t, 1) + '), car ln(' + nf(et, 3) + ') ≈ ' + nf(t, 1) + '</span>' +
+      '<span class="soft">' + (t === 0 ? 'e<sup>0</sup> = 1 et ln(1) = 0 : les deux points sont (0 ; 1) et (1 ; 0).' : t === 1 ? 'e<sup>1</sup> = e ≈ 2,718 et ln(e) = 1.' : t < 0 ? 'x négatif : e<sup>x</sup> est entre 0 et 1, et le ln d’un nombre entre 0 et 1 est négatif.' : 'Les coordonnées sont simplement échangées : c’est ça, la symétrie par rapport à y = x.') + '</span>';
+  }
+  eT.addEventListener('input', drawE);
+  Array.prototype.forEach.call(document.querySelectorAll('.eTg'), function (b) { b.addEventListener('click', function () { var k = b.getAttribute('data-k'); eShow[k] = !eShow[k]; drawE(); }); });
+  drawE();
+
+  /* ---------- Étape 11 : résoudre « quand ? » ---------- */
+  var x1 = Math.log(2) / Math.log(1.05), x2 = 6 / log10(2), x3 = Math.log(0.1) / Math.log(0.5);
+  function hmin(m) { var h = Math.floor(m / 60), r = Math.round(m - 60 * h); if (r === 60) { h++; r = 0; } return h + ' h ' + r + ' min'; }
+  var QD = [
+    { b: 'L’épargne qui double', steps: [
+      { f: '1 000 × 1,05^x = 2 000', say: 'Tu places 1 000 CHF à 5 % par an. Après combien d’années as-tu 2 000 CHF ?' },
+      { f: '1,05^x = 2', say: 'On divise les deux côtés par 1 000. Il faut que l’argent soit multiplié par 2.' },
+      { f: 'x × log 1,05 = log 2', say: 'On prend le log des deux côtés. La règle log(a^n) = n × log a fait descendre l’exposant x.' },
+      { f: 'x = log 2 ÷ log 1,05 ≈ ' + nf(log10(2), 4) + ' ÷ ' + nf(log10(1.05), 4), say: 'On divise par log 1,05 pour isoler x. On calcule les deux logs à la calculatrice.' },
+      { f: 'x ≈ ' + nf(x1, 2) + ' ans', done: true, say: 'Il faut un peu plus de 14 ans. La règle de 70 donnait 70 ÷ 5 = 14 ans : très proche !' }
+    ] },
+    { b: 'Les bactéries', steps: [
+      { f: '2^x = 1 000 000', say: 'Une bactérie se divise en deux toutes les 20 minutes (bonnes conditions, au labo). Combien de doublements pour avoir un million de bactéries ?' },
+      { f: 'x × log 2 = log 1 000 000 = 6', say: 'On prend le log des deux côtés. log(1 000 000) = 6, car il y a 6 zéros.' },
+      { f: 'x = 6 ÷ log 2 ≈ ' + nf(x2, 2), say: 'Environ 20 doublements. Vérification : 2^{20} = 1 048 576, un peu plus d’un million.' },
+      { f: nf(x2, 2) + ' × 20 min ≈ ' + nf(x2 * 20, 0) + ' min', done: true, say: 'Soit environ ' + hmin(x2 * 20) + '. En une matinée, une bactérie peut devenir un million !' }
+    ] },
+    { b: 'La datation au carbone 14', steps: [
+      { f: '(1/2)^x = 0,1', say: 'Un morceau de bois ne contient plus que 10 % de son carbone 14. Combien de demi-vies se sont écoulées ?' },
+      { f: 'x × log 0,5 = log 0,1 = −1', say: 'On prend le log des deux côtés. log 0,1 = −1, car 0,1 = 10^{−1}.' },
+      { f: 'x = −1 ÷ log 0,5 ≈ ' + nf(x3, 2), say: 'log 0,5 ≈ ' + nf(log10(0.5), 4) + ' est négatif, donc x est positif : environ 3,3 demi-vies. Logique : après 3 demi-vies, il reste 12,5 % ; après 4, 6,25 %.' },
+      { f: nf(x3, 2) + ' × 5 730 ≈ ' + nf(Math.round(x3 * 5730 / 10) * 10, 0) + ' ans', done: true, say: 'Le bois a environ 19 000 ans. (Avec une demi-vie de 5 700 ans, on trouverait environ ' + nf(Math.round(x3 * 5700 / 100) * 100, 0) + ' ans : l’ordre de grandeur est le même.)' }
+    ] }
+  ];
+  var qdCur = 0;
+  function qdSteps(i) { return QD[i].steps.map(function (s) { return { vis: '<div class="big">' + fmt(s.f) + '</div>', say: fmt(s.say), done: !!s.done }; }); }
+  var QDS = makeStepper({ id: 'qd', doneTitle: 'Problème résolu', get: function () { return qdSteps(qdCur); } });
+  function qdButtons() { $('qdBtns').innerHTML = QD.map(function (p, i) { return '<button type="button" data-i="' + i + '" aria-pressed="' + (i === qdCur ? 'true' : 'false') + '">' + esc(p.b) + '</button>'; }).join(''); }
+  $('qdBtns').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (!b) return; qdCur = Number(b.getAttribute('data-i')); qdButtons(); QDS.restart(); });
+  qdButtons();
+
+  /* ---------- Quiz ---------- */
+  var QZ = [
+    { q: 'log_2(32) = ?', o: [['a', '5'], ['b', '16'], ['c', '6']], a: 'a', how: '2^5 = 32 : il faut doubler 5 fois.' },
+    { q: 'log(1 000 000) = ?', o: [['a', '7'], ['b', '6'], ['c', '100 000']], a: 'b', how: '1 000 000 = 10^6 : six zéros.' },
+    { q: 'Un prix augmente de 10 % par an. Chaque année, on le multiplie par…', o: [['a', '10'], ['b', '1,1'], ['c', '0,1']], a: 'b', how: '100 % + 10 % = 110 % = 1,1.' },
+    { q: 'Après 3 demi-vies, quelle part reste-t-il ?', o: [['a', '1/3'], ['b', '1/6'], ['c', '1/8']], a: 'c', how: '(1/2)^3 = 1/8 = 12,5 %.' },
+    { q: 'log 2 + log 5 = ?', o: [['a', 'log 7'], ['b', '1'], ['c', 'log 25']], a: 'b', how: 'log 2 + log 5 = log(2 × 5) = log 10 = 1.' },
+    { q: 'Un son de 80 dB comparé à un son de 60 dB : l’intensité est multipliée par…', o: [['a', '20'], ['b', '2'], ['c', '100']], a: 'c', how: '20 dB = 2 × 10 dB : × 10 × 10 = × 100.' },
+    { q: 'Règle de 70 : à 7 % par an, une somme double en environ…', o: [['a', '10 ans'], ['b', '7 ans'], ['c', '70 ans']], a: 'a', how: '70 ÷ 7 = 10 ans (valeur exacte : environ ' + nf(dblExact(7), 2) + ' ans).' },
+    { q: 'Que vaut log(−100) ?', o: [['a', '−2'], ['b', 'il n’existe pas'], ['c', '2']], a: 'b', how: '10^x est toujours positif : aucun exposant ne donne −100.' }
+  ];
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + fmt(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(uni(o[1])) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + fmt(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + fmt(good) + ' ».<span>' + fmt(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__explog = {
+    nf: nf, sci: sci, fmt: fmt, uni: uni,
+    rumA: rumA, rumB: rumB, crossDay: crossDay,
+    foldMM: foldMM, foldsFor: foldsFor, FOLDREF: FOLDREF, chess: chess,
+    expF: expF, money: money, simple: simple, dblExact: dblExact, r70: r70,
+    HL: HL, remain: remain, dotOrder: dotOrder,
+    logb: logb, lgSteps: lgSteps, digits: digits, slide: slide,
+    levels: LEVELS, lvScore: lvScore, QD: QD, qdSteps: qdSteps, quiz: QZ
+  };
+})();
+</script>
+</body>
+</html>
