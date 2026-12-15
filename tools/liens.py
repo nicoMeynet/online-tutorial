@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la trigonométrie dans tous les triangles", "la-trigonometrie-dans-tous-les-triangles.html"),
+    ("la loi des sinus", "la-trigonometrie-dans-tous-les-triangles.html"),
+    ("la loi des cosinus", "la-trigonometrie-dans-tous-les-triangles.html"),
     ("le cercle trigonométrique", "le-cercle-trigonometrique.html"),
     ("la forme exponentielle", "la-forme-exponentielle.html"),
     ("la formule d'Euler", "la-forme-exponentielle.html"),
