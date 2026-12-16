@@ -22,6 +22,8 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la cellule", "la-cellule.html"),
+    ("les cellules", "la-cellule.html"),
     ("la trigonométrie dans tous les triangles", "la-trigonometrie-dans-tous-les-triangles.html"),
     ("la loi des sinus", "la-trigonometrie-dans-tous-les-triangles.html"),
     ("la loi des cosinus", "la-trigonometrie-dans-tous-les-triangles.html"),
@@ -293,9 +295,9 @@ CSS = CSS.replace("</style>", difficulte.BADGE_CSS + "</style>", 1)
 
 # Une page d'accueil par matière : chaque tutoriel renvoie vers la sienne,
 # et « précédent / suivant » reste dans la même matière.
-LANDINGS = [("maths.html", "Tous les tutoriels de maths"), ("physique.html", "Tous les tutoriels de physique"), ("numerique.html", "Tous les tutoriels numériques"), ("religions.html", "Tous les tutoriels de religions"), ("geographie.html", "Tous les tutoriels d'histoire-géo"), ("francais.html", "Tous les tutoriels de français")]
+LANDINGS = [("maths.html", "Tous les tutoriels de maths"), ("physique.html", "Tous les tutoriels de physique"), ("biologie.html", "Tous les tutoriels de biologie"), ("numerique.html", "Tous les tutoriels numériques"), ("religions.html", "Tous les tutoriels de religions"), ("geographie.html", "Tous les tutoriels d'histoire-géo"), ("francais.html", "Tous les tutoriels de français")]
 # Pages de révision qui ne sont pas des cartes mais appartiennent à une matière.
-SHORT = {"index.html": "Accueil", "maths.html": "Maths", "physique.html": "Physique-chimie", "numerique.html": "Numérique", "religions.html": "Religions", "geographie.html": "Histoire-géo", "francais.html": "Français"}
+SHORT = {"index.html": "Accueil", "maths.html": "Maths", "physique.html": "Physique-chimie", "biologie.html": "Biologie", "numerique.html": "Numérique", "religions.html": "Religions", "geographie.html": "Histoire-géo", "francais.html": "Français"}
 HOME_OF = {"maths.html": ("glossaire.html", "revisions-brevet.html"), "physique.html": ("glossaire-physique.html", "revisions-brevet-physique.html")}
 
 

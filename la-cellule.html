@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La cellule</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux et même marge rouge que les autres tutoriels. Accent vert feuille (#4d7c0f) pour le vivant.
+   Les organites ont toujours la même couleur : noyau violet (--nuc), mitochondries orange (--mito), paroi brune (--wall),
+   vacuole bleue (--vac), chloroplastes verts (--chl). Le champ du microscope garde des couleurs « réelles », même en mode sombre. */
+:root {
+  --paper: #f6faf1;
+  --grid: #e1ecd5;
+  --card: #ffffff;
+  --ink: #1b2a12;
+  --ink-soft: #55664a;
+  --acc: #4d7c0f;
+  --acc-ink: #3f6212;
+  --acc-soft: #e6f4cf;
+  --two: #c2410c;
+  --two-soft: #fde5d6;
+  --nuc: #7c3aed;
+  --nuc-soft: #ece4fd;
+  --mito: #ea580c;
+  --mito-soft: #ffedd5;
+  --wall: #92400e;
+  --wall-soft: #f6e7d3;
+  --vac: #2563eb;
+  --vac-soft: #dbeafe;
+  --chl: #15803d;
+  --chl-soft: #bbf7d0;
+  --cyto: #fdf8e1;
+  --ok: #1f7a4d;
+  --ok-soft: #dcf1e5;
+  --red: #cf3a52;
+  --red-soft: #fbe1e6;
+  --hl: #fff0a3;
+  --line: #d3e2c6;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10150b; --grid: #1a2213; --card: #161d10; --ink: #eef5e6; --ink-soft: #a9b99c;
+    --acc: #a3e635; --acc-ink: #bef264; --acc-soft: #26350f; --two: #fb9a5c; --two-soft: #3d2416;
+    --nuc: #c4b5fd; --nuc-soft: #2c2350; --mito: #fdba74; --mito-soft: #46261a; --wall: #e0a66b; --wall-soft: #3a2a18;
+    --vac: #93c5fd; --vac-soft: #172a4a; --chl: #4ade80; --chl-soft: #14402a; --cyto: #23281a;
+    --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27; --hl: #4b4318; --line: #2c3a22;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10150b; --grid: #1a2213; --card: #161d10; --ink: #eef5e6; --ink-soft: #a9b99c;
+  --acc: #a3e635; --acc-ink: #bef264; --acc-soft: #26350f; --two: #fb9a5c; --two-soft: #3d2416;
+  --nuc: #c4b5fd; --nuc-soft: #2c2350; --mito: #fdba74; --mito-soft: #46261a; --wall: #e0a66b; --wall-soft: #3a2a18;
+  --vac: #93c5fd; --vac-soft: #172a4a; --chl: #4ade80; --chl-soft: #14402a; --cyto: #23281a;
+  --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27; --hl: #4b4318; --line: #2c3a22;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero h1 { font-size: clamp(2.2rem, 6vw, 3.4rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg { display: block; max-width: 100%; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+.fig svg { width: 100%; height: auto; }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 6px 12px; min-height: 40px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); transition: transform .08s, box-shadow .08s; }
+button[aria-pressed="true"] { background: var(--acc); color: var(--card); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { button { transition: none; } }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+input[type="range"] { width: 100%; accent-color: var(--acc); min-height: 32px; }
+.param { display: flex; flex-direction: column; gap: 2px; }
+.param label { font-weight: 700; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.cards .box .ico { font-size: 1.8rem; line-height: 1; }
+
+/* Tableaux */
+.scroll { overflow-x: auto; }
+.ptable { border-collapse: separate; border-spacing: 0; width: 100%; }
+.ptable th, .ptable td { border: 1.5px solid var(--ink); padding: 8px 10px; text-align: center; font-size: 1rem; }
+.ptable th { font-family: var(--f-display); background: var(--paper); }
+.ptable th[scope="row"] { text-align: left; }
+.ptable td.y { color: var(--ok); font-weight: 700; }
+.ptable td.n { color: var(--red); font-weight: 700; }
+
+/* Résultats */
+.res { border-radius: 8px; padding: 12px 14px; background: var(--acc-soft); display: flex; flex-direction: column; gap: 4px; }
+.res strong { font-family: var(--f-display); font-size: 1.15rem; }
+.res.ok { background: var(--ok-soft); } .res.ok strong { color: var(--ok); }
+.res.no { background: var(--red-soft); } .res.no strong { color: var(--red); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
+.stat { border: 1.5px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--paper); display: flex; flex-direction: column; min-width: 0; }
+.stat span { font-size: .85rem; color: var(--ink-soft); }
+.stat b { font-family: var(--f-mono); font-size: 1.1rem; overflow-wrap: anywhere; }
+
+/* Jeu du vivant */
+.sortcard { font-family: var(--f-display); font-weight: 800; font-size: 1.6rem; text-align: center; padding: 14px; border: 2px dashed var(--line); border-radius: 10px; }
+
+/* Microscope */
+.scope { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 620px) { .scope { grid-template-columns: 1fr; } }
+.scope canvas { width: 100%; max-width: 300px; aspect-ratio: 1; display: block; margin: 0 auto; border-radius: 50%; background: #1a1a1a; box-shadow: 0 0 0 4px #333, 4px 4px 0 6px var(--ink); }
+.scope .side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.grp { display: flex; flex-direction: column; gap: 6px; }
+.grp > span { font-weight: 700; }
+
+/* Cellule à explorer */
+#cell [data-part] { cursor: pointer; }
+#cell [data-part].on { filter: drop-shadow(0 0 3px var(--two)) drop-shadow(0 0 2px var(--two)); }
+#cell .plant-only, #cell.plant .animal-only { display: none; }
+#cell.plant .plant-only { display: inline; }
+
+/* Échelle des tailles */
+#ruler .item { cursor: pointer; }
+#ruler .item.on circle { stroke: var(--two); stroke-width: 4; }
+
+/* Niveaux d'organisation */
+.ladder { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ladder li { display: flex; align-items: center; gap: 8px; }
+.ladder li + li::before { content: "→"; color: var(--ink-soft); font-weight: 700; }
+
+/* Bactéries */
+#bactFig { width: 100%; height: auto; }
+
+/* Quiz */
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr; gap: 10px; align-items: center; }
+.quiz li > span:first-child { overflow-wrap: anywhere; min-width: 0; }
+.quiz .choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.quiz .choices button { font-size: .95rem; padding: 4px 10px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc); }
+
+.timeline { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.timeline li { display: grid; grid-template-columns: 140px 1fr; gap: 16px; padding-block: 14px; border-bottom: 1px dashed var(--line); }
+.timeline li:last-child { border-bottom: 0; }
+.timeline .when { font-family: var(--f-mono); font-weight: 600; color: var(--red); font-size: .95rem; }
+.timeline .what { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+@media (max-width: 520px) { .timeline li { grid-template-columns: 1fr; gap: 4px; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+</style>
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="biologie.html">← <span class="tnav-long">Tous les tutoriels de biologie</span><span class="tnav-short">Biologie</span></a><span class="diff d1" title="Difficulté : facile">Facile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <span class="eyebrow">Tutoriel de biologie · 9H–10H</span>
+    <h1>La cellule</h1>
+    <p class="lead">Ton corps, un chêne, un champignon et la levure du pain ont un point commun : ils sont tous faits de <strong>cellules</strong>. La cellule est la plus petite unité vivante. Elle est souvent trop petite pour être vue à l’œil nu : pour la découvrir, on va prendre un microscope.</p>
+    <div class="box">
+      <div class="fig"><svg viewBox="0 0 360 150" role="img" aria-label="Une feuille, puis un zoom sur ses cellules, puis une seule cellule avec son noyau et ses chloroplastes">
+        <path d="M30 120 C20 70 50 30 100 25 C105 75 80 115 30 120 Z" fill="var(--chl-soft)" stroke="var(--chl)" stroke-width="2.5"/>
+        <path d="M30 120 C50 90 70 60 100 25" fill="none" stroke="var(--chl)" stroke-width="2"/>
+        <circle cx="70" cy="72" r="10" fill="none" stroke="var(--two)" stroke-width="2.5"/>
+        <path d="M80 72 L128 60 M78 80 L128 110" stroke="var(--two)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <clipPath id="heroZoom"><circle cx="170" cy="85" r="44"/></clipPath>
+        <circle cx="170" cy="85" r="44" fill="var(--cyto)"/>
+        <g clip-path="url(#heroZoom)" stroke="var(--chl)" stroke-width="1.5" fill="var(--chl-soft)">
+          <rect x="136" y="56" width="34" height="18"/><rect x="170" y="56" width="34" height="18"/>
+          <rect x="128" y="74" width="34" height="18"/><rect x="162" y="74" width="34" height="18"/><rect x="196" y="74" width="16" height="18"/>
+          <rect x="136" y="92" width="34" height="18"/><rect x="170" y="92" width="34" height="18"/>
+        </g>
+        <circle cx="170" cy="85" r="44" fill="none" stroke="var(--two)" stroke-width="2.5"/>
+        <rect x="162" y="74" width="34" height="18" fill="none" stroke="var(--two)" stroke-width="2.5"/>
+        <path d="M196 74 L248 38 M196 92 L248 132" stroke="var(--two)" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <rect x="248" y="38" width="100" height="94" rx="6" fill="var(--wall-soft)" stroke="var(--wall)" stroke-width="4"/>
+        <rect x="256" y="46" width="84" height="78" rx="4" fill="var(--vac-soft)" stroke="var(--ink)" stroke-width="1"/>
+        <circle cx="272" cy="62" r="10" fill="var(--nuc-soft)" stroke="var(--nuc)" stroke-width="2"/>
+        <g fill="var(--chl)"><ellipse cx="300" cy="52" rx="6" ry="3"/><ellipse cx="330" cy="70" rx="3" ry="6"/><ellipse cx="318" cy="118" rx="6" ry="3"/><ellipse cx="264" cy="104" rx="3" ry="6"/><ellipse cx="290" cy="118" rx="6" ry="3"/></g>
+        <text x="65" y="145" font-size="11" text-anchor="middle">une feuille</text>
+        <text x="170" y="145" font-size="11" text-anchor="middle">×100</text>
+        <text x="298" y="145" font-size="11" text-anchor="middle">une cellule</text>
+      </svg></div>
+    </div>
+    <p class="soft">Tu touches des boutons et des curseurs, la page dessine et calcule. Les tailles indiquées sont des ordres de grandeur : deux cellules du même type ne mesurent jamais exactement la même chose. 1 µm (micromètre) = 1 millième de millimètre.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+    <span class="eyebrow">Étape 1 · Vivant ou pas ?</span>
+    <h2>Ce qui fait qu’un être est vivant</h2>
+    <p>Un chat, un arbre et une bactérie sont très différents, mais ils font tous les mêmes choses : ils se <strong>nourrissent</strong>, ils <strong>respirent</strong>, ils <strong>grandissent</strong>, ils <strong>réagissent</strong> à ce qui les entoure, ils <strong>rejettent des déchets</strong> et ils se <strong>reproduisent</strong>. Et surtout, ils sont faits d’<strong>une ou plusieurs cellules</strong>.</p>
+    <div class="note two">
+      <span class="note-title">Attention au piège</span>
+      <span>Une seule de ces activités ne suffit pas. Une flamme « mange » du bois, « respire » du dioxygène et « grandit »… mais elle n’a aucune cellule : elle n’est pas vivante.</span>
+    </div>
+    <p>Classe chaque chose : est-elle vivante, a-t-elle été vivante (elle est faite de cellules mortes), ou n’a-t-elle jamais été vivante ?</p>
+    <div class="box">
+      <div class="sortcard" id="sortItem" aria-live="polite">…</div>
+      <div class="btns" role="group" aria-label="Ta réponse">
+        <button type="button" id="sortV">Vivant</button>
+        <button type="button" id="sortA">A été vivant</button>
+        <button type="button" id="sortJ">Jamais vivant</button>
+      </div>
+      <div class="res" id="sortOut" aria-live="polite"><span>Choisis une réponse.</span></div>
+      <div class="btns"><button type="button" id="sortNext">Suivant</button><span class="soft" id="sortScore">0 / 0</span></div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <span class="eyebrow">Étape 2 · Le microscope</span>
+    <h2>Regarder à travers les lentilles</h2>
+    <p>Le microscope optique grossit grâce à deux lentilles : l’<strong>oculaire</strong> (où tu poses l’œil, souvent ×10) et l’<strong>objectif</strong> (près de la lame, ×4, ×10, ×40 ou ×100). Le grossissement total est leur produit : <strong>oculaire × objectif</strong>.</p>
+    <p>Plus on grossit, plus on voit de détails, mais plus le <strong>champ</strong> (la zone visible) est petit. Choisis une préparation et un objectif.</p>
+    <div class="box">
+      <div class="scope">
+        <canvas id="scope" width="300" height="300" role="img" aria-label="Le champ du microscope"></canvas>
+        <div class="side">
+          <div class="grp"><span>Préparation</span>
+            <div class="btns" id="specBtns" role="group" aria-label="Préparation"></div>
+          </div>
+          <div class="grp"><span>Objectif (oculaire ×10)</span>
+            <div class="btns" id="objBtns" role="group" aria-label="Objectif"></div>
+          </div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Grossissement total</span><b id="scMag">×40</b></div>
+        <div class="stat"><span>Diamètre du champ</span><b id="scFov">4,5 mm</b></div>
+        <div class="stat"><span>Cellules côte à côte sur le diamètre</span><b id="scN">≈ 18</b></div>
+      </div>
+      <div class="res" id="scOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Pourquoi colorer ?</span>
+      <span>Les cellules sont presque transparentes. On ajoute une goutte de colorant : de l’<strong>eau iodée</strong> pour l’oignon, du <strong>bleu de méthylène</strong> pour les cellules de la joue. Le noyau prend plus de couleur que le reste : on le voit mieux. Les feuilles d’élodée (une plante d’aquarium) n’en ont pas besoin : leurs chloroplastes sont déjà verts.</span>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <span class="eyebrow">Étape 3 · À l’intérieur</span>
+    <h2>Une cellule animale, une cellule végétale</h2>
+    <p>Toutes les cellules ont une <strong>membrane</strong>, du <strong>cytoplasme</strong> et (presque toujours) un <strong>noyau</strong>. Les cellules des plantes ont en plus quelques pièces bien à elles. Touche une partie de la cellule, ou un bouton.</p>
+    <div class="box">
+      <div class="btns" role="group" aria-label="Type de cellule">
+        <button type="button" id="cellAnimal" aria-pressed="true">Cellule animale</button>
+        <button type="button" id="cellPlant" aria-pressed="false">Cellule végétale</button>
+      </div>
+      <div class="fig"><svg id="cell" viewBox="0 0 360 250" role="img" aria-label="Schéma d’une cellule ; touche une partie pour la nommer">
+        <!-- Cellule animale -->
+        <g class="animal-only">
+          <path data-part="membrane" d="M60 128 C58 62 128 28 190 30 C262 33 304 80 300 132 C296 196 240 224 176 222 C104 220 62 186 60 128 Z" fill="var(--cyto)" stroke="var(--ink)" stroke-width="4"/>
+          <path data-part="cytoplasme" d="M74 128 C72 72 134 44 190 46 C252 49 288 88 285 132 C282 186 234 208 176 206 C114 204 76 178 74 128 Z" fill="var(--cyto)" stroke="none"/>
+          <g data-part="noyau"><circle cx="168" cy="122" r="36" fill="var(--nuc-soft)" stroke="var(--nuc)" stroke-width="3"/><circle cx="176" cy="114" r="9" fill="var(--nuc)" opacity=".55"/></g>
+          <g data-part="mitochondries" fill="var(--mito-soft)" stroke="var(--mito)" stroke-width="2.5">
+            <g transform="rotate(-20 240 90)"><ellipse cx="240" cy="90" rx="20" ry="9"/><path d="M226 90 l5 -6 l5 12 l5 -12 l5 12 l5 -12 l4 6" fill="none" stroke-width="1.5"/></g>
+            <g transform="rotate(25 112 180)"><ellipse cx="112" cy="180" rx="18" ry="8"/><path d="M99 180 l5 -5 l5 10 l5 -10 l5 10 l5 -10 l2 5" fill="none" stroke-width="1.5"/></g>
+            <g transform="rotate(10 236 170)"><ellipse cx="236" cy="170" rx="18" ry="8"/><path d="M223 170 l5 -5 l5 10 l5 -10 l5 10 l5 -10 l2 5" fill="none" stroke-width="1.5"/></g>
+          </g>
+        </g>
+        <!-- Cellule végétale -->
+        <g class="plant-only">
+          <rect data-part="paroi" x="40" y="22" width="280" height="206" rx="10" fill="var(--wall-soft)" stroke="var(--wall)" stroke-width="7"/>
+          <rect data-part="membrane" x="52" y="34" width="256" height="182" rx="6" fill="var(--cyto)" stroke="var(--ink)" stroke-width="2.5"/>
+          <rect data-part="cytoplasme" x="58" y="40" width="244" height="170" rx="4" fill="var(--cyto)" stroke="none"/>
+          <path data-part="vacuole" d="M120 70 C150 56 250 58 272 82 C292 104 290 170 262 186 C230 202 140 200 116 182 C96 166 96 84 120 70 Z" fill="var(--vac-soft)" stroke="var(--vac)" stroke-width="2.5"/>
+          <g data-part="noyau"><circle cx="84" cy="70" r="22" fill="var(--nuc-soft)" stroke="var(--nuc)" stroke-width="3"/><circle cx="89" cy="65" r="6" fill="var(--nuc)" opacity=".55"/></g>
+          <g data-part="chloroplastes" fill="var(--chl)" stroke="var(--ink)" stroke-width="1">
+            <ellipse cx="150" cy="50" rx="11" ry="5"/><ellipse cx="200" cy="48" rx="11" ry="5"/><ellipse cx="250" cy="50" rx="11" ry="5"/>
+            <ellipse cx="290" cy="110" rx="5" ry="11"/><ellipse cx="288" cy="170" rx="5" ry="11"/>
+            <ellipse cx="200" cy="202" rx="11" ry="5"/><ellipse cx="140" cy="203" rx="11" ry="5"/><ellipse cx="74" cy="160" rx="5" ry="11"/>
+          </g>
+          <g data-part="mitochondries" fill="var(--mito-soft)" stroke="var(--mito)" stroke-width="2">
+            <ellipse cx="76" cy="118" rx="7" ry="13"/><ellipse cx="96" cy="200" rx="13" ry="6"/>
+          </g>
+        </g>
+        <text id="cellLabel" x="180" y="244" font-size="13" text-anchor="middle" font-weight="700"></text>
+      </svg></div>
+      <div class="btns" id="partBtns" role="group" aria-label="Parties de la cellule"></div>
+      <div class="res" id="partOut" aria-live="polite"><span>Touche une partie de la cellule.</span></div>
+    </div>
+    <div class="scroll">
+      <table class="ptable" aria-label="Ce qu’on trouve dans les cellules animales et végétales">
+        <tr><th></th><th>Cellule animale</th><th>Cellule végétale</th></tr>
+        <tr><th scope="row">Membrane, cytoplasme, noyau</th><td class="y">oui</td><td class="y">oui</td></tr>
+        <tr><th scope="row">Mitochondries</th><td class="y">oui</td><td class="y">oui</td></tr>
+        <tr><th scope="row">Paroi rigide</th><td class="n">non</td><td class="y">oui</td></tr>
+        <tr><th scope="row">Grande vacuole</th><td class="n">non</td><td class="y">oui</td></tr>
+        <tr><th scope="row">Chloroplastes</th><td class="n">non</td><td class="y">dans les parties vertes</td></tr>
+        <tr><th scope="row">Forme</th><td>souple, souvent arrondie</td><td>rigide, souvent rectangulaire</td></tr>
+      </table>
+    </div>
+    <div class="note two">
+      <span class="note-title">Deux idées fausses très courantes</span>
+      <span>« Les plantes n’ont pas de mitochondries, elles ont des chloroplastes. » <strong>Faux</strong> : elles ont les deux. Les chloroplastes fabriquent le sucre avec la lumière ; les mitochondries en tirent l’énergie, jour et nuit.</span>
+      <span>« Toutes les cellules végétales sont vertes. » <strong>Faux</strong> : une racine ou un oignon poussent dans le noir et n’ont pas de chloroplastes.</span>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <span class="eyebrow">Étape 4 · Petit, très petit</span>
+    <h2>Les tailles du vivant</h2>
+    <p>Ton œil ne distingue pas ce qui mesure moins d’environ <strong>0,1 mm</strong> (100 µm). Le microscope optique descend jusqu’à environ <strong>0,2 µm</strong>. Sur cette règle, chaque graduation est <strong>10 fois</strong> plus grande que la précédente. Touche un objet.</p>
+    <div class="box">
+      <div class="fig"><svg id="ruler" viewBox="0 0 360 200" role="img" aria-label="Une règle de 0,1 micromètre à 1 mètre, chaque graduation dix fois plus grande que la précédente"></svg></div>
+      <div class="btns" id="sizeBtns" role="group" aria-label="Objets"></div>
+      <div class="res" id="sizeOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Pour passer d’une unité à l’autre (mm, µm…), tu peux revoir le tutoriel sur <a class="tlink" href="les-conversions.html">les conversions</a>.</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <span class="eyebrow">Étape 5 · Une ou des milliards</span>
+    <h2>Les unicellulaires et les pluricellulaires</h2>
+    <p>Certains êtres vivants sont faits d’<strong>une seule cellule</strong> : ce sont les <strong>unicellulaires</strong>. Cette cellule fait tout : se nourrir, bouger, se reproduire. D’autres sont faits de <strong>beaucoup de cellules</strong> : les <strong>pluricellulaires</strong>.</p>
+    <div class="cards">
+      <div class="box"><span class="ico" aria-hidden="true">🦠</span><strong>Les bactéries</strong><span class="soft">Environ 1 à 5 µm. Partout : dans le sol, dans l’eau, dans ton intestin, dans le yaourt. Leur cellule n’a <strong>pas de noyau</strong>.</span></div>
+      <div class="box"><span class="ico" aria-hidden="true">🍞</span><strong>La levure</strong><span class="soft">Environ 5 à 10 µm. Un champignon d’une seule cellule. Elle fait lever la pâte à pain en dégageant du dioxyde de carbone.</span></div>
+      <div class="box"><span class="ico" aria-hidden="true">💧</span><strong>La paramécie</strong><span class="soft">Environ 0,2 mm, à peine visible à l’œil nu. Elle nage dans l’eau des étangs grâce à des milliers de petits cils.</span></div>
+      <div class="box"><span class="ico" aria-hidden="true">🧍</span><strong>Toi</strong><span class="soft">Environ <strong>30 000 milliards</strong> de cellules (3 × 10<sup>13</sup>), de plus de 200 sortes différentes.</span></div>
+    </div>
+    <p>30 000 milliards, c’est combien ? Imagine que tu comptes tes cellules, sans jamais t’arrêter.</p>
+    <div class="box">
+      <div class="param">
+        <label for="cntRate">Vitesse : <span class="mono" id="cntRateV">1</span> cellule(s) par seconde</label>
+        <input type="range" id="cntRate" min="0" max="4" step="1" value="0" aria-describedby="cntOut">
+      </div>
+      <div class="res" id="cntOut" aria-live="polite"></div>
+    </div>
+    <p class="soft">Pour écrire de si grands nombres, on utilise les puissances de 10 : voir le tutoriel sur <a class="tlink" href="les-puissances.html">les puissances</a>.</p>
+  </section>
+
+  <!-- 6 -->
+  <section>
+    <span class="eyebrow">Étape 6 · Chacune son métier</span>
+    <h2>Des cellules spécialisées</h2>
+    <p>Dans un être pluricellulaire, les cellules se partagent le travail. Leur forme dépend de leur métier.</p>
+    <div class="cards">
+      <div class="box"><strong>Le globule rouge</strong><span class="soft">Un disque creusé d’environ 7 µm, qui transporte le dioxygène dans le sang. Chez l’humain, il n’a <strong>pas de noyau</strong> : il l’a perdu pour faire plus de place.</span></div>
+      <div class="box"><strong>Le neurone</strong><span class="soft">Il transmet des messages électriques. Son prolongement peut mesurer <strong>jusqu’à 1 m</strong>, de la moelle épinière jusqu’au pied.</span></div>
+      <div class="box"><strong>La cellule musculaire</strong><span class="soft">Longue et fine, elle se <strong>contracte</strong>. Dans les muscles du squelette, elle a plusieurs noyaux.</span></div>
+      <div class="box"><strong>Le spermatozoïde</strong><span class="soft">Il nage grâce à son <strong>flagelle</strong>, une longue queue. L’ovule, lui, est une des plus grandes cellules du corps : environ 0,1 mm.</span></div>
+      <div class="box"><strong>Le poil absorbant</strong><span class="soft">Une cellule de racine avec un long prolongement, qui augmente la surface pour <strong>absorber l’eau</strong> du sol.</span></div>
+      <div class="box"><strong>La cellule de feuille</strong><span class="soft">Remplie de chloroplastes, elle fabrique le sucre de la plante grâce à la lumière.</span></div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section>
+    <span class="eyebrow">Étape 7 · De la cellule à l’organisme</span>
+    <h2>Cellule, tissu, organe, système</h2>
+    <p>Des cellules semblables, qui travaillent ensemble, forment un <strong>tissu</strong>. Plusieurs tissus forment un <strong>organe</strong>. Plusieurs organes forment un <strong>système</strong> (on dit aussi un appareil). Et tous les systèmes ensemble forment l’<strong>organisme</strong>.</p>
+    <div class="box">
+      <div class="btns" role="group" aria-label="Exemple">
+        <button type="button" id="lvHuman" aria-pressed="true">Chez l’humain</button>
+        <button type="button" id="lvPlant" aria-pressed="false">Chez une plante</button>
+      </div>
+      <ol class="ladder" id="ladder" aria-label="Niveaux d’organisation"></ol>
+      <div class="res" id="lvOut" aria-live="polite"></div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section>
+    <span class="eyebrow">Étape 8 · Toute cellule vient d’une cellule</span>
+    <h2>Une cellule se divise en deux</h2>
+    <p>Une cellule ne naît jamais de rien : elle vient toujours de la <strong>division</strong> d’une autre cellule. Une cellule devient deux, deux deviennent quatre… Dans de bonnes conditions, la bactérie <em>E. coli</em> se divise environ <strong>toutes les 20 minutes</strong>. Fais avancer le temps.</p>
+    <div class="box">
+      <div class="param">
+        <label for="bactT">Temps : <span class="mono" id="bactTV">0 min</span></label>
+        <input type="range" id="bactT" min="0" max="36" step="1" value="0" aria-describedby="bactOut">
+      </div>
+      <svg id="bactFig" viewBox="0 0 360 150" role="img" aria-label="Les bactéries obtenues après ce temps"></svg>
+      <div class="res" id="bactOut" aria-live="polite"></div>
+    </div>
+    <div class="note">
+      <span class="note-title">Pourquoi la Terre n’est pas couverte de bactéries</span>
+      <span>Si rien ne l’arrêtait, une seule bactérie donnerait en deux jours une masse plus grande que celle de la Terre. En vrai, la nourriture et la place manquent très vite, et la croissance s’arrête. Ces doublements sont expliqués dans le tutoriel sur <a class="tlink" href="la-croissance-exponentielle.html">la croissance exponentielle</a>.</span>
+    </div>
+    <p>Ton corps aussi fabrique de nouvelles cellules par division : pour grandir, pour cicatriser une blessure, et pour remplacer les cellules usées. Chaque jour, il en remplace plusieurs centaines de milliards, surtout des cellules du sang et de l’intestin.</p>
+  </section>
+
+  <!-- 9 -->
+  <section>
+    <span class="eyebrow">Étape 9 · Les pièges</span>
+    <h2>Vrai ou faux ?</h2>
+    <div class="box">
+      <span>• « Les cellules sont toujours invisibles à l’œil nu. » <strong>Faux</strong> : un ovule humain (0,1 mm) se voit tout juste, et le jaune d’un œuf de poule non fécondé est une seule cellule géante, gorgée de réserves.</span>
+      <span>• « Toutes les cellules ont un noyau. » <strong>Faux</strong> : les bactéries n’en ont pas, et nos globules rouges l’ont perdu.</span>
+      <span>• « Les virus sont les plus petites cellules. » <strong>Faux</strong> : un virus n’est pas une cellule. Il ne peut se multiplier qu’à l’intérieur d’une cellule qu’il infecte.</span>
+      <span>• « Un éléphant a de plus grandes cellules qu’une souris. » <strong>Faux</strong> : ses cellules ont à peu près la même taille. Il en a simplement beaucoup plus.</span>
+      <span>• « Une graine sèche n’est pas vivante. » <strong>Faux</strong> : ses cellules sont vivantes mais au ralenti. Avec de l’eau et de la chaleur, elle germe.</span>
+    </div>
+  </section>
+
+  <!-- 10 -->
+  <section>
+    <span class="eyebrow">Étape 10 · Quiz</span>
+    <h2>Huit questions pour t’entraîner</h2>
+    <p>Choisis la bonne réponse. Tu peux changer d’avis : seule ta dernière réponse compte.</p>
+    <ol class="quiz" id="quiz"></ol>
+    <div class="btns">
+      <span class="score" id="score">0 / 8</span>
+      <button id="newQuiz" type="button">Nouvelles questions</button>
+    </div>
+  </section>
+
+  <!-- 11 -->
+  <section>
+    <span class="eyebrow">Étape 11 · Un peu d’histoire</span>
+    <h2>Du bouchon de liège à la théorie cellulaire</h2>
+    <ol class="timeline">
+      <li><span class="when">1665</span><div class="what"><strong>Robert Hooke</strong><span>Avec un microscope qu’il a perfectionné, cet Anglais regarde une fine tranche de liège. Il voit de petites cases vides et les appelle « cells », du latin <em>cella</em>, la petite chambre. Il voyait en fait les parois de cellules mortes.</span></div></li>
+      <li><span class="when">années 1670</span><div class="what"><strong>Antoni van Leeuwenhoek</strong><span>Ce marchand de tissus hollandais fabrique lui-même de minuscules lentilles très puissantes. Dans une goutte d’eau, il découvre des « animalcules » qui nagent : les premiers êtres unicellulaires jamais observés.</span></div></li>
+      <li><span class="when">1831</span><div class="what"><strong>Robert Brown</strong><span>Le botaniste écossais remarque une petite boule dans les cellules d’orchidée et lui donne le nom de <strong>noyau</strong>.</span></div></li>
+      <li><span class="when">1838–1839</span><div class="what"><strong>Schleiden et Schwann</strong><span>Deux Allemands, l’un pour les plantes, l’autre pour les animaux, affirment que <strong>tous les êtres vivants sont faits de cellules</strong>.</span></div></li>
+      <li><span class="when">1855</span><div class="what"><strong>Rudolf Virchow</strong><span>Le médecin allemand rend célèbre la formule latine <em>Omnis cellula e cellula</em> : « toute cellule vient d’une cellule ».</span></div></li>
+      <li><span class="when">1931</span><div class="what"><strong>Le microscope électronique</strong><span>Ernst Ruska et Max Knoll construisent un microscope qui utilise des électrons au lieu de la lumière. On découvre enfin l’intérieur des mitochondries, et les virus.</span></div></li>
+    </ol>
+  </section>
+
+  <!-- 12 -->
+  <section>
+    <span class="eyebrow">Étape 12 · À toi de jouer</span>
+    <h2>Six exercices</h2>
+    <div class="exos">
+      <details>
+        <summary>Le grossissement<span class="q">Un microscope a un oculaire ×10 et un objectif ×40. Quel est son grossissement ? Sur la photo prise à ce grossissement, une cellule mesure 2 cm. Quelle est sa vraie taille ?</span></summary>
+        <div><span>Grossissement : 10 × 40 = <strong>×400</strong>. Vraie taille : 2 cm ÷ 400 = 0,005 cm = 0,05 mm = <strong>50 µm</strong>.</span></div>
+      </details>
+      <details>
+        <summary>Les globules rouges en file<span class="q">Un globule rouge mesure environ 7 µm. Combien faudrait-il en aligner pour faire 1 cm ?</span></summary>
+        <div><span>1 cm = 10 mm = 10 000 µm. 10 000 ÷ 7 ≈ <strong>1 430 globules rouges</strong>.</span></div>
+      </details>
+      <details>
+        <summary>Quelle cellule ?<span class="q">Au microscope, on voit des cellules rectangulaires avec une paroi épaisse, une grande vacuole et un noyau, mais sans rien de vert. D’où peuvent-elles venir ?</span></summary>
+        <div><span>Paroi et grande vacuole : c’est une <strong>cellule végétale</strong>. Sans chloroplastes, elle vient d’une partie de la plante qui ne reçoit pas de lumière : une <strong>racine</strong>, un oignon ou une pomme de terre, par exemple.</span></div>
+      </details>
+      <details>
+        <summary>Les bactéries<span class="q">Une bactérie se divise toutes les 20 minutes. Combien y en a-t-il après 2 heures ?</span></summary>
+        <div><span>2 h = 120 min, donc 120 ÷ 20 = 6 divisions. 2 × 2 × 2 × 2 × 2 × 2 = 2<sup>6</sup> = <strong>64 bactéries</strong>.</span></div>
+      </details>
+      <details>
+        <summary>La flamme<span class="q">Une flamme consomme du bois et du dioxygène, grandit et peut donner naissance à d’autres flammes. Est-elle vivante ?</span></summary>
+        <div><span><strong>Non.</strong> Elle n’est faite d’aucune cellule : c’est une réaction chimique, une combustion. Elle n’a pas non plus de « mode d’emploi » (ADN) qu’elle transmettrait.</span></div>
+      </details>
+      <details>
+        <summary>Combien dans le champ ?<span class="q">Avec l’objectif ×10, le champ d’un microscope mesure 1,8 mm de diamètre. Une cellule d’oignon mesure 0,25 mm de long. Combien de cellules peut-on aligner sur le diamètre du champ ?</span></summary>
+        <div><span>1,8 ÷ 0,25 = 7,2, donc environ <strong>7 cellules</strong> dans la longueur.</span></div>
+      </details>
+    </div>
+  </section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · La cellule</p><!--/tprint-->    <span class="eyebrow">À retenir</span>
+    <div class="box">
+      <span>• Tous les êtres vivants sont faits d’<strong>une ou plusieurs cellules</strong>. La cellule est la plus petite unité du vivant. Toute cellule vient de la <strong>division</strong> d’une autre cellule.</span>
+      <span>• Grossissement d’un microscope = <strong>oculaire × objectif</strong>. Plus on grossit, plus le champ est petit.</span>
+      <span>• Toute cellule a une <strong>membrane</strong> et du <strong>cytoplasme</strong>. La plupart ont un <strong>noyau</strong> (qui contient l’ADN) et des <strong>mitochondries</strong> (qui fournissent l’énergie).</span>
+      <span>• La cellule végétale a en plus une <strong>paroi</strong> rigide, une grande <strong>vacuole</strong> et, dans les parties vertes, des <strong>chloroplastes</strong> (photosynthèse).</span>
+      <span>• Ordres de grandeur : bactérie ≈ 2 µm, globule rouge ≈ 7 µm, cellule de joue ≈ 60 µm, limite de l’œil ≈ 0,1 mm. 1 µm = 0,001 mm.</span>
+      <span>• <strong>Unicellulaire</strong> : une seule cellule (bactérie, levure, paramécie). <strong>Pluricellulaire</strong> : des milliards de cellules spécialisées (humain : environ 30 000 milliards).</span>
+      <span>• Cellules → <strong>tissu</strong> → <strong>organe</strong> → <strong>système</strong> → <strong>organisme</strong>.</span>
+    </div>
+  <!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+<!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"></div><div class="tnav-end"><a class="tnav-home" href="biologie.html">⌂ Tous les tutoriels de biologie</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · La cellule<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 16 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+
+<script>
+/*
+  Crochets de test : window.__cellule
+  - mag(obj)                 → grossissement total avec l’oculaire ×10 (obj = 4, 10, 40 ou 100)
+  - fov(obj)                 → diamètre du champ en mm (nombre de champ 18 mm ÷ objectif)
+  - across(spec, obj)        → nombre de cellules (ou bactéries) sur un diamètre du champ ; spec = "oignon", "joue", "elodee", "yaourt"
+  - specimens                → { id: { label, size (µm) } }
+  - countYears(rate)         → années pour compter 3 × 10^13 cellules à rate cellules par seconde
+  - bacteria(min)            → nombre de bactéries après min minutes (une division toutes les 20 min)
+  - items                    → liste du jeu « vivant ou pas » [nom, code, explication], code "V" | "A" | "J"
+  - sizes                    → objets de la règle { id, label, m (en mètres) }
+  - setSpec(id), setObj(n), selectPart(id), setCellType("animal"|"plant"), selectSize(id), state()
+*/
+(function () {
+  'use strict';
+  function $(id) { return document.getElementById(id); }
+  var NS = 'http://www.w3.org/2000/svg';
+  function mk(parent, name, attrs, text) { var e = document.createElementNS(NS, name); for (var a in attrs) e.setAttribute(a, attrs[a]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; }
+  function fmt(x, d) { var r = Math.round(x * 1e6) / 1e6; if (Object.is(r, -0)) r = 0; return r.toLocaleString('fr-FR', { maximumFractionDigits: d == null ? 2 : d }); }
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function press(group, btn) { Array.prototype.forEach.call(group.children, function (b) { b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'); }); }
+
+  /* ---------- 1. Vivant ou pas ---------- */
+  var items = [
+    ['un chat', 'V', 'Il se nourrit, respire, grandit, se reproduit : il est fait de milliards de cellules.'],
+    ['un caillou', 'J', 'Il ne se nourrit pas, ne se reproduit pas et n’a aucune cellule.'],
+    ['un champignon', 'V', 'Les champignons sont des êtres vivants faits de cellules (ce ne sont pas des plantes).'],
+    ['une flamme', 'J', 'Elle consomme et grandit, mais elle n’a aucune cellule : c’est une réaction chimique.'],
+    ['une chaise en bois', 'A', 'Le bois est fait de cellules (surtout de leurs parois) d’un arbre qui était vivant.'],
+    ['une feuille morte', 'A', 'Ses cellules sont mortes, mais elles ont été vivantes.'],
+    ['de la levure de boulanger', 'V', 'Chaque grain contient des cellules vivantes au ralenti, qui se réveillent dans la pâte tiède.'],
+    ['un cristal de sel qui grandit', 'J', 'Un cristal peut grossir, mais il n’a pas de cellules et ne se nourrit pas.'],
+    ['une graine de haricot', 'V', 'Ses cellules sont vivantes, au ralenti. Avec de l’eau et de la chaleur, elle germe.'],
+    ['un robot aspirateur', 'J', 'Il bouge et « réagit », mais c’est une machine sans cellules.'],
+    ['un t-shirt en coton', 'A', 'Le coton vient des fibres de graines du cotonnier : des cellules végétales.'],
+    ['un coquillage vide', 'A', 'Il a été fabriqué par un animal vivant (un mollusque).'],
+    ['une bactérie', 'V', 'C’est un être vivant d’une seule cellule.'],
+    ['un nuage', 'J', 'Des gouttelettes d’eau : il bouge et grossit, mais sans aucune cellule.'],
+    ['une mousse sur un mur', 'V', 'C’est une petite plante, faite de cellules avec des chloroplastes.'],
+    ['du papier', 'A', 'Il est fabriqué avec les fibres du bois, donc avec des cellules d’arbre.']
+  ];
+  var LABEL = { V: 'vivant', A: 'a été vivant', J: 'jamais vivant' };
+  var sortOrder = shuffle(items.map(function (_, i) { return i; })), sortI = 0, sortGood = 0, sortTot = 0, sortDone = false;
+  function sortShow() {
+    $('sortItem').textContent = items[sortOrder[sortI]][0];
+    sortDone = false; $('sortOut').className = 'res'; $('sortOut').innerHTML = '<span>Choisis une réponse.</span>';
+  }
+  function sortAnswer(code) {
+    var it = items[sortOrder[sortI]], o = $('sortOut');
+    if (!sortDone) { sortTot++; if (code === it[1]) sortGood++; sortDone = true; }
+    if (code === it[1]) { o.className = 'res ok'; o.innerHTML = '<strong>Juste : ' + LABEL[it[1]] + '.</strong><span>' + it[2] + '</span>'; }
+    else { o.className = 'res no'; o.innerHTML = '<strong>Non : ' + LABEL[it[1]] + '.</strong><span>' + it[2] + '</span>'; }
+    $('sortScore').textContent = sortGood + ' / ' + sortTot;
+  }
+  $('sortV').addEventListener('click', function () { sortAnswer('V'); });
+  $('sortA').addEventListener('click', function () { sortAnswer('A'); });
+  $('sortJ').addEventListener('click', function () { sortAnswer('J'); });
+  $('sortNext').addEventListener('click', function () { sortI = (sortI + 1) % items.length; if (sortI === 0) shuffle(sortOrder); sortShow(); });
+  sortShow();
+
+  /* ---------- 2. Microscope ---------- */
+  var FIELD = 18; // nombre de champ de l’oculaire (mm)
+  var OBJS = [4, 10, 40, 100];
+  var specimens = {
+    oignon: { label: 'Peau d’oignon', size: 250 },
+    joue: { label: 'Cellules de la joue', size: 60 },
+    elodee: { label: 'Feuille d’élodée', size: 110 },
+    yaourt: { label: 'Bactéries du yaourt', size: 3 }
+  };
+  function mag(obj) { return 10 * obj; }
+  function fov(obj) { return FIELD / obj; }
+  function across(spec, obj) { return fov(obj) * 1000 / specimens[spec].size; }
+  var spec = 'oignon', obj = 4;
+  var canvas = $('scope'), ctx = canvas.getContext('2d');
+  function hash(i, j, s) { var h = Math.sin(i * 127.1 + j * 311.7 + (s || 0) * 74.7) * 43758.5453; return h - Math.floor(h); }
+
+  function drawScope() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1), W = 300;
+    if (canvas.width !== W * dpr) { canvas.width = W * dpr; canvas.height = W * dpr; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, W);
+    var cx = W / 2, cy = W / 2, R = W / 2 - 4, F = fov(obj) * 1000, k = 2 * R / F; // k : pixels par µm
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R, 0, 2 * Math.PI); ctx.clip();
+    ctx.fillStyle = spec === 'joue' ? '#f4f7fb' : '#faf6e4'; ctx.fillRect(0, 0, W, W);
+    var half = F / 2;
+    function X(x) { return cx + x * k; } function Y(y) { return cy + y * k; }
+
+    if (spec === 'oignon' || spec === 'elodee') {
+      var cw = spec === 'oignon' ? 250 : 110, ch = spec === 'oignon' ? 60 : 28;
+      var fill = spec === 'oignon' ? '#f1dfae' : (k * 2.5 >= 0.9 ? '#e3f1c8' : '#bfdc8c');
+      var stroke = spec === 'oignon' ? '#a77b45' : '#5f8a2e';
+      var j0 = Math.floor(-half / ch) - 1, j1 = Math.ceil(half / ch) + 1;
+      ctx.lineWidth = Math.max(0.5, Math.min(2.5, k * (spec === 'oignon' ? 4 : 2)));
+      for (var j = j0; j <= j1; j++) {
+        var off = (j % 2 ? cw / 2 : 0) + (hash(j, 7, 1) - 0.5) * cw * 0.3;
+        var i0 = Math.floor((-half - off) / cw) - 1, i1 = Math.ceil((half - off) / cw) + 1;
+        for (var i = i0; i <= i1; i++) {
+          var x0 = i * cw + off, y0 = j * ch;
+          if (Math.abs(x0 + cw / 2) > half + cw || Math.abs(y0 + ch / 2) > half + ch) continue;
+          ctx.fillStyle = fill; ctx.strokeStyle = stroke;
+          ctx.fillRect(X(x0), Y(y0), cw * k, ch * k); ctx.strokeRect(X(x0), Y(y0), cw * k, ch * k);
+          var nr = spec === 'oignon' ? 10 : 6;
+          if (nr * k >= 0.8) {
+            var nx = x0 + cw * (0.2 + 0.6 * hash(i, j, 2)), ny = y0 + ch * (0.35 + 0.3 * hash(i, j, 3));
+            ctx.fillStyle = spec === 'oignon' ? '#8a5a2b' : 'rgba(80,90,60,.55)';
+            ctx.beginPath(); ctx.ellipse(X(nx), Y(ny), nr * k, nr * k * 0.85, 0, 0, 2 * Math.PI); ctx.fill();
+          }
+          if (spec === 'elodee' && k * 2.5 >= 0.9) {
+            ctx.fillStyle = '#2f8a2a';
+            for (var c = 0; c < 18; c++) {
+              var t = hash(i, j, 10 + c), side = Math.floor(hash(i, j, 40 + c) * 4), px, py, m = 4;
+              if (side === 0) { px = x0 + m + t * (cw - 2 * m); py = y0 + m; }
+              else if (side === 1) { px = x0 + m + t * (cw - 2 * m); py = y0 + ch - m; }
+              else if (side === 2) { px = x0 + m; py = y0 + m + t * (ch - 2 * m); }
+              else { px = x0 + cw - m; py = y0 + m + t * (ch - 2 * m); }
+              ctx.beginPath(); ctx.ellipse(X(px), Y(py), 2.8 * k, 2 * k, side < 2 ? 0 : Math.PI / 2, 0, 2 * Math.PI); ctx.fill();
+            }
+          }
+        }
+      }
+    } else if (spec === 'joue') {
+      var B = 150, b0 = Math.floor(-half / B) - 1, b1 = Math.ceil(half / B) + 1;
+      ctx.lineWidth = Math.max(0.6, Math.min(2, k * 1.5));
+      for (var bj = b0; bj <= b1; bj++) for (var bi = b0; bi <= b1; bi++) {
+        var p = hash(bi, bj, 5);
+        if (!(bi === 0 && bj === 0) && p > 0.4) continue;
+        var ccx = bi * B + (bi === 0 && bj === 0 ? 0 : hash(bi, bj, 6) * B), ccy = bj * B + (bi === 0 && bj === 0 ? 0 : hash(bi, bj, 7) * B);
+        var rad = 26 + 8 * hash(bi, bj, 8);
+        ctx.beginPath();
+        for (var q = 0; q < 9; q++) {
+          var ang = q / 9 * 2 * Math.PI + hash(bi, bj, 9), rr = rad * (0.82 + 0.3 * hash(bi, bj, 20 + q));
+          var qx = X(ccx + rr * Math.cos(ang)), qy = Y(ccy + rr * Math.sin(ang));
+          if (q === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+        }
+        ctx.closePath(); ctx.fillStyle = 'rgba(160,190,230,.55)'; ctx.fill(); ctx.strokeStyle = '#4a6fae'; ctx.stroke();
+        if (4 * k >= 0.7) { ctx.fillStyle = '#25427e'; ctx.beginPath(); ctx.arc(X(ccx + 3), Y(ccy - 2), Math.max(0.7, 4 * k), 0, 2 * Math.PI); ctx.fill(); }
+      }
+    } else if (spec === 'yaourt') {
+      if (k * 3 < 1) {
+        ctx.fillStyle = 'rgba(110,70,160,.10)';
+        for (var g = 0; g < 500; g++) { ctx.beginPath(); ctx.arc(10 + hash(g, 1, 3) * (W - 20), 10 + hash(g, 2, 3) * (W - 20), 0.6 + hash(g, 3, 3), 0, 2 * Math.PI); ctx.fill(); }
+      } else {
+        var Bs = 6, s0 = Math.floor(-half / Bs) - 1, s1 = Math.ceil(half / Bs) + 1;
+        ctx.fillStyle = '#6b3fa0'; ctx.strokeStyle = '#6b3fa0'; ctx.lineCap = 'round';
+        for (var sj = s0; sj <= s1; sj++) for (var si = s0; si <= s1; si++) {
+          var pp = hash(si, sj, 11); if (pp > 0.3) continue;
+          var bx = si * Bs + hash(si, sj, 12) * Bs, by = sj * Bs + hash(si, sj, 13) * Bs, an = hash(si, sj, 14) * Math.PI;
+          if (pp < 0.18) { // bâtonnet (lactobacille)
+            var L = 1.6 + hash(si, sj, 15);
+            ctx.lineWidth = Math.max(1, 0.8 * k);
+            ctx.beginPath(); ctx.moveTo(X(bx - L * Math.cos(an)), Y(by - L * Math.sin(an))); ctx.lineTo(X(bx + L * Math.cos(an)), Y(by + L * Math.sin(an))); ctx.stroke();
+          } else { // petite chaîne de coques (streptocoques)
+            for (var n = 0; n < 3; n++) { ctx.beginPath(); ctx.arc(X(bx + n * 1.1 * Math.cos(an)), Y(by + n * 1.1 * Math.sin(an)), Math.max(0.7, 0.5 * k), 0, 2 * Math.PI); ctx.fill(); }
+          }
+        }
+      }
+    }
+    ctx.restore();
+    // pointeur de l’oculaire
+    ctx.strokeStyle = 'rgba(0,0,0,.55)'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + R * 0.45, cy - R * 0.2); ctx.stroke();
+    // barre d’échelle : la plus grande longueur « ronde » qui tient dans ~ 70 px
+    var target = 70 / k, nice = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000], L2 = nice[0];
+    nice.forEach(function (v) { if (v <= target) L2 = v; });
+    var bxp = cx - L2 * k / 2, byp = W - 34;
+    ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(bxp - 8, byp - 18, L2 * k + 16, 26);
+    ctx.fillStyle = '#111'; ctx.fillRect(bxp, byp, L2 * k, 3);
+    ctx.font = '600 11px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+    ctx.fillText(L2 >= 1000 ? fmt(L2 / 1000) + ' mm' : L2 + ' µm', cx, byp - 5);
+  }
+
+  var SCOPE_TXT = {
+    oignon: function () { return obj === 4 ? 'On devine un pavage de petites briques : chaque brique est une cellule.' : obj === 10 ? 'Les cellules sont bien séparées par leur paroi. Le noyau apparaît comme un point brun.' : obj === 40 ? 'Il ne reste que quelques cellules dans le champ : on voit bien la paroi épaisse et le noyau coloré par l’iode.' : 'Une seule cellule remplit presque le champ : un grossissement trop fort pour l’oignon, ×100 ou ×400 suffisent.'; },
+    joue: function () { return obj === 4 ? 'On voit à peine des taches : les cellules de la joue sont petites et éparpillées.' : obj === 10 ? 'Des cellules plates, irrégulières, avec un point foncé au centre : le noyau.' : 'Pas de paroi : la cellule animale a une forme souple. Le noyau est bien coloré par le bleu de méthylène.'; },
+    elodee: function () { return obj <= 10 ? 'Des cellules allongées, toutes vertes : à ce grossissement, on ne distingue pas encore ce qui les colore.' : 'On voit les chloroplastes, de petits grains verts collés le long de la paroi.'; },
+    yaourt: function () { return obj <= 10 ? 'On ne voit presque rien : les bactéries sont bien trop petites pour ce grossissement.' : obj === 40 ? 'De minuscules bâtonnets et des petites chaînes de grains : ce sont des bactéries. Pour les voir nettement, il faut ×1000.' : 'À ×1000 (avec une goutte d’huile sous l’objectif), on distingue des bâtonnets (lactobacilles) et des chaînes de grains (streptocoques).'; }
+  };
+  function scopeUpdate() {
+    var a = across(spec, obj);
+    $('scMag').textContent = '×' + mag(obj);
+    $('scFov').textContent = fov(obj) >= 1 ? fmt(fov(obj), 2) + ' mm' : fmt(fov(obj) * 1000, 0) + ' µm';
+    $('scN').textContent = a < 1 ? 'moins d’une' : '≈ ' + fmt(a, a < 10 ? 1 : 0);
+    $('scOut').innerHTML = '<strong>' + specimens[spec].label + ' à ×' + mag(obj) + '</strong><span>' + SCOPE_TXT[spec]() + '</span>';
+    canvas.setAttribute('aria-label', specimens[spec].label + ' au grossissement ×' + mag(obj) + '. ' + SCOPE_TXT[spec]());
+    drawScope();
+  }
+  Object.keys(specimens).forEach(function (id) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = specimens[id].label; b.dataset.id = id; b.setAttribute('aria-pressed', id === spec ? 'true' : 'false');
+    b.addEventListener('click', function () { spec = id; press($('specBtns'), b); scopeUpdate(); });
+    $('specBtns').appendChild(b);
+  });
+  OBJS.forEach(function (o) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '×' + o; b.dataset.id = o; b.setAttribute('aria-pressed', o === obj ? 'true' : 'false');
+    b.setAttribute('aria-label', 'Objectif ×' + o);
+    b.addEventListener('click', function () { obj = o; press($('objBtns'), b); scopeUpdate(); });
+    $('objBtns').appendChild(b);
+  });
+  scopeUpdate();
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawScope);
+
+  /* ---------- 3. La cellule ---------- */
+  var parts = {
+    membrane: { label: 'Membrane', both: true, txt: 'Une enveloppe fine et souple qui entoure la cellule. Elle trie ce qui entre (eau, nourriture, dioxygène) et ce qui sort (déchets).' },
+    cytoplasme: { label: 'Cytoplasme', both: true, txt: 'Une sorte de gelée, surtout faite d’eau, qui remplit la cellule. Les organites y baignent et beaucoup de réactions chimiques s’y passent.' },
+    noyau: { label: 'Noyau', both: true, txt: 'Il contient l’ADN, le « mode d’emploi » de la cellule. Il commande son fonctionnement et est recopié quand la cellule se divise.' },
+    mitochondries: { label: 'Mitochondries', both: true, txt: 'Les centrales d’énergie : elles utilisent le sucre (glucose) et le dioxygène pour fournir de l’énergie à la cellule. C’est la respiration cellulaire. Les plantes en ont aussi.' },
+    paroi: { label: 'Paroi', both: false, txt: 'Une enveloppe rigide en cellulose, autour de la membrane. Elle donne sa forme à la cellule et rend le bois solide. C’est elle que Hooke a vue dans le liège.' },
+    vacuole: { label: 'Vacuole', both: false, txt: 'Un grand sac rempli d’eau et de sels. Pleine, elle rend la cellule ferme. Quand la plante manque d’eau, les vacuoles se vident et la plante fane.' },
+    chloroplastes: { label: 'Chloroplastes', both: false, txt: 'Ils contiennent la chlorophylle, qui est verte. Avec la lumière, l’eau et le dioxyde de carbone, ils fabriquent du sucre : c’est la photosynthèse.' }
+  };
+  var cellType = 'animal', partSel = null, cellSvg = $('cell');
+  function selectPart(id) {
+    partSel = id;
+    Array.prototype.forEach.call(cellSvg.querySelectorAll('[data-part]'), function (el) { el.classList.toggle('on', el.getAttribute('data-part') === id); });
+    Array.prototype.forEach.call($('partBtns').children, function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+    var P = parts[id], o = $('partOut');
+    if (!P) { o.className = 'res'; o.innerHTML = '<span>Touche une partie de la cellule.</span>'; $('cellLabel').textContent = ''; return; }
+    if (!P.both && cellType === 'animal') {
+      o.className = 'res no'; o.innerHTML = '<strong>' + P.label + ' : pas dans une cellule animale</strong><span>' + P.txt + ' Passe à la cellule végétale pour la voir.</span>';
+      $('cellLabel').textContent = '';
+      return;
+    }
+    o.className = 'res'; o.innerHTML = '<strong>' + P.label + (P.both ? ' (cellules animales et végétales)' : ' (seulement chez les plantes)') + '</strong><span>' + P.txt + '</span>';
+    $('cellLabel').textContent = P.label;
+  }
+  function setCellType(t) {
+    cellType = t;
+    cellSvg.classList.toggle('plant', t === 'plant');
+    $('cellAnimal').setAttribute('aria-pressed', t === 'animal' ? 'true' : 'false');
+    $('cellPlant').setAttribute('aria-pressed', t === 'plant' ? 'true' : 'false');
+    if (partSel) selectPart(partSel);
+  }
+  Object.keys(parts).forEach(function (id) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = parts[id].label; b.dataset.id = id; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { selectPart(id); });
+    $('partBtns').appendChild(b);
+  });
+  Array.prototype.forEach.call(cellSvg.querySelectorAll('[data-part]'), function (el) {
+    el.addEventListener('click', function (e) { e.stopPropagation(); selectPart(el.getAttribute('data-part')); });
+  });
+  $('cellAnimal').addEventListener('click', function () { setCellType('animal'); });
+  $('cellPlant').addEventListener('click', function () { setCellType('plant'); });
+
+  /* ---------- 4. Les tailles ---------- */
+  var sizes = [
+    { id: 'virus', label: 'virus de la grippe', m: 1e-7, note: 'Ce n’est pas une cellule ! Trop petit pour le microscope optique : il faut un microscope électronique.' },
+    { id: 'bact', label: 'bactérie E. coli', m: 2e-6, note: 'Une cellule sans noyau. Visible seulement avec un fort grossissement (×1000).' },
+    { id: 'gr', label: 'globule rouge', m: 7e-6, note: 'Une cellule du sang, sans noyau chez l’humain.' },
+    { id: 'joue', label: 'cellule de la joue', m: 6e-5, note: 'Une cellule animale typique, visible à ×100.' },
+    { id: 'ovule', label: 'ovule humain', m: 1.2e-4, note: 'Une des plus grandes cellules du corps humain : à la limite de ce que l’œil peut voir.' },
+    { id: 'oignon', label: 'cellule d’oignon', m: 2.5e-4, note: 'Une cellule végétale allongée, facile à observer à ×40 ou ×100.' },
+    { id: 'jaune', label: 'jaune d’œuf de poule', m: 3e-2, note: 'Une seule cellule géante (si l’œuf n’est pas fécondé), gorgée de réserves pour un futur poussin.' },
+    { id: 'neur', label: 'neurone le plus long', m: 1, note: 'Une seule cellule nerveuse, de la moelle épinière jusqu’au pied : jusqu’à environ 1 m de long, mais très fine.' }
+  ];
+  var ruler = $('ruler'), RX0 = 24, RX1 = 336, RY = 120, E0 = -7, E1 = 0;
+  function rx(m) { return RX0 + (Math.log10(m) - E0) / (E1 - E0) * (RX1 - RX0); }
+  (function drawRuler() {
+    // zones : visible à l’œil, microscope optique, microscope électronique
+    mk(ruler, 'rect', { x: rx(1e-4), y: RY - 6, width: rx(1) - rx(1e-4), height: 12, fill: 'var(--acc-soft)' });
+    mk(ruler, 'rect', { x: rx(2e-7), y: RY - 6, width: rx(1e-4) - rx(2e-7), height: 12, fill: 'var(--nuc-soft)' });
+    mk(ruler, 'rect', { x: RX0, y: RY - 6, width: rx(2e-7) - RX0, height: 12, fill: 'var(--two-soft)' });
+    mk(ruler, 'line', { x1: RX0, y1: RY, x2: RX1, y2: RY, stroke: 'var(--ink)', 'stroke-width': 2 });
+    var labels = ['0,1 µm', '1 µm', '10 µm', '0,1 mm', '1 mm', '1 cm', '10 cm', '1 m'];
+    for (var e = E0; e <= E1; e++) {
+      var x = rx(Math.pow(10, e));
+      mk(ruler, 'line', { x1: x, y1: RY - 8, x2: x, y2: RY + 8, stroke: 'var(--ink)', 'stroke-width': 2 });
+      mk(ruler, 'text', { x: x, y: RY + 24, 'font-size': 9.5, 'text-anchor': 'middle' }, labels[e - E0]);
+    }
+    mk(ruler, 'text', { x: (rx(1e-4) + RX1) / 2, y: RY + 44, 'font-size': 10, 'text-anchor': 'middle', fill: 'var(--acc-ink)', style: 'fill:var(--acc-ink)' }, 'à l’œil nu');
+    mk(ruler, 'text', { x: (rx(2e-7) + rx(1e-4)) / 2, y: RY + 44, 'font-size': 10, 'text-anchor': 'middle', style: 'fill:var(--nuc)' }, 'microscope optique');
+    mk(ruler, 'text', { x: RX0 + 2, y: RY + 58, 'font-size': 10, 'text-anchor': 'start', style: 'fill:var(--two)' }, 'électronique');
+    sizes.forEach(function (s, n) {
+      var x = rx(s.m), y = 22 + (n % 3) * 28;
+      var g = mk(ruler, 'g', { 'class': 'item', 'data-id': s.id });
+      mk(g, 'line', { x1: x, y1: y + 6, x2: x, y2: RY - 6, stroke: 'var(--ink-soft)', 'stroke-width': 1, 'stroke-dasharray': '2 2' });
+      mk(g, 'circle', { cx: x, cy: y, r: 6, fill: 'var(--acc)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+      g.addEventListener('click', function () { selectSize(s.id); });
+    });
+  })();
+  function sizeText(m) {
+    var um = m * 1e6;
+    if (um < 1) return fmt(um, 1) + ' µm';
+    if (um < 1000) return fmt(um, 0) + ' µm';
+    if (m < 0.01) return fmt(m * 1000, 1) + ' mm';
+    if (m < 1) return fmt(m * 100, 0) + ' cm';
+    return fmt(m, 0) + ' m';
+  }
+  function selectSize(id) {
+    var s = sizes.filter(function (z) { return z.id === id; })[0]; if (!s) return;
+    Array.prototype.forEach.call(ruler.querySelectorAll('.item'), function (g) { g.classList.toggle('on', g.getAttribute('data-id') === id); });
+    Array.prototype.forEach.call($('sizeBtns').children, function (b) { b.setAttribute('aria-pressed', b.dataset.id === id ? 'true' : 'false'); });
+    var perMm = 1e-3 / s.m, eye = s.m >= 1e-4 ? 'oui' : 'non';
+    var line = perMm >= 1 ? 'Il en faut environ <strong>' + fmt(perMm, perMm < 10 ? 1 : 0) + '</strong> côte à côte pour faire 1 mm.' : 'Il est ' + fmt(1 / perMm, 0) + ' fois plus grand que 1 mm.';
+    $('sizeOut').innerHTML = '<strong>' + s.label + ' : environ ' + sizeText(s.m) + '</strong><span>' + line + ' Visible à l’œil nu : ' + eye + '. ' + s.note + '</span>';
+  }
+  sizes.forEach(function (s) {
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = s.label; b.dataset.id = s.id; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', function () { selectSize(s.id); });
+    $('sizeBtns').appendChild(b);
+  });
+  selectSize('gr');
+
+  /* ---------- 5. Compter ses cellules ---------- */
+  var NCELLS = 3e13, YEAR = 365.25 * 24 * 3600;
+  function countYears(rate) { return NCELLS / rate / YEAR; }
+  function cntUpdate() {
+    var rate = Math.pow(10, +$('cntRate').value), y = countYears(rate);
+    $('cntRateV').textContent = fmt(rate, 0);
+    var cmp = y > 200000 ? 'Les premiers humains modernes sont apparus il y a environ 300 000 ans : même eux n’auraient pas fini.'
+      : y > 5000 ? 'Plus longtemps que toute l’histoire écrite de l’humanité.'
+      : y > 100 ? 'Plus longtemps qu’une vie humaine.'
+      : 'Et pendant ce temps, ton corps aurait remplacé une bonne partie de tes cellules.';
+    $('cntOut').innerHTML = '<strong>Il te faudrait environ ' + fmt(Math.round(y / (y > 1000 ? 1000 : 1)) * (y > 1000 ? 1000 : 1), 0) + ' ans.</strong><span>30 000 000 000 000 ÷ ' + fmt(rate, 0) + ' = ' + fmt(NCELLS / rate, 0) + ' secondes. ' + cmp + '</span>';
+  }
+  $('cntRate').addEventListener('input', cntUpdate); cntUpdate();
+
+  /* ---------- 6. Niveaux d’organisation ---------- */
+  var LEVELS = {
+    human: [
+      ['cellule', 'Une cellule musculaire du cœur', 'Longue, elle se contracte.'],
+      ['tissu', 'Le tissu musculaire cardiaque', 'Des millions de cellules musculaires qui se contractent ensemble.'],
+      ['organe', 'Le cœur', 'Du tissu musculaire, mais aussi du tissu nerveux, des vaisseaux et des enveloppes.'],
+      ['système', 'Le système circulatoire', 'Le cœur, les artères, les veines et le sang : il transporte le dioxygène et la nourriture partout.'],
+      ['organisme', 'Toi', 'Tous tes systèmes ensemble : circulation, respiration, digestion, nerfs, muscles…']
+    ],
+    plant: [
+      ['cellule', 'Une cellule de feuille', 'Pleine de chloroplastes.'],
+      ['tissu', 'Le tissu chlorophyllien', 'Des couches de cellules vertes qui font la photosynthèse.'],
+      ['organe', 'La feuille', 'Avec aussi une peau (l’épiderme), des nervures et de petits trous pour les échanges de gaz.'],
+      ['système', 'Les parties aériennes', 'Les feuilles, la tige et les fleurs, reliées par les vaisseaux qui transportent la sève.'],
+      ['organisme', 'Le pommier', 'Racines, tige, feuilles, fleurs et fruits : une plante entière.']
+    ]
+  };
+  var lvKind = 'human', lvI = 0;
+  function lvRender() {
+    var L = LEVELS[lvKind], ol = $('ladder'); ol.innerHTML = '';
+    L.forEach(function (lv, n) {
+      var li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = lv[0]; b.setAttribute('aria-pressed', n === lvI ? 'true' : 'false');
+      b.addEventListener('click', function () { lvI = n; lvRender(); });
+      li.appendChild(b); ol.appendChild(li);
+    });
+    var cur = L[lvI];
+    $('lvOut').innerHTML = '<strong>' + cur[0].charAt(0).toUpperCase() + cur[0].slice(1) + ' : ' + cur[1] + '</strong><span>' + cur[2] + '</span>';
+  }
+  $('lvHuman').addEventListener('click', function () { lvKind = 'human'; press(this.parentNode, this); lvRender(); });
+  $('lvPlant').addEventListener('click', function () { lvKind = 'plant'; press(this.parentNode, this); lvRender(); });
+  lvRender();
+
+  /* ---------- 8. Division des bactéries ---------- */
+  function bacteria(min) { return Math.pow(2, Math.floor(min / 20)); }
+  function bactUpdate() {
+    var gen = +$('bactT').value, min = gen * 20, n = bacteria(min), svg = $('bactFig');
+    var h = Math.floor(min / 60), mm = min % 60;
+    $('bactTV').textContent = (h ? h + ' h ' : '') + (mm || !h ? mm + ' min' : '');
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    var shown = Math.min(n, 256), cols = shown <= 8 ? shown : shown <= 64 ? 16 : 32, rows = Math.ceil(shown / cols);
+    var cw = 340 / cols, chh = Math.min(26, 130 / rows), w = Math.min(cw * 0.75, 30), hh = Math.min(chh * 0.6, 12);
+    for (var i = 0; i < shown; i++) {
+      var c = i % cols, r = Math.floor(i / cols);
+      mk(svg, 'rect', { x: 10 + c * cw + (cw - w) / 2, y: 75 - rows * chh / 2 + r * chh + (chh - hh) / 2, width: w, height: hh, rx: hh / 2, fill: 'var(--acc-soft)', stroke: 'var(--acc)', 'stroke-width': shown > 64 ? 0.8 : 1.5 });
+    }
+    if (n > 256) mk(svg, 'text', { x: 180, y: 146, 'font-size': 11, 'text-anchor': 'middle' }, '(seulement 256 dessinées)');
+    $('bactOut').innerHTML = '<strong>' + gen + ' division' + (gen > 1 ? 's' : '') + ' : ' + fmt(n, 0) + ' bactérie' + (n > 1 ? 's' : '') + '</strong><span>' + (gen === 0 ? 'Au départ, une seule bactérie.' : 'Le nombre double à chaque division : 2<sup>' + gen + '</sup> = ' + fmt(n, 0) + '.') + (gen >= 24 ? ' Après 8 heures, plus de 16 millions !' : '') + '</span>';
+  }
+  $('bactT').addEventListener('input', bactUpdate); bactUpdate();
+
+  /* ---------- Quiz ---------- */
+  var pool = [
+    { q: 'Quelle est la plus petite unité vivante ?', o: ['la cellule', 'l’atome', 'l’organe', 'le noyau'], why: 'un atome n’est pas vivant ; une cellule seule peut vivre' },
+    { q: 'Oculaire ×10 et objectif ×40 : quel grossissement ?', o: ['×400', '×50', '×40', '×4 000'], why: 'on multiplie : 10 × 40 = 400' },
+    { q: 'Que trouve-t-on dans une cellule végétale mais pas dans une cellule animale ?', o: ['une paroi', 'un noyau', 'une membrane', 'des mitochondries'], why: 'la paroi rigide en cellulose est propre aux plantes' },
+    { q: 'Où se trouve l’ADN, le « mode d’emploi » de la cellule ?', o: ['dans le noyau', 'dans la paroi', 'dans la vacuole', 'dans la membrane'], why: 'le noyau contient l’ADN' },
+    { q: 'À quoi servent les chloroplastes ?', o: ['à fabriquer du sucre avec la lumière', 'à stocker de l’eau', 'à rendre la cellule rigide', 'à commander la cellule'], why: 'c’est la photosynthèse' },
+    { q: 'Les cellules d’une racine de carotte ont-elles des chloroplastes ?', o: ['non', 'oui', 'seulement en été', 'seulement la nuit'], why: 'la racine pousse dans le noir : pas de chloroplastes' },
+    { q: 'Les cellules des plantes ont-elles des mitochondries ?', o: ['oui', 'non, elles ont des chloroplastes à la place', 'seulement dans les fleurs', 'seulement la nuit'], why: 'plantes et animaux ont des mitochondries pour tirer l’énergie du sucre' },
+    { q: 'Combien mesure environ une bactérie ?', o: ['2 µm', '2 mm', '2 nm', '0,2 mm'], why: 'environ 1 à 5 µm, soit quelques millièmes de millimètre' },
+    { q: '1 µm, c’est…', o: ['un millième de millimètre', 'un dixième de millimètre', 'un centième de millimètre', 'un millionième de millimètre'], why: '1 mm = 1 000 µm' },
+    { q: 'Un être fait d’une seule cellule est…', o: ['unicellulaire', 'pluricellulaire', 'un tissu', 'un virus'], why: '« uni » = un seul' },
+    { q: 'Lequel n’est PAS une cellule ?', o: ['un virus', 'une levure', 'une bactérie', 'un globule rouge'], why: 'un virus n’est pas une cellule : il a besoin d’une cellule pour se multiplier' },
+    { q: 'Des cellules semblables qui travaillent ensemble forment…', o: ['un tissu', 'un organe', 'un organisme', 'un noyau'], why: 'cellules → tissu → organe → système → organisme' },
+    { q: 'Une bactérie se divise toutes les 20 minutes. Combien y en a-t-il après 1 heure ?', o: ['8', '3', '6', '60'], why: '3 divisions : 2 × 2 × 2 = 8' },
+    { q: 'Quelle cellule humaine n’a pas de noyau ?', o: ['le globule rouge', 'le neurone', 'la cellule de la joue', 'la cellule musculaire'], why: 'le globule rouge perd son noyau en se formant' },
+    { q: 'Qui a donné le nom de « cellule » en 1665 ?', o: ['Robert Hooke', 'Louis Pasteur', 'Charles Darwin', 'Albert Einstein'], why: 'en observant du liège au microscope' },
+    { q: 'Quand on passe de l’objectif ×10 à l’objectif ×40, le champ visible…', o: ['devient 4 fois plus petit', 'devient 4 fois plus grand', 'ne change pas', 'devient 40 fois plus petit'], why: 'plus on grossit, moins on voit de surface : 1,8 mm → 0,45 mm' }
+  ];
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    var sel = shuffle(pool.slice()).slice(0, 8);
+    sel.forEach(function (Q, k) {
+      var li = document.createElement('li'), good = Q.o[0], opts = shuffle(Q.o.slice());
+      li.innerHTML = '<span>' + Q.q + '</span><div class="choices" role="group" aria-label="Réponses à la question ' + (k + 1) + '"></div><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      var box = li.querySelector('.choices');
+      opts.forEach(function (o, n) {
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'qb' + k + '_' + n; b.textContent = o; b.setAttribute('aria-pressed', 'false');
+        b.addEventListener('click', function () {
+          Array.prototype.forEach.call(box.children, function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+          var fb = $('qf' + k);
+          if (o === good) { fb.className = 'fb ok'; fb.textContent = 'Bravo, c’est juste !'; done[k] = true; }
+          else { done[k] = false; fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la réponse est « ' + good + ' ».<span>' + Q.why + '</span>'; }
+          $('score').textContent = done.filter(Boolean).length + ' / 8';
+        });
+        box.appendChild(b);
+      });
+      quiz.appendChild(li);
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__cellule = {
+    mag: mag, fov: fov, across: across, specimens: specimens, countYears: countYears, bacteria: bacteria, items: items, sizes: sizes,
+    setSpec: function (id) { var b = $('specBtns').querySelector('[data-id="' + id + '"]'); if (b) b.click(); },
+    setObj: function (n) { var b = $('objBtns').querySelector('[data-id="' + n + '"]'); if (b) b.click(); },
+    selectPart: selectPart, setCellType: setCellType, selectSize: selectSize,
+    state: function () { return { spec: spec, obj: obj, cellType: cellType, part: partSel }; }
+  };
+})();
+</script>
+</body>
+</html>

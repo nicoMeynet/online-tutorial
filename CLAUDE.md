@@ -40,11 +40,12 @@ Tout ce qui se trouve entre `<!--ticons-->`, `<!--tnav-->`, `<!--tprint-->` et `
 ## Ajouter un tutoriel (checklist)
 
 1. Écrire la page `nouveau-tutoriel.html`.
-2. Sur l'accueil de la matière (`maths.html`, `physique.html`, `numerique.html`, `religions.html`, `geographie.html` ou `francais.html`) :
+2. Sur l'accueil de la matière (`maths.html`, `physique.html`, `biologie.html`, `numerique.html`, `religions.html`, `geographie.html` ou `francais.html`) :
    - ajouter la carte `<a class="card" …>` dans la bonne catégorie, avec symbole, niveau (`<span class="lvl">`) et description courte. **La position de la carte fixe l'ordre précédent/suivant** ;
    - augmenter à la main les compteurs : « N tutoriels interactifs » dans le header, `id="count"` et le `<span class="n">` de la catégorie ;
    - ajouter les mots-clés de recherche (sans accents) dans l'objet JS en bas de la page.
    La citoyenneté et l'histoire sont dans `geographie.html`.
+   Une nouvelle matière doit être ajoutée dans les listes de matières de `accueil.py`, `difficulte.py`, `fiches.py`, `liens.py`, `parcours.py` et `progress.js` (voir le commit qui ajoute la biologie).
 3. `tools/difficulte.py` : ajouter le slug dans `DIFF` (1 facile, 2 moyen, 3 difficile).
 4. `tools/parcours.py` : placer le slug dans un ou plusieurs `TRACKS`, et dans `PRE` s'il a un prérequis important.
 5. `tools/liens.py` : ajouter dans `TOPICS` les expressions qui doivent devenir un lien vers la page (« la loi des sinus », …). Le script les trie lui-même, de la plus longue à la plus courte.

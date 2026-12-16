@@ -41,6 +41,8 @@ TRACKS = [
         "les-transformations-chimiques", "les-acides-et-les-bases", "les-forces", "le-poids-et-la-masse", "la-gravitation",
         "les-formes-d-energie", "l-energie-cinetique-et-la-securite-routiere", "la-loi-d-ohm",
         "la-puissance-et-l-energie-electrique", "les-signaux-et-la-communication", "revisions-brevet-physique"]),
+    ("bio1", "biologie", "Découvrir le vivant", "9H–11H", "De la cellule au corps humain et aux écosystèmes.", [
+        "la-cellule"]),
     ("securite", "numerique", "Se protéger en ligne", "9H–10H", "Comprendre la manipulation, repérer les arnaques, protéger ses comptes, ses appareils et sa vie privée.", [
         "comment-on-te-manipule", "reperer-les-arnaques", "les-mots-de-passe", "les-virus-et-les-mises-a-jour",
         "naviguer-en-securite", "les-donnees-personnelles", "le-cyberharcelement"]),
@@ -177,17 +179,17 @@ CSS = r"""
 :root {
   --paper: #f6f7fb; --grid: #e2e6f0; --card: #ffffff; --ink: #1d2233; --soft: #545b72; --line: #d6dae6;
   --red: #cf3a52; --navy: #1f2a5c; --hl: #ffd34d; --ok: #15803d; --ok-s: #dcf3e3; --mid: #b45309; --mid-s: #fbe7cf;
-  --maths: #2346b5; --physique: #0e7490; --numerique: #b91c1c; --religions: #6d28d9; --geographie: #15803d; --francais: #0f5f8a;
+  --maths: #2346b5; --physique: #0e7490; --biologie: #4d7c0f; --numerique: #b91c1c; --religions: #6d28d9; --geographie: #15803d; --francais: #0f5f8a;
   --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
   --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
 }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
   --paper: #10131c; --grid: #1a1f2c; --card: #171b27; --ink: #eceff7; --soft: #a9b0c6; --line: #2b3142; --red: #ff7d92;
-  --navy: #a9b8ff; --ok: #4ade80; --ok-s: #14301f; --mid: #f5a35c; --mid-s: #46301a; --maths: #8fb0ff; --physique: #67e8f9; --numerique: #fca5a5; --religions: #c4b5fd; --geographie: #4ade80; --francais: #7cc4ec; color-scheme: dark; } }
+  --navy: #a9b8ff; --ok: #4ade80; --ok-s: #14301f; --mid: #f5a35c; --mid-s: #46301a; --maths: #8fb0ff; --physique: #67e8f9; --biologie: #a3e635; --numerique: #fca5a5; --religions: #c4b5fd; --geographie: #4ade80; --francais: #7cc4ec; color-scheme: dark; } }
 :root[data-theme="dark"] {
   --paper: #10131c; --grid: #1a1f2c; --card: #171b27; --ink: #eceff7; --soft: #a9b0c6; --line: #2b3142; --red: #ff7d92;
-  --navy: #a9b8ff; --ok: #4ade80; --ok-s: #14301f; --mid: #f5a35c; --mid-s: #46301a; --maths: #8fb0ff; --physique: #67e8f9; --numerique: #fca5a5; --religions: #c4b5fd; --geographie: #4ade80; --francais: #7cc4ec; color-scheme: dark; }
+  --navy: #a9b8ff; --ok: #4ade80; --ok-s: #14301f; --mid: #f5a35c; --mid-s: #46301a; --maths: #8fb0ff; --physique: #67e8f9; --biologie: #a3e635; --numerique: #fca5a5; --religions: #c4b5fd; --geographie: #4ade80; --francais: #7cc4ec; color-scheme: dark; }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; color: var(--ink); font: 17px/1.6 var(--f-body);
@@ -283,6 +285,7 @@ JS = r"""
   var subject = pref.subject || (location.hash === '#physique' ? 'physique' : 'maths');
   if (location.hash === '#physique') subject = 'physique';
   if (location.hash === '#maths') subject = 'maths';
+  if (location.hash === '#biologie') subject = 'biologie';
   if (location.hash === '#numerique') subject = 'numerique';
   if (location.hash === '#religions') subject = 'religions';
   if (location.hash === '#geographie') subject = 'geographie';
@@ -384,7 +387,7 @@ JS = r"""
 
 def landing_pages():
     pages = {}
-    for f in ("maths.html", "physique.html", "numerique.html", "religions.html", "geographie.html", "francais.html"):
+    for f in ("maths.html", "physique.html", "biologie.html", "numerique.html", "religions.html", "geographie.html", "francais.html"):
         s = (ROOT / f).read_text(encoding="utf-8")
         for href, title, desc in re.findall(r'<a class="card" href="([^"]+)\.html">.*?<strong>(.*?)</strong><span class="d">(.*?)</span>', s, re.S):
             pages[href] = {"t": html.unescape(re.sub(r"<[^>]+>", "", title)).strip(), "d": html.unescape(re.sub(r"<[^>]+>", "", desc)).strip()}
@@ -425,7 +428,7 @@ def main():
   <p class="lead">Choisis un parcours : la page suit ce que tu as déjà réussi, te dit quoi faire ensuite et te conseille de revoir une notion quand il en manque une. Une étape est réussie avec au moins 6 / 8 au quiz.</p>
   <p class="soft" id="summary"></p>
 </header>
-<nav class="subjects" aria-label="Choisir la matière"><button type="button" data-s="maths">Maths</button><button type="button" data-s="physique">Physique-chimie</button><button type="button" data-s="numerique">Numérique</button><button type="button" data-s="religions">Religions</button><button type="button" data-s="geographie">Histoire-géo</button><button type="button" data-s="francais">Français</button></nav>
+<nav class="subjects" aria-label="Choisir la matière"><button type="button" data-s="maths">Maths</button><button type="button" data-s="physique">Physique-chimie</button><button type="button" data-s="biologie">Biologie</button><button type="button" data-s="numerique">Numérique</button><button type="button" data-s="religions">Religions</button><button type="button" data-s="geographie">Histoire-géo</button><button type="button" data-s="francais">Français</button></nav>
 <section class="next" id="nextBox" aria-live="polite"></section>
 <section aria-labelledby="h-tracks"><h2 id="h-tracks" style="margin-bottom:12px">Choisis ton parcours</h2><div class="tracks" id="tracks"></div></section>
 <section aria-labelledby="h-reco"><h2 id="h-reco" style="margin-bottom:12px">Conseillé pour toi</h2><div class="reco" id="reco"></div></section>

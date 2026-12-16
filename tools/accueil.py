@@ -20,6 +20,8 @@ SUBJECTS = [
      "D'où vient notre langue, la grammaire de la phrase, la conjugaison, le français de Suisse romande et l'orthographe."),
     ("physique.html", "physique", "Physique-chimie", "#0e7490", "#67e8f9",
      "La matière, le mouvement, les forces, l'énergie, l'électricité, la lumière et le son, en simulations."),
+    ("biologie.html", "biologie", "Biologie", "#4d7c0f", "#a3e635",
+     "Le vivant, de la cellule au corps humain et aux écosystèmes, avec un microscope et des schémas qui bougent."),
     ("numerique.html", "numerique", "Numérique", "#b91c1c", "#fca5a5",
      "Arnaques, manipulation, vie privée, IA, réseaux sociaux, et comment marchent Internet et les ordinateurs."),
     ("religions.html", "religions", "Religions", "#6d28d9", "#c4b5fd",
@@ -31,6 +33,7 @@ SUBJECTS = [
 ICONS = {
     "maths": '<text x="32" y="49" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-weight="800" font-size="50" fill="currentColor">π</text>',
     "physique": '<g fill="none" stroke="currentColor" stroke-width="3"><ellipse cx="32" cy="32" rx="25" ry="10"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(60 32 32)"/><ellipse cx="32" cy="32" rx="25" ry="10" transform="rotate(-60 32 32)"/></g><circle cx="32" cy="32" r="4.5" fill="currentColor"/>',
+    "biologie": '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M32 56C14 50 8 32 12 10c18 0 34 8 40 26-2 12-10 18-20 20z"/><path d="M14 12C24 26 30 40 32 56M22 30l9-2M26 42l8-3" stroke-linecap="round"/></g>',
     "numerique": '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><rect x="8" y="12" width="48" height="32" rx="4"/><path d="M24 54h16M32 44v10"/></g><path d="M24 23l-6 5 6 5M40 23l6 5-6 5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
     "francais": '<g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"><path d="M8 12h48v30H30l-12 10v-10H8z"/></g><text x="32" y="35" text-anchor="middle" font-family="Bricolage Grotesque, Segoe UI, sans-serif" font-weight="800" font-size="20" fill="currentColor">Aa</text>',
     "geographie": '<path d="M4 52 L22 22 L31 35 L40 16 L60 52 Z" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M36 23 L40 16 L44 23" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>',
@@ -67,7 +70,7 @@ HEAD = """<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>__TITLE__</title>
-<meta name="description" content="Des tutoriels interactifs en français pour le secondaire I en Suisse romande : maths, français, physique-chimie, numérique, religions, histoire, géographie et citoyenneté.">
+<meta name="description" content="Des tutoriels interactifs en français pour le secondaire I en Suisse romande : maths, français, physique-chimie, biologie, numérique, religions, histoire, géographie et citoyenneté.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;600&display=swap">
