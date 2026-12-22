@@ -11,6 +11,7 @@ from pathlib import Path
 LABELS = {1: "Facile", 2: "Moyen", 3: "Difficile"}
 
 DIFF = {
+    "le-produit-scalaire": 3,
     # Maths
     "les-priorites-de-calcul": 1, "les-nombres-relatifs": 1, "les-fractions": 2, "les-ensembles-de-nombres": 2,
     "les-puissances": 2, "les-racines-carrees": 2, "les-nombres-premiers": 2, "les-grands-nombres-et-l-infini": 2,

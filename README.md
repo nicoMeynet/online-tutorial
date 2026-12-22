@@ -67,6 +67,7 @@ La page d'accueil ([index.html](index.html)) ne montre que les matières. La pag
 | [Les grandeurs composées](les-grandeurs-composees.html) | Débit, masse volumique, énergie en kWh, consommation, densité de population, prix unitaire et conversions, un quiz. |
 | [Le second degré](le-second-degre.html) | Avant-goût du secondaire II : la parabole et ses curseurs, la forme canonique, le discriminant et les solutions de ax² + bx + c = 0, un quiz. |
 | [Les vecteurs](les-vecteurs.html) | Avant-goût du secondaire II : déplacement, égalité, coordonnées, relation de Chasles, multiplication par un nombre, norme, l'avion dans le vent, un quiz. |
+| [Le produit scalaire](le-produit-scalaire.html) | Multiplier deux vecteurs pour obtenir un nombre : l'ombre, le signe, x·x' + y·y', l'angle droit, l'angle entre deux flèches et le panneau solaire. |
 | [Les suites](les-suites.html) | Avant-goût du secondaire II : suites arithmétiques et géométriques, croissance linéaire contre exponentielle, limites, la conjecture de Syracuse, un quiz. |
 | [La dérivée](la-derivee.html) | Avant-goût du secondaire II : de la vitesse moyenne à la vitesse instantanée, de la sécante à la tangente, le sens de variation, un quiz. |
 | [L'intégrale](l-integrale.html) | Avant-goût du secondaire II : l'aire sous une courbe : accumuler une vitesse, des rectangles de plus en plus fins, le symbole ∫ et le lien avec la dérivée. |

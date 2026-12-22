@@ -22,6 +22,7 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("le produit scalaire", "le-produit-scalaire.html"),
     ("la cellule", "la-cellule.html"),
     ("les cellules", "la-cellule.html"),
     ("la trigonométrie dans tous les triangles", "la-trigonometrie-dans-tous-les-triangles.html"),
