@@ -42,7 +42,7 @@ TRACKS = [
         "les-formes-d-energie", "l-energie-cinetique-et-la-securite-routiere", "la-loi-d-ohm",
         "la-puissance-et-l-energie-electrique", "les-signaux-et-la-communication", "revisions-brevet-physique"]),
     ("bio1", "biologie", "Découvrir le vivant", "9H–11H", "De la cellule au corps humain et aux écosystèmes.", [
-        "la-cellule"]),
+        "la-cellule", "la-classification-du-vivant"]),
     ("securite", "numerique", "Se protéger en ligne", "9H–10H", "Comprendre la manipulation, repérer les arnaques, protéger ses comptes, ses appareils et sa vie privée.", [
         "comment-on-te-manipule", "reperer-les-arnaques", "les-mots-de-passe", "les-virus-et-les-mises-a-jour",
         "naviguer-en-securite", "les-donnees-personnelles", "le-cyberharcelement"]),

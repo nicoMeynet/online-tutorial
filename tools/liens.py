@@ -22,6 +22,8 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la classification du vivant", "la-classification-du-vivant.html"),
+    ("la classification des êtres vivants", "la-classification-du-vivant.html"),
     ("le produit scalaire", "le-produit-scalaire.html"),
     ("la cellule", "la-cellule.html"),
     ("les cellules", "la-cellule.html"),
