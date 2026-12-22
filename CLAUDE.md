@@ -2,7 +2,7 @@
 
 Site de tutoriels interactifs en français pour le secondaire I de Suisse romande (HarmoS 8H–11H, avec quelques « avant-goûts du secondaire II »), pensé pour un ado de 13 ans qui le lit surtout sur téléphone. Publié sur GitHub Pages depuis la branche `main`, racine du dépôt : https://nicomeynet.github.io/online-tutorial/ (compte GitHub `nicoMeynet`, dépôt public `nicoMeynet/online-tutorial`). Ce qui est sur `main` est en ligne.
 
-143 tutoriels en 7 matières : maths (74), physique-chimie (21), numérique (18), histoire-géo-citoyenneté (13), religions (11), français (5), biologie (1).
+144 tutoriels en 7 matières : maths (75), physique-chimie (21), numérique (18), histoire-géo-citoyenneté (13), religions (11), français (5), biologie (1).
 
 Tout est en français, y compris les messages de commit, les commentaires de code et les réponses à l'auteur.
 
@@ -116,7 +116,7 @@ Pas de framework de test.
 
 ## Idées pas encore faites
 
-- Vecteurs : « Le produit scalaire » ou « Vecteurs et forces » (l'auteur n'avait pas encore choisi).
+- Vecteurs : « Vecteurs et forces » (« Le produit scalaire » est fait).
 - « Approcher une racine à la main », « Enquêtes et sondages », « Le hasard et les jeux », « Lire et interpréter des graphiques ».
 - Enrichir les pages plus anciennes et courtes (fractions, pourcentages, fonctions, puissances…). Continuer la biologie.
 - Les anciennes copies d'artefacts claude.ai appartiennent à l'ancien compte ; en refaire est facultatif.
