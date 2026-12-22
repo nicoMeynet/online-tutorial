@@ -134,6 +134,7 @@ Accueil de la biologie : [biologie.html](biologie.html).
 |---|---|
 | [La cellule](la-cellule.html) | Vivant ou pas, un microscope virtuel (oignon, joue, élodée, yaourt), la cellule animale et végétale à explorer, les tailles du vivant, unicellulaires et pluricellulaires, cellules spécialisées, de la cellule à l'organisme, la division des bactéries, un quiz. |
 | [La classification du vivant](la-classification-du-vivant.html) | Ranger le vivant en boîtes emboîtées : l'espèce, les noms en deux mots, les rangs, une clé de détermination et un arbre de parenté. |
+| [La photosynthèse et les plantes](la-photosynthese-et-les-plantes.html) | Le saule de van Helmont, la feuille en coupe, les bulles de l'élodée, la preuve par l'amidon, le jour et la nuit, et les couleurs de l'automne. |
 
 ## Numérique
 

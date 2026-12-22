@@ -22,6 +22,8 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la photosynthèse", "la-photosynthese-et-les-plantes.html"),
+    ("la photosynthèse et les plantes", "la-photosynthese-et-les-plantes.html"),
     ("la classification du vivant", "la-classification-du-vivant.html"),
     ("la classification des êtres vivants", "la-classification-du-vivant.html"),
     ("le produit scalaire", "le-produit-scalaire.html"),
@@ -166,6 +168,7 @@ TOPICS = [
     ("l'arc-en-ciel", "le-ciel-bleu-et-l-arc-en-ciel.html"),
     ("la physique du sport", "la-physique-du-sport.html"),
     ("le climat et l'effet de serre", "le-climat-et-l-effet-de-serre.html"),
+    ("le climat et l’effet de serre", "le-climat-et-l-effet-de-serre.html"),
     ("l'effet de serre", "le-climat-et-l-effet-de-serre.html"),
     ("les acides et les bases", "les-acides-et-les-bases.html"),
     ("le pH", "les-acides-et-les-bases.html"),

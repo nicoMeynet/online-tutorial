@@ -11,6 +11,7 @@ from pathlib import Path
 LABELS = {1: "Facile", 2: "Moyen", 3: "Difficile"}
 
 DIFF = {
+    "la-photosynthese-et-les-plantes": 2,
     "la-classification-du-vivant": 2,
     "le-produit-scalaire": 3,
     # Maths
