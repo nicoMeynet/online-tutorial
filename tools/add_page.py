@@ -82,8 +82,19 @@ def landing(slug, d):
             k = t.index("\n", t.index(anchor)) + 1
         else:
             k = KEY_LINE.search(t).start()
-        return t[:k] + key + t[k:]
+        return fix_commas(t[:k] + key + t[k:])
     edit(d["landing"], fn)
+
+
+def fix_commas(t):
+    """Dans « var keys = { … }; », une virgule après chaque ligne sauf la dernière (le bloc doit rester du JSON valide,
+    accueil.py le lit avec json.loads)."""
+    m = re.search(r"(var keys = \{\n)(.*?)(\n\s*\};)", t, re.S)
+    if not m:
+        return t
+    lines = [l.rstrip().rstrip(",") for l in m.group(2).split("\n") if l.strip()]
+    body = ",\n".join(lines)
+    return t[:m.start(2)] + body + t[m.end(2):]
 
 
 def tools(slug, d):
