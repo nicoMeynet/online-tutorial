@@ -110,9 +110,13 @@ Pas de framework de test.
 
 ## Contenus datés à mettre à jour
 
-- `la-retraite-en-suisse.html` : chiffres 2026 ; au 1er janvier 2027, rente 1 280–2 560 fr., 3a 7 373 / 36 864 fr., seuil LPP 23 040 fr., taux minimal LPP 2 %.
+- `la-retraite-en-suisse.html`, `le-budget-et-l-argent-de-poche.html` : chiffres 2027 (rente 1 280–2 560 fr., 3a 7 373 / 36 864 fr., seuil LPP 23 040 fr., taux minimal LPP 2 %, cotisation minimale 541 fr.). Le taux LPP est revu chaque automne, les rentes en général tous les deux ans.
 - `le-logement-et-le-loyer.html` : taux de référence de décembre 2026 ; prochaine publication de l'OFL début mars 2027.
-- `le-permis-de-conduire-en-suisse.html` (examen 2027), `les-hypotheques.html` (taux BNS), `les-impots-en-suisse.html`, `l-assurance-maladie-en-suisse.html` (chiffres 2026/2027).
+- `l-assurance-maladie-en-suisse.html` : primes 2027 ; nouvelles primes fin septembre 2027.
+- `les-impots-en-suisse.html` : barème IFD, TVA et péréquation 2027 ; restent datés de 2026 : budget fédéral (compte 2024 / budget 2026), huiles minérales, taxe d'exemption.
+- `les-hypotheques.html` : taux BNS du 10 décembre 2026 ; prochain examen en mars 2027.
+- `le-permis-de-conduire-en-suisse.html` : règles 2027, mais émoluments neuchâtelois 2026.
+- `le-budget-et-l-argent-de-poche.html` : taux maximal des crédits (10 % / 12 %) de 2026, valeur 2027 pas trouvée.
 
 ## Idées pas encore faites
 
