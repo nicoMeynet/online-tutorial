@@ -11,11 +11,12 @@ from pathlib import Path
 LABELS = {1: "Facile", 2: "Moyen", 3: "Difficile"}
 
 DIFF = {
+    "la-pression-et-la-poussee-d-archimede": 3,
+    "les-accords-du-participe-passe": 3,
     "les-homophones": 1,
     "l-adn-et-l-heredite": 3,
     "la-reproduction-et-la-puberte": 2,
     "les-microbes-l-immunite-et-les-vaccins": 2,
-    "les-accords-du-participe-passe": 3,
     "la-respiration-et-la-circulation-sanguine": 2,
     "la-digestion-et-la-nutrition": 1,
     "la-photosynthese-et-les-plantes": 2,

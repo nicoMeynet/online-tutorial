@@ -22,6 +22,14 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la pression et la poussée d'Archimède", "la-pression-et-la-poussee-d-archimede.html"),
+    ("la pression et la poussée d’Archimède", "la-pression-et-la-poussee-d-archimede.html"),
+    ("la poussée d'Archimède", "la-pression-et-la-poussee-d-archimede.html"),
+    ("la poussée d’Archimède", "la-pression-et-la-poussee-d-archimede.html"),
+    ("la pression", "la-pression-et-la-poussee-d-archimede.html"),
+    ("les accords du participe passé", "les-accords-du-participe-passe.html"),
+    ("l'accord du participe passé", "les-accords-du-participe-passe.html"),
+    ("l’accord du participe passé", "les-accords-du-participe-passe.html"),
     ("les homophones", "les-homophones.html"),
     ("l'ADN et l'hérédité", "l-adn-et-l-heredite.html"),
     ("l’ADN et l’hérédité", "l-adn-et-l-heredite.html"),
@@ -34,9 +42,6 @@ TOPICS = [
     ("les microbes, l’immunité et les vaccins", "les-microbes-l-immunite-et-les-vaccins.html"),
     ("les microbes", "les-microbes-l-immunite-et-les-vaccins.html"),
     ("les vaccins", "les-microbes-l-immunite-et-les-vaccins.html"),
-    ("les accords du participe passé", "les-accords-du-participe-passe.html"),
-    ("l'accord du participe passé", "les-accords-du-participe-passe.html"),
-    ("l’accord du participe passé", "les-accords-du-participe-passe.html"),
     ("la respiration et la circulation sanguine", "la-respiration-et-la-circulation-sanguine.html"),
     ("la circulation sanguine", "la-respiration-et-la-circulation-sanguine.html"),
     ("la respiration", "la-respiration-et-la-circulation-sanguine.html"),

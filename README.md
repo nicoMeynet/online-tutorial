@@ -110,6 +110,7 @@ Accueil de la physique : [physique.html](physique.html).
 | [Les atomes et les molécules](les-atomes-et-les-molecules.html) | La taille d'un atome, un constructeur d'atomes et d'ions, le tableau périodique, un constructeur de molécules, lire une formule chimique, un quiz. |
 | [Le mouvement](le-mouvement.html) | Référentiel, trajectoire, chronophotographie (uniforme, accéléré, ralenti), vitesse moyenne et instantanée, le manège, le graphique distance-temps, un quiz. |
 | [Le poids et la masse](le-poids-et-la-masse.html) | Masse et poids, un dynamomètre virtuel, P = m × g, ton poids sur la Lune et les planètes, le poids comme une flèche, la station spatiale, un quiz. |
+| [La pression et la poussée d'Archimède](la-pression-et-la-poussee-d-archimede.html) | Raquettes et talon aiguille, pression de l'air et de l'eau, dynamomètre dans l'eau, flotte ou coule, barque à charger et montgolfière. |
 | [Les circuits électriques](les-circuits-electriques.html) | La boucle, les symboles, conducteurs et isolants, un simulateur série et dérivation, le sens du courant, la DEL, la sécurité, un quiz. |
 | [La lumière](la-lumiere.html) | Sources et objets diffusants, propagation rectiligne, ombres et éclipses, vitesse de la lumière, prisme, synthèse RVB, couleur perçue, réflexion, un quiz. |
 | [Les mélanges et les solutions](les-melanges-et-les-solutions.html) | Homogène ou hétérogène, miscible ou non, dissolution et conservation de la masse, solubilité et saturation, concentration en g/L et dilution, séparer un mélange, un quiz. |

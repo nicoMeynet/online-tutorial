@@ -38,7 +38,7 @@ TRACKS = [
         "les-etats-de-la-matiere", "les-melanges-et-les-solutions", "les-atomes-et-les-molecules", "le-mouvement",
         "les-circuits-electriques", "la-lumiere", "le-son", "l-univers-et-le-systeme-solaire"]),
     ("physique2", "physique", "Physique-chimie : objectif 11H", "10H–11H", "Réactions, forces, énergie, électricité et signaux, jusqu'au grand quiz de révision.", [
-        "les-transformations-chimiques", "les-acides-et-les-bases", "les-forces", "le-poids-et-la-masse", "la-gravitation",
+        "les-transformations-chimiques", "les-acides-et-les-bases", "les-forces", "le-poids-et-la-masse", "la-pression-et-la-poussee-d-archimede", "la-gravitation",
         "les-formes-d-energie", "l-energie-cinetique-et-la-securite-routiere", "la-loi-d-ohm",
         "la-puissance-et-l-energie-electrique", "les-signaux-et-la-communication", "revisions-brevet-physique"]),
     ("bio1", "biologie", "Découvrir le vivant", "9H–11H", "De la cellule au corps humain et aux écosystèmes.", [
@@ -66,11 +66,12 @@ TRACKS = [
 
 # Ce qu'il vaut mieux connaître avant (seulement les liens importants).
 PRE = {
+    "la-pression-et-la-poussee-d-archimede": ["les-forces", "le-poids-et-la-masse"],
+    "les-accords-du-participe-passe": ["la-conjugaison", "la-grammaire"],
     "les-homophones": ["l-orthographe"],
     "l-adn-et-l-heredite": ["la-cellule", "la-reproduction-et-la-puberte"],
     "la-reproduction-et-la-puberte": ["la-cellule"],
     "les-microbes-l-immunite-et-les-vaccins": ["la-cellule"],
-    "les-accords-du-participe-passe": ["la-conjugaison", "la-grammaire"],
     "la-respiration-et-la-circulation-sanguine": ["la-digestion-et-la-nutrition"],
     "la-digestion-et-la-nutrition": ["la-cellule"],
     "la-photosynthese-et-les-plantes": ["la-cellule"],

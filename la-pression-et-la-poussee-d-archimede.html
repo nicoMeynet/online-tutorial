@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La pression et la poussée d’Archimède</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout : même cahier à grands carreaux que les autres tutoriels, avec sa couleur d’accent. */
+:root {
+  --paper: #f4f9fc; --grid: #dbe8f0; --ink: #0d1d2a; --ink-soft: #45596a; --acc: #0369a1; --acc-ink: #064b74; --acc-soft: #d8eefb; --two: #c2410c; --two-soft: #fde8d9; --three: #15803d; --three-soft: #dcfce7;
+  --card: #ffffff; --ok: #1f7a4d; --ok-soft: #dcf1e5; --red: #cf3a52; --red-soft: #fbe1e6; --warn: #b7791f; --warn-soft: #fdf0d5; --warn-ink: #8a5a00; --hl: #fff0a3; --line: #d3dce2;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --card: #12212c; --paper: #0b151d; --grid: #142633; --ink: #e3f1fa; --ink-soft: #9fb7c7; --acc: #5cc0f5; --acc-ink: #a0dbfa; --acc-soft: #103850; --two: #fdaa74; --two-soft: #45230f; --three: #6ee7a0; --three-soft: #14351f; --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27; --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #333f4a; color-scheme: dark; } }
+:root[data-theme="dark"] { --card: #12212c; --paper: #0b151d; --grid: #142633; --ink: #e3f1fa; --ink-soft: #9fb7c7; --acc: #5cc0f5; --acc-ink: #a0dbfa; --acc-soft: #103850; --two: #fdaa74; --two-soft: #45230f; --three: #6ee7a0; --three-soft: #14351f; --ok: #6fd39f; --ok-soft: #173a29; --red: #ff7d92; --red-soft: #3a1c27; --warn: #f0b955; --warn-soft: #3a2e14; --warn-ink: #f0c36b; --hl: #4b4318; --line: #333f4a; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body {
+  background-color: var(--paper);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--ink); font-family: var(--f-body); font-size: 1.0625rem; line-height: 1.6;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.page { max-width: 760px; margin: 0 auto; padding-block: 40px 80px; position: relative; display: flex; flex-direction: column; gap: 56px; }
+@media (min-width: 900px) { .page::before { content: ""; position: absolute; top: 0; bottom: 0; left: -36px; width: 2px; background: var(--red); opacity: .55; } }
+@media (max-width: 520px) { .page { padding-block: 28px 64px; gap: 44px; } }
+
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.6rem, 4vw, 2.1rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+sup { font-size: .74em; line-height: 0; vertical-align: .5em; font-weight: inherit; }
+.hl { background: linear-gradient(transparent 45%, var(--hl) 45%); padding: 0 2px; }
+.mono { font-family: var(--f-mono); }
+.soft { color: var(--ink-soft); }
+section { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.eyebrow { font-family: var(--f-mono); font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--red); font-weight: 600; }
+
+
+.hero { display: flex; flex-direction: column; gap: 16px; }
+.hero-top { display: flex; align-items: center; gap: 24px; flex-wrap: wrap; }
+.hero-top svg { width: 200px; height: auto; flex: none; }
+.hero h1 { font-size: clamp(2.1rem, 6vw, 3.2rem); font-weight: 800; }
+.hero .lead { font-size: 1.2rem; color: var(--ink-soft); }
+
+.box { background: var(--card); border: 2px solid var(--ink); border-radius: 10px; padding: 20px; display: flex; flex-direction: column; gap: 14px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+@media (max-width: 520px) { .box { padding: 16px 14px; } }
+.note { border-left: 4px solid var(--acc); background: var(--acc-soft); padding: 14px 16px; border-radius: 0 8px 8px 0; display: flex; flex-direction: column; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
+.note.red { border-left-color: var(--red); background: var(--red-soft); }
+.note.two { border-left-color: var(--two); background: var(--two-soft); }
+.note.three { border-left-color: var(--three); background: var(--three-soft); }
+.note-title { font-family: var(--f-display); font-weight: 700; }
+svg text { font-family: var(--f-mono); fill: var(--ink); }
+
+button { font: inherit; font-family: var(--f-display); font-weight: 700; background: var(--card); color: var(--ink); border: 2px solid var(--ink); border-radius: 8px; padding: 8px 12px; min-height: 44px; cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+button.main { background: var(--acc); color: var(--card); }
+button[aria-pressed="true"] { background: var(--acc-ink); color: var(--paper); }
+button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+button:disabled { cursor: default; opacity: .5; }
+:focus-visible { outline: 3px solid var(--red); outline-offset: 3px; }
+.btns { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* Curseurs faciles à prendre au pouce, avec des boutons − et + */
+input[type="range"] { -webkit-appearance: none; appearance: none; width: 100%; min-width: 0; height: 44px; margin: 0; background: transparent; accent-color: var(--acc); cursor: pointer; }
+input[type="range"]::-webkit-slider-runnable-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 30px; height: 30px; margin-top: -11px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"]::-moz-range-track { height: 8px; border-radius: 4px; background: var(--line); }
+input[type="range"]::-moz-range-thumb { width: 26px; height: 26px; border-radius: 50%; background: var(--acc); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--ink); }
+input[type="range"].r2::-webkit-slider-thumb { background: var(--two); }
+input[type="range"].r2::-moz-range-thumb { background: var(--two); }
+.param { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.param label { font-weight: 700; }
+.params { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px 18px; }
+.srow { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; gap: 10px; align-items: center; }
+.srow button { padding: 0; min-width: 44px; font-size: 1.3rem; line-height: 1; }
+
+.graph svg { width: 100%; height: auto; display: block; background: var(--paper); border: 1.5px solid var(--line); border-radius: 8px; touch-action: manipulation; }
+.graph.sq { max-width: 440px; width: 100%; margin: 0 auto; }
+.graph svg.tap { cursor: crosshair; }
+.readout { font-family: var(--f-mono); font-size: .98rem; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; min-width: 0; }
+.readout b { color: var(--three); }
+.c-acc { color: var(--acc-ink); font-weight: 700; }
+.c-two { color: var(--two); font-weight: 700; }
+.c-three { color: var(--three); font-weight: 700; }
+.verdict { border-radius: 8px; padding: 12px 14px; font-weight: 700; display: flex; flex-direction: column; gap: 4px; background: var(--paper); overflow-wrap: anywhere; }
+.verdict.yes { background: var(--ok-soft); color: var(--ok); }
+.verdict.no { background: var(--red-soft); color: var(--red); }
+.verdict.mid { background: var(--two-soft); color: var(--two); }
+.verdict.flat { background: var(--acc-soft); color: var(--acc-ink); }
+.verdict > span { font-weight: 400; color: var(--ink); }
+.formula { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1.05rem, 4.4vw, 1.35rem); color: var(--acc-ink); overflow-wrap: anywhere; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: .92rem; }
+.legend i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.cards .box { box-shadow: none; border-width: 1.5px; gap: 8px; }
+.tag { font-family: var(--f-mono); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; align-self: flex-start; padding: 2px 8px; border-radius: 999px; border: 1.5px solid currentColor; }
+.tag.acc { color: var(--acc-ink); }
+.tag.two { color: var(--two); }
+.tag.three { color: var(--three); }
+
+.scroll { overflow-x: auto; }
+.tbl { border-collapse: separate; border-spacing: 0; width: 100%; font-variant-numeric: tabular-nums; }
+.tbl th, .tbl td { border: 1.5px solid var(--ink); padding: 8px 10px; text-align: left; font-size: .98rem; }
+.tbl th { font-family: var(--f-display); background: var(--paper); }
+.tbl td.ok { color: var(--ok); font-weight: 700; text-align: center; }
+
+/* Jeux « une carte à la fois » et dérouleurs pas à pas */
+.score { font-family: var(--f-display); font-weight: 800; font-size: 1.3rem; color: var(--acc-ink); }
+.fbk { border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.fbk:empty { display: none; }
+.fbk.ok { background: var(--ok-soft); }
+.fbk.no { background: var(--red-soft); }
+.fbk.info { background: var(--acc-soft); }
+.fbk.warn { background: var(--warn-soft); }
+.fbk strong { font-family: var(--f-display); }
+.fbk.ok strong { color: var(--ok); }
+.fbk.no strong { color: var(--red); }
+.fbk.info strong { color: var(--acc-ink); }
+.fbk.warn strong { color: var(--warn-ink); }
+.say { min-height: 4.2em; }
+.step-n { font-family: var(--f-mono); font-size: .85rem; color: var(--ink-soft); }
+button.right, button.right:disabled { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); opacity: 1; }
+button.wrong, button.wrong:disabled { background: var(--red-soft); border-color: var(--red); color: var(--red); opacity: 1; }
+.choice button { flex: 1 1 110px; }
+.choice button:disabled:not(.right):not(.wrong) { opacity: .55; }
+.card-big { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; font-family: var(--f-display); font-weight: 700; font-size: 1.15rem; overflow-wrap: anywhere; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.card-big .ask { font-family: var(--f-body); font-weight: 400; font-size: 1rem; color: var(--ink-soft); }
+.sorter-end { margin-top: .6rem; }
+.sorter-end strong { font-size: 1.05rem; }
+.stage { background: var(--paper); border: 1.5px dashed var(--line); border-radius: 10px; padding: 14px; min-height: 110px; display: flex; flex-direction: column; justify-content: center; align-items: stretch; gap: 12px; min-width: 0; overflow-wrap: anywhere; }
+.stage svg { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; }
+.big { font-family: var(--f-mono); font-weight: 600; font-size: clamp(1rem, 4.6vw, 1.3rem); color: var(--acc-ink); overflow-wrap: anywhere; line-height: 1.6; }
+.big .l { display: block; }
+
+.errs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.errs li { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); min-width: 0; }
+.errs .bad { color: var(--red); font-weight: 700; overflow-wrap: anywhere; }
+.errs .good { color: var(--ok); font-weight: 700; overflow-wrap: anywhere; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.quiz li { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 12px 14px; display: grid; grid-template-columns: 1fr 190px auto; gap: 10px; align-items: center; }
+.quiz li > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.quiz select { font: inherit; font-size: 1rem; padding: 6px 6px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-width: 0; min-height: 44px; }
+.quiz .fb { grid-column: 1 / -1; font-size: .95rem; }
+.quiz .fb:empty { display: none; }
+.quiz .fb.ok { color: var(--ok); font-weight: 700; }
+.quiz .fb.no { color: var(--red); font-weight: 700; }
+.quiz .fb span { color: var(--ink-soft); font-weight: 400; font-family: var(--f-mono); font-size: .88rem; display: block; overflow-wrap: anywhere; }
+@media (max-width: 520px) { .quiz li { grid-template-columns: 1fr auto; } .quiz li > span:first-child { grid-column: 1 / -1; } }
+
+.exos { display: flex; flex-direction: column; gap: 14px; }
+details { background: var(--card); border: 1.5px solid var(--ink); border-radius: 10px; padding: 14px 18px; min-width: 0; }
+summary { cursor: pointer; font-weight: 700; }
+summary::marker { color: var(--red); }
+details > div { margin-top: 10px; display: flex; flex-direction: column; gap: 8px; color: var(--ink-soft); min-width: 0; overflow-wrap: anywhere; }
+details .q { color: var(--ink); font-weight: 400; display: block; margin-top: 4px; }
+footer { color: var(--ink-soft); font-size: .9rem; border-top: 2px solid var(--ink); padding-top: 14px; }
+
+.sel { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 10px 16px; }
+.sel label { font-weight: 700; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.sel select { font: inherit; font-size: 1rem; padding: 6px 8px; border: 2px solid var(--ink); border-radius: 8px; background: var(--paper); color: var(--ink); width: 100%; min-height: 44px; }
+.graph svg text, .stage svg text, .hero-top svg text { font-family: var(--f-body); }
+.phrase { font-family: var(--f-display); font-weight: 700; font-size: clamp(1.15rem, 5vw, 1.45rem); line-height: 1.5; overflow-wrap: anywhere; }
+.phrase mark { background: var(--hl); color: inherit; border-radius: 4px; padding: 0 4px; }
+.phrase .cod { border-bottom: 3px solid var(--three); }
+.phrase .suj { border-bottom: 3px solid var(--two); }
+.fix { line-height: 2.7; font-size: 1.1rem; }
+.fix button { display: inline-block; padding: 2px 10px; min-height: 40px; margin: 0 2px; box-shadow: none; border-width: 1.5px; border-bottom-width: 4px; line-height: 1.3; }
+</style>
+<!--ticons--><link rel="icon" href="icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-title" content="Tutoriels"><script src="progress.js" defer></script><script src="share.js" defer></script><!--/ticons-->
+<style id="tnav-css">
+.tnav-top { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; margin: 0 0 4px; }
+.tnav-home { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font-weight: 700; font-size: .95rem; text-decoration: none; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tnav-home:hover, .tnav-home:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+a.tlink { color: inherit; font-weight: 700; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.tnav-bottom { margin-top: 8px; display: flex; flex-direction: column; gap: 12px; }
+.tnav-bottom h2 { margin: 0; }
+.tnav-pn { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.tnav-pn a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border: 2px solid var(--ink, #222); border-radius: 10px;
+  background: var(--card, #fff); color: var(--ink, #222); text-decoration: none; box-shadow: 3px 3px 0 var(--ink, #222); min-width: 0; }
+.tnav-pn a span { font-size: .85rem; color: var(--ink-soft, #666); }
+.tnav-pn a strong { overflow-wrap: anywhere; }
+.tnav-pn a.next { text-align: right; grid-column: 2; }
+.tnav-bottom .tnav-home { align-self: center; }
+.tnav-top [data-share] { margin-left: auto; }
+.tnav-short { display: none; }
+.tprint-h { display: none; }
+@media (max-width: 600px) { header.hero { gap: 8px !important; } header.hero > .fig, header.hero > .box.fig, header.hero .hero-top .fig { display: none !important; }
+  header.hero p.lead { font-size: 1rem !important; line-height: 1.5 !important; } header.hero > p.soft { font-size: .88rem !important; line-height: 1.45 !important; }
+  header.hero h1 { font-size: clamp(1.7rem, 8vw, 2.2rem) !important; } }
+.tprint-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 14px 0 0; }
+.tprint-row span { font-size: .9rem; opacity: .8; }
+.tprint { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 16px; border: 2px solid var(--ink, #222); border-radius: 999px;
+  background: var(--card, #fff); color: var(--ink, #222); font: inherit; font-weight: 700; cursor: pointer; box-shadow: 2px 2px 0 var(--ink, #222); }
+.tprint:hover, .tprint:focus-visible { transform: translate(-1px, -1px); box-shadow: 3px 3px 0 var(--ink, #222); }
+@media print { [data-tp-hide] { display: none !important; } html.tp-on, html.tp-on body { background: #fff !important; color: #111 !important; padding: 0 !important; margin: 0 !important; }
+  html.tp-on [data-fiche] { color: #111; } html.tp-on [data-fiche] * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  html.tp-on .tprint-h { display: block; font-size: 1.4rem; font-weight: 800; margin: 0 0 10px; } .tprint-row { display: none !important; } }
+@media (max-width: 520px) { .tnav-top .tnav-long { display: none; } .tnav-top .tnav-short { display: inline; } .tnav-top { flex-wrap: nowrap; } .tnav-top > * { flex: none; } }
+.tnav-end { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; }
+@media (max-width: 520px) { .tnav-pn { grid-template-columns: 1fr; } .tnav-pn a.next { grid-column: 1; } }
+.diff { font: 700 .72rem/1.2 var(--f-mono, monospace); padding: 2px 8px; border-radius: 99px; border: 1.5px solid; white-space: nowrap; }
+.diff.d1 { color: #15803d; border-color: #15803d; background: #dcf3e3; }
+.diff.d2 { color: #a15c07; border-color: #b45309; background: #fbe7cf; }
+.diff.d3 { color: #b91c1c; border-color: #b91c1c; background: #fde2e2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root:not([data-theme="light"]) .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root:not([data-theme="light"]) .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; } }
+:root[data-theme="dark"] .diff.d1 { color: #86efac; background: #14301f; border-color: #4ade80; } :root[data-theme="dark"] .diff.d2 { color: #fcd34d; background: #3d2e08; border-color: #f5a35c; } :root[data-theme="dark"] .diff.d3 { color: #fca5a5; background: #431a1a; border-color: #f87171; }
+</style>
+</head>
+<body>
+<main class="page">
+<!--tnav--><nav class="tnav-top" aria-label="Navigation"><a class="tnav-home" href="physique.html">← <span class="tnav-long">Tous les tutoriels de physique</span><span class="tnav-short">Physique-chimie</span></a><span class="diff d3" title="Difficulté : difficile">Difficile</span><button type="button" data-share hidden>Partager</button></nav><!--/tnav-->
+
+
+  <header class="hero">
+    <div class="hero-top">
+      <svg viewBox="0 0 200 150" role="img" aria-label="Un bateau qui flotte, avec son poids vers le bas et la poussée vers le haut">
+        <rect x="4" y="4" width="192" height="142" rx="10" fill="var(--card)" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="5" y="84" width="190" height="61" rx="8" fill="#7dd3fc"/><path d="M56 68 H144 L130 106 H70 Z" fill="var(--two)" stroke="var(--ink)" stroke-width="2.5"/>
+        <g stroke-width="6" stroke-linecap="round"><path d="M88 84 V130" stroke="#111"/><path d="M112 84 V34" stroke="#15803d"/></g><path d="M79 126 H97 L88 140Z" fill="#111"/><path d="M103 38 H121 L112 22Z" fill="#15803d"/>
+      </svg>
+      <div style="display:flex;flex-direction:column;gap:10px;min-width:0;flex:1 1 240px">
+        <span class="eyebrow">Tutoriel de physique-chimie · 11H</span>
+        <h1>La pression et la poussée d’Archimède</h1>
+      </div>
+    </div>
+    <p class="lead">Pourquoi un talon aiguille abîme-t-il le parquet, alors qu’un éléphant non ? Pourquoi un bateau de 1 000 tonnes flotte-t-il quand un clou coule ? Deux idées suffisent : la <strong>pression</strong>, une force répartie sur une surface, et la <strong>poussée d’Archimède</strong>, le coup de pouce de l’eau.</p>
+    <p class="soft">Tu règles des curseurs, la page dessine et calcule. On prend g = 9,81 N/kg. Les objets et leurs valeurs sont des ordres de grandeur. Rappels utiles : le tutoriel sur <a class="tlink" href="les-forces.html">les forces</a> et le tutoriel sur <a class="tlink" href="le-poids-et-la-masse.html">le poids et la masse</a>.</p>
+  </header>
+
+  <!-- 1 -->
+  <section>
+<span class="eyebrow">Étape 1 · Force et surface</span>
+<h2>Le même poids, des traces différentes</h2>
+<p>La <strong>pression</strong> est la force divisée par la surface : <strong>p = F ÷ S</strong>. Si F est en newtons et S en mètres carrés, p est en <strong>pascals</strong> (Pa). Choisis des chaussures et une masse, puis marche dans la neige.</p>
+<div class="box"><div class="btns" id="prBtns" role="group" aria-label="Chaussures"></div><div class="graph"><svg id="prSvg" viewBox="0 0 360 200" role="img" aria-label="Enfoncement dans la neige selon la pression"></svg></div><div class="param"><label for="prM">Masse de la personne : <span class="mono" id="prMOut"></span></label><div class="srow"><button type="button" class="pm" data-for="prM" data-d="-5" aria-label="Moins : Masse de la personne">−</button><input id="prM" type="range" min="30" max="100" step="5" value="60"><button type="button" class="pm" data-for="prM" data-d="5" aria-label="Plus : Masse de la personne">+</button></div></div><div class="verdict" id="prV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 2 -->
+  <section>
+<span class="eyebrow">Étape 2 · Les unités</span>
+<h2>Pascal, hectopascal, bar</h2>
+<p>Un pascal, c’est très peu : le poids d’une petite pomme sur un mètre carré. On utilise donc aussi l’<strong>hectopascal</strong> (1 hPa = 100 Pa) pour la météo, et le <strong>bar</strong> (1 bar = 100 000 Pa) pour les pneus.</p>
+<div class="box"><div class="btns" id="unBtns" role="group" aria-label="Exemple"></div><div class="readout" id="unOut" style="font-size:1.15rem" aria-live="polite"></div><div class="verdict" id="unV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 3 -->
+  <section>
+<span class="eyebrow">Étape 3 · La pression de l’air</span>
+<h2>Des rives du Léman au sommet</h2>
+<p>L’air pèse sur nous : c’est la <strong>pression atmosphérique</strong>. Plus on monte, moins il y a d’air au-dessus, plus elle baisse. (Modèle d’une atmosphère moyenne.)</p>
+<div class="box"><div class="graph"><svg id="atSvg" viewBox="0 0 360 250" role="img" aria-label="Montagne et paquet de chips qui gonfle avec l’altitude"></svg></div><div class="param"><label for="atH">Altitude : <span class="mono" id="atHOut"></span></label><div class="srow"><button type="button" class="pm" data-for="atH" data-d="-400" aria-label="Moins : Altitude">−</button><input id="atH" type="range" min="0" max="4800" step="50" value="400"><button type="button" class="pm" data-for="atH" data-d="400" aria-label="Plus : Altitude">+</button></div></div><div class="btns" id="atBtns" role="group" aria-label="Lieu suisse"></div><div class="verdict" id="atV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 4 -->
+  <section>
+<span class="eyebrow">Étape 4 · La pression dans l’eau</span>
+<h2>Plonger dans le Léman</h2>
+<p>Dans l’eau, la pression augmente avec la profondeur : <strong>p = p<sub>air</sub> + ρ × g × h</strong>, où ρ (« rhô ») est la masse volumique de l’eau, 1 000 kg/m³. La règle à retenir : <strong>+1 bar tous les 10 mètres</strong>.</p>
+<div class="box"><div class="graph"><svg id="wpSvg" viewBox="0 0 360 260" role="img" aria-label="Plongeur et pression selon la profondeur dans le Léman"></svg></div><div class="param"><label for="wpH">Profondeur : <span class="mono" id="wpHOut"></span></label><div class="srow"><button type="button" class="pm" data-for="wpH" data-d="-5" aria-label="Moins : Profondeur">−</button><input id="wpH" type="range" min="0" max="310" step="5" value="10"><button type="button" class="pm" data-for="wpH" data-d="5" aria-label="Plus : Profondeur">+</button></div></div><div class="verdict" id="wpV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 5 -->
+  <section>
+<span class="eyebrow">Étape 5 · Le ballon qui rétrécit</span>
+<h2>Pression et volume d’un gaz</h2>
+<p>On emporte sous l’eau un ballon fermé de 6 litres. À température constante, quand la pression double, le volume est divisé par deux : <strong>p × V reste constant</strong>.</p>
+<div class="box"><div class="graph"><svg id="boSvg" viewBox="0 0 360 210" role="img" aria-label="Ballon sous l’eau et graphique du volume"></svg></div><div class="param"><label for="boH">Profondeur : <span class="mono" id="boHOut"></span></label><div class="srow"><button type="button" class="pm" data-for="boH" data-d="-5" aria-label="Moins : Profondeur">−</button><input id="boH" type="range" min="0" max="40" step="1" value="0"><button type="button" class="pm" data-for="boH" data-d="5" aria-label="Plus : Profondeur">+</button></div></div><div class="verdict" id="boV" aria-live="polite"></div></div>
+<p class="soft">C’est pour cela qu’en plongée avec bouteille, on ne retient jamais sa respiration en remontant : l’air se dilate dans les poumons.</p>
+</section>
+
+  <!-- 6 -->
+  <section>
+<span class="eyebrow">Étape 6 · Mesurer la poussée</span>
+<h2>L’objet qui semble plus léger</h2>
+<p>On suspend une pierre à un dynamomètre et on la descend dans l’eau. Son poids ne change pas, mais l’eau la pousse vers le haut. La pierre a un volume de 0,5 litre et une masse de 1,3 kg.</p>
+<div class="box"><div class="graph"><svg id="duSvg" viewBox="0 0 360 300" role="img" aria-label="Pierre suspendue à un dynamomètre et plongée dans l’eau"></svg></div><div class="param"><label for="duI">Partie plongée : <span class="mono" id="duIOut"></span></label><div class="srow"><button type="button" class="pm" data-for="duI" data-d="-10" aria-label="Moins : Partie plongée">−</button><input id="duI" type="range" min="0" max="100" step="10" value="0"><button type="button" class="pm" data-for="duI" data-d="10" aria-label="Plus : Partie plongée">+</button></div></div><div class="verdict" id="duV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 7 -->
+  <section>
+<span class="eyebrow">Étape 7 · La loi d’Archimède</span>
+<h2>Le poids du liquide déplacé</h2>
+<p>« Tout corps plongé dans un liquide reçoit une poussée verticale, vers le haut, égale au poids du liquide déplacé. » En formule : <strong>F = ρ<sub>liquide</sub> × V<sub>plongé</sub> × g</strong>. Change le volume et le liquide.</p>
+<div class="box"><div class="btns" id="laBtns" role="group" aria-label="Liquide"></div><div class="param"><label for="laV">Volume plongé : <span class="mono" id="laVOut"></span></label><div class="srow"><button type="button" class="pm" data-for="laV" data-d="-1" aria-label="Moins : Volume plongé">−</button><input id="laV" type="range" min="0.5" max="20" step="0.5" value="2"><button type="button" class="pm" data-for="laV" data-d="1" aria-label="Plus : Volume plongé">+</button></div></div><p class="formula" id="laF" aria-live="polite"></p><div class="verdict" id="laR" aria-live="polite"></div></div>
+</section>
+
+  <!-- 8 -->
+  <section>
+<span class="eyebrow">Étape 8 · Flotte ou coule ?</span>
+<h2>Tout est dans la masse volumique</h2>
+<p>Un objet plein flotte si sa masse volumique est <strong>plus petite</strong> que celle du liquide. S’il flotte, la partie plongée est exactement le rapport des deux. Fais tes essais.</p>
+<div class="box"><div class="sel"><label for="flO">Objet<select id="flO"></select></label><label for="flL">Liquide<select id="flL"></select></label></div><div class="graph"><svg id="flSvg" viewBox="0 0 360 230" role="img" aria-label="Objet dans un liquide"></svg></div><div class="verdict" id="flV" aria-live="polite"></div></div>
+<p>Pour le calcul des masses volumiques, voir aussi le tutoriel sur <a class="tlink" href="les-grandeurs-composees.html">les grandeurs composées</a>.</p>
+</section>
+
+  <!-- 9 -->
+  <section>
+<span class="eyebrow">Étape 9 · Fais tes pronostics</span>
+<h2>Avant de mettre à l’eau</h2>
+<p>Imagine un seau d’eau douce. Pour chaque carte, dis ce qui se passe.</p>
+<div class="box"><div class="btns"><span class="score" id="pnScore"></span><span class="step-n" id="pnPos"></span></div><div class="card-big" id="pnCard" aria-live="polite"></div><div class="btns choice" id="pnBtns" role="group" aria-label="Pronostic"></div><div class="fbk" id="pnOut" aria-live="polite"></div><div class="btns"><button type="button" id="pnPrev">← Précédent</button><button type="button" id="pnNext">Suivant →</button><button type="button" id="pnReset">Recommencer</button></div></div>
+</section>
+
+  <!-- 10 -->
+  <section>
+<span class="eyebrow">Étape 10 · Pourquoi un bateau flotte</span>
+<h2>Charger une barque</h2>
+<p>Un bloc d’acier coule. Mais une coque creuse déplace beaucoup d’eau : <strong>en moyenne</strong>, acier + air, le bateau est moins dense que l’eau. Cette barque a une masse de 150 kg, un fond plat de 4 m² et un bord de 40 cm. Embarque des sacs de 50 kg.</p>
+<div class="box"><div class="graph"><svg id="baSvg" viewBox="0 0 360 230" role="img" aria-label="Barque qui s’enfonce quand on la charge"></svg></div><div class="param"><label for="baN">Sacs de 50 kg : <span class="mono" id="baNOut"></span></label><div class="srow"><button type="button" class="pm" data-for="baN" data-d="-4" aria-label="Moins : Sacs de 50 kg">−</button><input id="baN" type="range" min="0" max="32" step="1" value="4"><button type="button" class="pm" data-for="baN" data-d="4" aria-label="Plus : Sacs de 50 kg">+</button></div></div><div class="verdict" id="baV" aria-live="polite"></div></div>
+</section>
+
+  <!-- 11 -->
+  <section>
+<span class="eyebrow">Étape 11 · Archimède dans l’air</span>
+<h2>La montgolfière de Château-d’Œx</h2>
+<p>L’air aussi pousse vers le haut ! L’air chaud est moins dense que l’air froid. Une montgolfière de 2 500 m³ pèse, avec sa nacelle et ses passagers, 700 kg. Dehors, il fait 0 °C. Chauffe.</p>
+<div class="box"><div class="graph"><svg id="mgSvg" viewBox="0 0 360 260" role="img" aria-label="Montgolfière avec son poids et la poussée de l’air"></svg></div><div class="param"><label for="mgT">Température dans l’enveloppe : <span class="mono" id="mgTOut"></span></label><div class="srow"><button type="button" class="pm" data-for="mgT" data-d="-5" aria-label="Moins : Température dans l’enveloppe">−</button><input id="mgT" type="range" min="0" max="120" step="5" value="40"><button type="button" class="pm" data-for="mgT" data-d="5" aria-label="Plus : Température dans l’enveloppe">+</button></div></div><div class="verdict" id="mgV" aria-live="polite"></div></div>
+</section>
+
+  <section>
+<span class="eyebrow">Les idées reçues</span>
+<h2>Vrai ou faux ?</h2>
+<ul class="errs">
+<li><span class="bad">« Les objets lourds coulent, les légers flottent. »</span><span class="good">Faux : un tronc de 500 kg flotte, un clou de 5 g coule. C’est la masse volumique qui compte.</span></li>
+<li><span class="bad">« L’eau pousse seulement vers le bas. »</span><span class="good">Faux : elle pousse dans toutes les directions. Comme la pression est plus forte en dessous qu’au-dessus, le résultat est une poussée vers le haut.</span></li>
+<li><span class="bad">« Plus on descend, plus la poussée d’Archimède augmente. »</span><span class="good">Faux pour un objet rigide : le volume déplacé ne change pas. C’est la pression qui augmente, pas la poussée.</span></li>
+<li><span class="bad">« L’air ne pèse rien. »</span><span class="good">Faux : un mètre cube d’air pèse environ 1,2 kg. L’air d’une salle de classe de 200 m³ pèse environ 240 kg !</span></li>
+<li><span class="bad">« Un aspirateur ou une paille « aspire ». »</span><span class="good">Pas vraiment : on baisse la pression d’un côté, et c’est l’air de l’autre côté qui pousse.</span></li>
+<li><span class="bad">« Dans un sous-marin, on flotte grâce aux moteurs. »</span><span class="good">Faux : on remplit ou on vide des réservoirs d’eau. La masse change, le volume non.</span></li>
+</ul>
+</section>
+
+  <section>
+<span class="eyebrow">Le savais-tu ?</span>
+<h2>Quelques curiosités</h2>
+<div class="cards">
+<div class="box"><span class="tag acc">Histoire</span><strong>Eurêka !</strong><span class="soft">On raconte qu’Archimède, à Syracuse au III<sup>e</sup> siècle avant notre ère, a trouvé sa loi dans son bain et couru dans la rue en criant « Eurêka ! » (« j’ai trouvé »). L’anecdote a été écrite deux siècles plus tard : elle est peut-être inventée.</span></div>
+<div class="box"><span class="tag two">Suisse</span><strong>Les Piccard, haut et bas</strong><span class="soft">En 1931, Auguste Piccard, né à Bâle, monte en ballon à plus de 15 000 m. En 1960, son fils Jacques descend avec Don Walsh dans la fosse des Mariannes, à près de 11 000 m, où règne plus de 1 000 fois la pression de l’air.</span></div>
+<div class="box"><span class="tag three">Expérience</span><strong>Les demi-sphères</strong><span class="soft">En 1654, Otto von Guericke vide l’air entre deux demi-sphères de métal. Des attelages de chevaux ne parviennent pas à les séparer : c’est l’air du dehors qui les serre.</span></div>
+<div class="box"><span class="tag acc">Mer Morte</span><strong>Lire en flottant</strong><span class="soft">L’eau de la mer Morte est si salée (environ 1,24 kg par litre) qu’on y flotte sans nager, le journal à la main.</span></div>
+</div>
+</section>
+
+  <section>
+<span class="eyebrow">Quiz</span>
+<h2>Huit questions pour t’entraîner</h2>
+<p>Choisis ta réponse, puis vérifie.</p>
+<ol class="quiz" id="quiz"></ol>
+<div class="btns"><span class="score" id="score">0 / 8</span><button id="newQuiz" type="button">Recommencer</button></div>
+</section>
+
+  <section>
+<span class="eyebrow">À toi de jouer</span>
+<h2>Six exercices</h2>
+<p>Réfléchis (ou écris ta réponse sur une feuille), puis ouvre la correction.</p>
+<div class="exos">
+<details>
+<summary>Le tabouret<span class="q">Une personne de 60 kg est assise sur un tabouret à 3 pieds de 4 cm² chacun (on néglige le tabouret). Quelle pression sur le sol ?</span></summary>
+<div><span>F = 60 × 9,81 ≈ 589 N. S = 12 cm² = 0,0012 m². p = 589 ÷ 0,0012 ≈ <strong>490 000 Pa</strong>, soit environ 4,9 bar.</span></div>
+</details>
+<details>
+<summary>La plongée<span class="q">Quelle est la pression à 25 m de profondeur dans un lac (air : environ 1 bar) ?</span></summary>
+<div><span>25 m ≈ 2,5 × 10 m, donc +2,5 bar : environ <strong>3,5 bar</strong>.</span></div>
+</details>
+<details>
+<summary>La poussée<span class="q">Un cube de 10 cm de côté est complètement dans l’eau. Quelle poussée reçoit-il ?</span></summary>
+<div><span>V = 1 dm³ = 0,001 m³. F = 1 000 × 0,001 × 9,81 = <strong>9,81 N</strong>.</span></div>
+</details>
+<details>
+<summary>La pierre<span class="q">Une pierre pèse 12 N dans l’air et 8 N dans l’eau. Quelle est la poussée ? Quel est son volume ?</span></summary>
+<div><span>Poussée : 12 − 8 = <strong>4 N</strong>. V = 4 ÷ (1 000 × 9,81) ≈ 0,00041 m³, soit environ <strong>0,41 litre</strong>.</span></div>
+</details>
+<details>
+<summary>Le glaçon<span class="q">La glace a une masse volumique de 917 kg/m³. Quelle part d’un glaçon dépasse de l’eau douce ?</span></summary>
+<div><span>Partie plongée : 917 ÷ 1 000 = 91,7 %. Il dépasse donc <strong>8,3 %</strong>. Pour un iceberg en mer (1 025 kg/m³), environ 10,5 %.</span></div>
+</details>
+<details>
+<summary>La couronne<span class="q">Une couronne de 965 g déplace 60 ml d’eau. Est-elle en or pur (19,3 g/cm³) ?</span></summary>
+<div><span>965 ÷ 60 ≈ <strong>16,1 g/cm³</strong> : moins que l’or. Elle contient un métal moins dense (ou un vide).</span></div>
+</details>
+</div>
+</section>
+
+  <section data-fiche><!--tprint--><p class="tprint-h">Fiche de révision · La pression et la poussée d’Archimède</p><!--/tprint--><span class="eyebrow">À retenir</span>
+<div class="box">
+<span>• <strong>Pression</strong> : p = F ÷ S, en pascals (1 Pa = 1 N/m²). Même force, surface plus petite : pression plus grande.</span>
+<span>• 1 hPa = 100 Pa ; <strong>1 bar = 100 000 Pa</strong>. Pression de l’air au niveau de la mer : environ 1 013 hPa.</span>
+<span>• La pression de l’air <strong>diminue</strong> avec l’altitude ; dans l’eau, elle <strong>augmente</strong> d’environ <strong>1 bar tous les 10 m</strong>.</span>
+<span>• Gaz à température constante : <strong>p × V = constante</strong>.</span>
+<span>• <strong>Poussée d’Archimède</strong> : vers le haut, égale au poids du fluide déplacé, F = ρ × V × g.</span>
+<span>• Un objet plein <strong>flotte</strong> si sa masse volumique est plus petite que celle du liquide. Partie plongée = ρ<sub>objet</sub> ÷ ρ<sub>liquide</sub>.</span>
+<span>• Un bateau en acier flotte parce qu’il est creux : il déplace une masse d’eau égale à la sienne.</span>
+<span>• La même loi vaut dans l’air : montgolfières et ballons.</span>
+</div>
+<!--tprint--><p class="tprint-row"><button type="button" class="tprint" data-print><span aria-hidden="true">🖨</span> Imprimer la fiche</button><span>Seulement ce résumé, sur une page.</span></p><!--/tprint-->
+</section>
+
+  <!--tnav--><nav class="tnav-bottom" aria-label="Autres tutoriels"><h2>Continuer</h2><div class="tnav-pn"><a class="prev" href="le-poids-et-la-masse.html"><span>← Précédent</span><strong>Le poids et la masse</strong></a><a class="next" href="la-gravitation.html"><span>Suivant →</span><strong>La gravitation</strong></a></div><div class="tnav-end"><a class="tnav-home" href="physique.html">⌂ Tous les tutoriels de physique</a><button type="button" data-share hidden>Partager</button></div></nav><!--/tnav-->
+<footer>Fiche de révision · La pression et la poussée d’Archimède<!--tmaj--><span class="tmaj" style="display:block;margin-top:6px;font-size:.85rem;opacity:.85">Dernière mise à jour : 23 décembre 2026 · © 2026 Nicolas Meynet</span><!--/tmaj--></footer>
+</main>
+<script>
+(function () {
+  'use strict';
+  /* Crochets de test : window.__arch
+     pressure(m, cm2)      -> pression en Pa d’une masse m (kg) sur une surface en cm² (étape 1)
+     atmo(h), boil(h)      -> pression en hPa et température d’ébullition de l’eau (°C) à l’altitude h (étape 3)
+     depth(h)              -> pression en bar à h mètres sous l’eau (étape 4)
+     balloon(h)            -> volume en litres du ballon de 6 l (étape 5)
+     thrust(rho, L)        -> poussée en N pour L litres plongés (étapes 6 et 7)
+     floats(rhoO, rhoL)    -> { ok, part } (étape 8)
+     boat(n)               -> { mass, draft } de la barque avec n sacs (étape 10)
+     lift(T)               -> masse en kg que la montgolfière peut soulever (étape 11)
+     guess                 -> trieur de l’étape 9
+     quiz : les huit questions
+  */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function clamp(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+  function ci(i, n) { i = Math.floor(Number(i)); if (!isFinite(i)) i = 0; return Math.max(0, Math.min(n - 1, i)); }
+  function nf(x, d) {
+    x = Number(x); if (!isFinite(x)) return '—';
+    d = d == null ? 1 : d;
+    var p = Math.pow(10, d), r = Math.round(x * p) / p; if (r === 0) r = 0;
+    var s = Math.abs(r).toFixed(d); if (d > 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+    var pr = s.split('.'); pr[0] = pr[0].length > 3 ? pr[0].replace(/\B(?=(\d{3})+(?!\d))/g, ' ') : pr[0];
+    return (r < 0 ? '−' : '') + pr[0] + (pr[1] ? ',' + pr[1] : '');
+  }
+  function f1(n) { return (Math.round(n * 10) / 10).toString(); }
+  function el(name, attrs, text) { var s = '<' + name; for (var a in attrs) s += ' ' + a + '="' + esc(attrs[a]) + '"'; return s + (text == null ? '/>' : '>' + esc(text) + '</' + name + '>'); }
+  function txt(x, y, s, o) { var a = { x: f1(x), y: f1(y), 'font-size': 14 }; for (var k in (o || {})) a[k] = o[k]; return el('text', a, s); }
+  function setRange(inp, x) {
+    var lo = Number(inp.min), hi = Number(inp.max), st = Number(inp.step) || 1;
+    x = clamp(Math.round((x - lo) / st) * st + lo, lo, hi);
+    inp.value = String(x);
+    inp.dispatchEvent(new Event('input'));
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.pm'), function (b) {
+    b.addEventListener('click', function () { var inp = $(b.getAttribute('data-for')); setRange(inp, Number(inp.value) + Number(b.getAttribute('data-d'))); });
+  });
+  function press(box, i) { Array.prototype.forEach.call($(box).children, function (b, n) { b.setAttribute('aria-pressed', n === i ? 'true' : 'false'); }); }
+  function mix(a, b, t) { // couleurs #rrggbb
+    function h(c, i) { return parseInt(c.substr(1 + 2 * i, 2), 16); }
+    var r = [0, 1, 2].map(function (i) { return Math.round(h(a, i) + (h(b, i) - h(a, i)) * clamp(t, 0, 1)).toString(16).padStart(2, '0'); });
+    return '#' + r.join('');
+  }
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* ---------- Trieur générique (cartes une par une), comme dans les autres tutoriels ---------- */
+  function isOk(it, c) { return c === it.a || !!(it.alt && it.alt.indexOf(c) >= 0); }
+  function scorer(list) { return function (ans) { var correct = 0, answered = 0; list.forEach(function (x) { if (ans && ans[x.k]) { answered++; if (isOk(x, ans[x.k])) correct++; } }); return { correct: correct, answered: answered, total: list.length }; }; }
+  function makeSorter(o) {
+    var idx = 0, ans = {};
+    function opts(it) { return it.o ? it.o : o.order; }
+    function name(c) { return o.names && o.names[c] ? o.names[c] : c; }
+    function render() {
+      var it = o.items[idx], a = ans[it.k];
+      if (o.cardHtml) $(o.card).innerHTML = o.cardHtml(it, !!a); else $(o.card).textContent = it.s;
+      $(o.btns).innerHTML = opts(it).map(function (c) {
+        var cls = a ? (c === it.a || (c === a && isOk(it, a)) ? 'right' : (c === a ? 'wrong' : '')) : '';
+        return '<button type="button" data-c="' + esc(c) + '"' + (cls ? ' class="' + cls + '"' : '') + (a ? ' disabled' : '') + '>' + esc(name(c)) + '</button>';
+      }).join('');
+      var out = $(o.out);
+      if (!a) { out.className = 'fbk'; out.innerHTML = ''; }
+      else {
+        var ok = isOk(it, a);
+        out.className = 'fbk ' + (ok ? 'ok' : 'no');
+        out.innerHTML = '<strong>' + (ok ? 'Bien vu !' : 'Pas tout à fait. Réponse : ' + esc(name(it.a)) + '.') + '</strong><span>' + it.why + '</span>';
+      }
+      var sc = o.score(ans), last = idx === o.items.length - 1, left = sc.total - sc.answered;
+      $(o.score_).textContent = (o.word ? o.word + ' ' : '') + (idx + 1) + ' / ' + sc.total;
+      $(o.pos).textContent = sc.answered ? 'Bonnes réponses : ' + sc.correct + ' sur ' + sc.answered : '';
+      $(o.prev).disabled = idx === 0;
+      $(o.next).disabled = last;
+      $(o.next).style.display = last ? 'none' : '';
+      var end = $(o.out + 'End');
+      if (!end) { end = document.createElement('div'); end.id = o.out + 'End'; end.setAttribute('aria-live', 'polite'); $(o.out).insertAdjacentElement('afterend', end); }
+      if (!left) {
+        var r = sc.correct / sc.total;
+        end.className = 'fbk ok sorter-end';
+        end.innerHTML = '<strong>Terminé ! ' + sc.correct + ' / ' + sc.total + ' bonnes réponses</strong><span>' +
+          (r === 1 ? 'Parfait, tout est juste !' : r >= .7 ? 'Très bien !' : r >= .5 ? 'Pas mal ! Relis les explications des erreurs.' : 'Relis les explications, puis réessaie.') +
+          ' Touche « Recommencer » pour rejouer.</span>';
+      } else if (last && ans[it.k]) {
+        end.className = 'fbk warn sorter-end';
+        end.innerHTML = '<strong>C’était la dernière carte.</strong><span>Il te reste ' + left + ' réponse' + (left > 1 ? 's' : '') + ' à donner : reviens en arrière avec « ← Précédent ».</span>';
+      } else { end.className = ''; end.innerHTML = ''; }
+    }
+    $(o.btns).addEventListener('click', function (ev) {
+      var b = ev.target.closest('button'); if (!b || b.disabled) return;
+      var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = b.getAttribute('data-c');
+      render();
+    });
+    $(o.prev).addEventListener('click', function () { idx = ci(idx - 1, o.items.length); render(); });
+    $(o.next).addEventListener('click', function () { idx = ci(idx + 1, o.items.length); render(); });
+    $(o.reset).addEventListener('click', function () { ans = {}; idx = 0; render(); });
+    render();
+    return { go: function (i) { idx = ci(i, o.items.length); render(); }, answer: function (c) { var it = o.items[idx]; if (!ans[it.k]) ans[it.k] = c; render(); }, state: function () { return { idx: idx, score: o.score(ans) }; } };
+  }
+
+  /* ---------- Pas à pas générique (Précédent / Suivant / Recommencer) ---------- */
+  function makeStepper(o) {
+    var idx = 0;
+    function render() {
+      var S = o.get(); idx = ci(idx, S.length);
+      var st = S[idx], last = idx === S.length - 1;
+      $(o.id + 'Pos').textContent = 'Étape ' + (idx + 1) + ' / ' + S.length;
+      $(o.id + 'Vis').innerHTML = st.vis;
+      var say = $(o.id + 'Say');
+      say.className = 'fbk say ' + (st.done ? 'ok' : 'info');
+      say.innerHTML = (st.done ? '<strong>' + (o.doneTitle || 'Terminé !') + '</strong>' : '') + '<span>' + st.say + '</span>';
+      $(o.id + 'Prev').disabled = idx === 0;
+      $(o.id + 'Next').disabled = last;
+      $(o.id + 'Next').style.display = last ? 'none' : '';
+    }
+    $(o.id + 'Prev').addEventListener('click', function () { idx--; render(); });
+    $(o.id + 'Next').addEventListener('click', function () { idx++; render(); });
+    $(o.id + 'Reset').addEventListener('click', function () { idx = 0; render(); });
+    render();
+    return { render: render, go: function (i) { idx = i; render(); } };
+  }
+
+
+
+  /* ---------- Petites aides communes ---------- */
+  function nb(s) { return String(s).replace(/ ([:;?!»%])/g, '\u00a0$1').replace(/« /g, '«\u00a0'); } // espaces insécables
+  function V(id, cls, head, body) { var v = $(id); v.className = 'verdict ' + cls; v.innerHTML = nb('<div>' + head + '</div>' + (body ? '<span>' + body + '</span>' : '')); }
+  function group(id, labels, cb, start) { // boutons dont un seul est choisi
+    labels.forEach(function (l, i) {
+      var b = document.createElement('button'); b.type = 'button'; b.innerHTML = l;
+      b.addEventListener('click', function () { press(id, i); cb(i); }); $(id).appendChild(b);
+    });
+    press(id, start || 0); cb(start || 0);
+  }
+  function slider(id, fmt, cb) {
+    function up() { var x = Number($(id).value); $(id + 'Out').textContent = fmt(x); cb(x); }
+    $(id).addEventListener('input', up); up();
+  }
+  function fill(id, opts, cb) { // menu déroulant
+    $(id).innerHTML = opts.map(function (o, i) { return '<option value="' + i + '">' + esc(o) + '</option>'; }).join('');
+    $(id).addEventListener('change', cb);
+  }
+  function sortGame(id, items, names, order, ask, word) {
+    items.forEach(function (it, i) { it.k = it.k || 'c' + i; it.why = nb(it.why); });
+    return makeSorter({ items: items, names: names, order: order, btns: id + 'Btns', card: id + 'Card', pos: id + 'Pos', out: id + 'Out', score_: id + 'Score', prev: id + 'Prev', next: id + 'Next', reset: id + 'Reset', word: word || 'Carte', score: scorer(items),
+      cardHtml: function (it, seen) { return '<span>' + nb(seen && it.full ? it.full : it.s) + '</span>' + (ask ? '<span class="ask">' + nb(ask) + '</span>' : ''); } });
+  }
+  function anim(svgId, btnId, frame) { // frame(dt) dessine ; en pause hors écran, image fixe si l’appareil demande moins d’animations
+    var run = !REDUCED, vis = false, last = 0;
+    function lab() { $(btnId).textContent = run ? 'Pause' : 'Lancer l’animation'; }
+    function step(t) { if (!run || !vis) { last = 0; return; } var dt = last ? Math.min(0.05, (t - last) / 1000) : 0; last = t; frame(dt); requestAnimationFrame(step); }
+    function kick() { if (run && vis) { last = 0; requestAnimationFrame(step); } }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { var was = vis; vis = es[es.length - 1].isIntersecting; if (!was) kick(); }).observe($(svgId)); else vis = true;
+    $(btnId).addEventListener('click', function () { run = !run; lab(); kick(); });
+    lab(); frame(0);
+  }
+  function fixText(id, parts, okMsg) { // texte à corriger : on touche un mot pour changer sa forme
+    var W = parts.filter(function (p) { return typeof p !== 'string'; }), st = W.map(function () { return 0; }), shown = false;
+    function draw() {
+      var n = -1;
+      $(id + 'Txt').innerHTML = parts.map(function (p) {
+        if (typeof p === 'string') return nb(p);
+        n++; var good = p.o[st[n]] === p.a;
+        return '<button type="button" data-n="' + n + '"' + (shown ? ' class="' + (good ? 'right' : 'wrong') + '"' : '') + '>' + esc(p.o[st[n]]) + '</button>';
+      }).join('');
+      var c = state().ok, o = $(id + 'Out');
+      if (!shown) { o.className = 'fbk'; o.innerHTML = ''; return; }
+      o.className = 'fbk ' + (c === W.length ? 'ok' : 'info');
+      o.innerHTML = nb('<strong>' + c + ' / ' + W.length + ' mots justes' + (c === W.length ? ' : ' + okMsg : '') + '</strong>' + W.map(function (p, i) { return p.o[st[i]] === p.a ? '' : '<span>« ' + esc(p.o[st[i]]) + ' » : ' + p.why + '</span>'; }).join(''));
+    }
+    function state() { return { ok: W.filter(function (p, i) { return p.o[st[i]] === p.a; }).length, total: W.length }; }
+    $(id + 'Txt').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var i = Number(b.getAttribute('data-n')); st[i] = (st[i] + 1) % W[i].o.length; shown = false; draw(); var nb2 = $(id + 'Txt').querySelector('[data-n="' + i + '"]'); if (nb2) nb2.focus({ preventScroll: true }); });
+    $(id + 'Check').addEventListener('click', function () { shown = true; draw(); });
+    $(id + 'Reset').addEventListener('click', function () { st = st.map(function () { return 0; }); shown = false; draw(); });
+    draw();
+    return { state: state, solve: function () { st = W.map(function (p) { return p.o.indexOf(p.a); }); shown = true; draw(); } };
+  }
+
+  var G = 9.81;
+  function arrow(x, y, len, col, up, w) { w = w || 7; var d = up ? -1 : 1, e = y + d * len; if (len < 4) return ''; return el('line', { x1: f1(x), y1: f1(y), x2: f1(x), y2: f1(e - d * Math.min(12, len)), stroke: col, 'stroke-width': w }) + el('path', { d: 'M' + f1(x - 10) + ' ' + f1(e - d * Math.min(14, len)) + ' H' + f1(x + 10) + ' L' + f1(x) + ' ' + f1(e) + ' Z', fill: col }); }
+
+  /* ---------- 1. Force et surface ---------- */
+  function pressure(m, cm2) { return m * G / (cm2 / 1e4); }
+  var SH = [['Talon aiguille', 1, 6], ['Chaussure', 180, 40], ['Raquette à neige', 1300, 110], ['Ski', 1500, 230]], prI = 1, prReady = false;
+  function prDraw() {
+    if (!prReady) return;
+    var m = Number($('prM').value), S = SH[prI], p = pressure(m, S[1]), deep = clamp(8 + 26 * (Math.log10(p) - 3.2), 5, 95), y = 90 + deep, w = S[2], s = '';
+    s += el('rect', { x: 0, y: 90, width: 360, height: 110, fill: '#e2e8f0' }) + el('rect', { x: f1(180 - w / 2 - 2), y: 89, width: w + 4, height: f1(deep + 1), fill: 'var(--paper)' });
+    s += el('rect', { x: f1(180 - w / 2), y: f1(y - 9), width: w, height: 9, rx: 3, fill: 'var(--two)', stroke: 'var(--ink)', 'stroke-width': 1.5 }) + el('rect', { x: 172, y: f1(y - 80), width: 16, height: 72, rx: 5, fill: 'var(--acc)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += txt(14, 184, 'neige', { 'font-size': 15, style: 'fill:#334155' }) + txt(14, 28, 'F ≈ ' + nf(m * G, 0) + ' N', { 'font-size': 16, 'font-weight': 700 }) + txt(346, 28, 'S = ' + nf(S[1], 0) + ' cm²', { 'font-size': 16, 'font-weight': 700, 'text-anchor': 'end' });
+    $('prSvg').innerHTML = s;
+    V('prV', p > 1e6 ? 'no' : p > 15000 ? 'mid' : 'yes', 'p = ' + nf(m * G, 0) + ' ÷ ' + nf(S[1] / 1e4, 4) + ' ≈ ' + nf(Number(p.toPrecision(2)), 0) + ' Pa', (prI === 0 ? 'Soit environ ' + nf(p / 1e5, 0) + ' bar ! C’est bien plus que sous le pied d’un éléphant (environ 1 bar). Pauvre parquet.' : prI === 1 ? 'On s’enfonce dans la neige fraîche.' : 'La force est la même, mais elle est répartie : on s’enfonce à peine.') + ' (Tout le poids est sur un seul pied.)');
+  }
+  group('prBtns', SH.map(function (x) { return x[0]; }), function (i) { prI = i; prDraw(); }, 1); slider('prM', function (m) { return m + ' kg'; }, prDraw); prReady = true; prDraw();
+
+  /* ---------- 2. Les unités ---------- */
+  var UN = [['Pression de l’air', 101300, 'La valeur moyenne au niveau de la mer. Un anticyclone peut dépasser 1 030 hPa, une dépression descendre sous 980 hPa.'], ['Pneu de voiture', 230000, 'C’est la pression en plus de celle de l’air extérieur : on l’appelle pression relative.'], ['Pneu de vélo de route', 700000, 'Bien plus que la voiture : le pneu est étroit, il touche le sol sur quelques centimètres carrés.'], ['Cocotte-minute', 180000, 'Pression totale. L’eau y bout vers 117 °C au lieu de 100 °C : les légumes cuisent plus vite.'], ['Bouteille de plongée', 20000000, 'Deux cents bar : l’air de presque tout un petit placard dans une bouteille.']];
+  group('unBtns', UN.map(function (u) { return u[0]; }), function (i) { var p = UN[i][1]; $('unOut').innerHTML = '<span><b>' + nf(p, 0) + ' Pa</b></span><span>÷ 100 = <b>' + nf(p / 100, 0) + ' hPa</b></span><span>÷ 100 000 = <b>' + nf(p / 1e5, 3) + ' bar</b></span>'; V('unV', 'flat', UN[i][0], UN[i][2]); }, 0);
+
+  /* ---------- 3. L’air ---------- */
+  function atmo(h) { return 1013.25 * Math.pow(1 - 2.25577e-5 * h, 5.25588); }
+  function boil(h) { return 1 / (1 / 373.15 - 8.314 / 40660 * Math.log(atmo(h) / 1013.25)) - 273.15; }
+  var PL = [['Léman', 372], ['La Chaux-de-Fonds', 1000], ['Zermatt', 1600], ['Jungfraujoch', 3463], ['Pointe Dufour', 4634]];
+  slider('atH', function (h) { return nf(h, 0) + ' m'; }, function (h) {
+    var p = atmo(h), y = 222 - h * 0.04, s = '', k = Math.min(1.5, Math.pow(1013 / p, 0.8));
+    s += el('path', { d: 'M0 230 L60 190 L96 200 L150 110 L176 130 L214 34 L250 92 L280 76 L360 200 V250 H0 Z', fill: 'var(--acc-soft)', stroke: 'var(--ink)', 'stroke-width': 2 }) + el('path', { d: 'M196 78 L214 34 L236 70 L224 66 L214 76 L206 66 Z', fill: '#fff', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s += el('line', { x1: 0, y1: f1(y), x2: 360, y2: f1(y), stroke: 'var(--red)', 'stroke-width': 2.5, 'stroke-dasharray': '7 5' });
+    var by = clamp(y - 30, 46, 200), w = 26 * k, hh = 30; // le paquet de chips gonfle
+    s += el('path', { d: 'M52 ' + f1(by - hh) + ' H92 Q' + f1(72 + w) + ' ' + f1(by) + ' 92 ' + f1(by + hh) + ' H52 Q' + f1(72 - w) + ' ' + f1(by) + ' 52 ' + f1(by - hh) + ' Z', fill: 'var(--two)', stroke: 'var(--ink)', 'stroke-width': 2.5 }) + txt(72, by + 5, 'chips', { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, style: 'fill:#fff' });
+    s += txt(350, 242, nf(p, 0) + ' hPa', { 'text-anchor': 'end', 'font-size': 22, 'font-weight': 700 });
+    $('atSvg').innerHTML = s;
+    V('atV', 'flat', nf(p, 0) + ' hPa, soit ' + nf(p / 1013.25 * 100, 0) + ' % de la pression au niveau de la mer', 'L’eau y bout vers ' + nf(boil(h), 0) + ' °C.' + (h > 2500 ? ' Il faut cuire les pâtes plus longtemps, et le paquet de chips fermé en plaine gonfle.' : h > 1200 ? ' Tes oreilles se bouchent en montant : l’air enfermé derrière le tympan se dilate.' : ''));
+  });
+  PL.forEach(function (p) { var b = document.createElement('button'); b.type = 'button'; b.textContent = p[0] + ' (' + nf(p[1], 0) + ' m)'; b.addEventListener('click', function () { setRange($('atH'), p[1]); }); $('atBtns').appendChild(b); });
+
+  /* ---------- 4. L’eau ---------- */
+  function depth(h) { return 0.97 + 1000 * G * h / 1e5; } // 0,97 bar : pression moyenne de l’air au bord du Léman
+  slider('wpH', function (h) { return h + ' m'; }, function (h) {
+    var p = depth(h), y = 40 + h * 0.62, s = el('rect', { x: 0, y: 30, width: 360, height: 230, fill: '#38bdf8' }) + el('rect', { x: 0, y: 120, width: 360, height: 140, fill: '#0369a1', opacity: 0.6 }) + el('rect', { x: 0, y: 190, width: 360, height: 70, fill: '#0c2d48', opacity: 0.7 });
+    [0, 100, 200, 300].forEach(function (d) { s += el('line', { x1: 0, y1: 40 + d * 0.62, x2: 16, y2: 40 + d * 0.62, stroke: '#fff', 'stroke-width': 2 }) + txt(22, 45 + d * 0.62, d + ' m', { 'font-size': 14, style: 'fill:#fff' }); });
+    var L = Math.min(34, 6 + p * 2.2); s += el('circle', { cx: 190, cy: f1(y), r: 9, fill: '#facc15', stroke: '#111', 'stroke-width': 2 });
+    [0, 1, 2, 3, 4, 5, 6, 7].forEach(function (i) { var a = i * Math.PI / 4, c = Math.cos(a), t = Math.sin(a); s += el('line', { x1: f1(190 + c * (14 + L)), y1: f1(y + t * (14 + L)), x2: f1(190 + c * 14), y2: f1(y + t * 14), stroke: '#fff', 'stroke-width': 3 }) + el('circle', { cx: f1(190 + c * 14), cy: f1(y + t * 14), r: 3.5, fill: '#fff' }); });
+    s += txt(348, clamp(y + 6, 60, 250), nf(p, 1) + ' bar', { 'text-anchor': 'end', 'font-size': 22, 'font-weight': 700, style: 'fill:#fff' });
+    $('wpSvg').innerHTML = s;
+    V('wpV', h > 60 ? 'no' : 'flat', '0,97 + 0,098 × ' + h + ' ≈ ' + nf(p, 1) + ' bar', h === 0 ? 'À la surface : seulement l’air.' : h <= 40 ? 'La plongée de loisir s’arrête en général à 40 m.' : h < 300 ? 'Trop profond pour un plongeur de loisir. L’eau y est noire et reste entre 5 et 7 °C environ.' : 'Le fond du Léman, à environ 310 m. Sur chaque centimètre carré, c’est comme si on posait une masse de plus de 30 kg.');
+  });
+
+  /* ---------- 5. Le ballon ---------- */
+  function balloon(h) { return 6 * depth(0) / depth(h); }
+  slider('boH', function (h) { return h + ' m'; }, function (h) {
+    var v = balloon(h), r = 40 * Math.pow(v / 6, 1 / 3), y = 50 + h * 2.6, X = function (d) { return 178 + d * 4; }, Y = function (z) { return 180 - z * 24; }, d = '';
+    var s = el('rect', { x: 0, y: 14, width: 140, height: 196, fill: '#7dd3fc' }) + el('circle', { cx: 70, cy: f1(y + 6), r: f1(r), fill: '#dc2626', stroke: '#111', 'stroke-width': 2 }) + el('path', { d: 'M70 ' + f1(y + 6 + r) + ' l-5 8 h10 Z', fill: '#dc2626', stroke: '#111', 'stroke-width': 1.5 });
+    s += el('path', { d: 'M178 20 V180 H350', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 1.5 }); [0, 10, 20, 30, 40].forEach(function (x) { s += txt(X(x), 197, String(x), { 'text-anchor': 'middle', 'font-size': 13 }); }); [2, 4, 6].forEach(function (z) { s += txt(172, Y(z) + 5, String(z), { 'text-anchor': 'end', 'font-size': 13 }); });
+    for (var x = 0; x <= 40; x++) d += (x ? 'L' : 'M') + f1(X(x)) + ' ' + f1(Y(balloon(x)));
+    s += el('path', { d: d, fill: 'none', stroke: 'var(--acc)', 'stroke-width': 3 }) + el('circle', { cx: f1(X(h)), cy: f1(Y(v)), r: 6, fill: 'var(--two)', stroke: 'var(--ink)', 'stroke-width': 2 }) + txt(186, 18, 'volume (l)', { 'font-size': 13, style: 'fill:var(--ink-soft)' }) + txt(350, 172, 'profondeur (m)', { 'text-anchor': 'end', 'font-size': 13, style: 'fill:var(--ink-soft)' });
+    $('boSvg').innerHTML = s;
+    V('boV', 'flat', nf(depth(h), 2) + ' bar × ' + nf(v, 2) + ' l ≈ ' + nf(depth(h) * v, 2), h === 0 ? 'Descends et regarde le produit.' : 'Le produit reste le même. ' + (h < 10 ? 'C’est dans les dix premiers mètres que le volume change le plus.' : 'Vers 10 m, le ballon a déjà perdu la moitié de son volume.'));
+  });
+
+  /* ---------- 6. La poussée ---------- */
+  function thrust(rho, L) { return rho * L / 1000 * G; }
+  slider('duI', function (i) { return i + ' %'; }, function (i) {
+    var P = 1.3 * G, F = thrust(1000, 0.5 * i / 100), T = P - F, top = 104 + 60 * i / 100, s = '';
+    s += el('rect', { x: 60, y: 160, width: 170, height: 130, fill: '#7dd3fc', opacity: 0.75 }) + el('path', { d: 'M60 130 V290 H230 V130', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3 });
+    s += el('rect', { x: 128, y: 4, width: 34, height: 60, rx: 6, fill: 'var(--card)', stroke: 'var(--ink)', 'stroke-width': 2 }) + el('line', { x1: 132, y1: f1(12 + T * 3.4), x2: 158, y2: f1(12 + T * 3.4), stroke: 'var(--red)', 'stroke-width': 4 }) + txt(172, 40, nf(T, 1) + ' N', { 'font-size': 22, 'font-weight': 700, style: 'fill:var(--red)' });
+    s += el('line', { x1: 145, y1: 64, x2: 145, y2: f1(top), stroke: 'var(--ink)', 'stroke-width': 2 }) + el('rect', { x: 118, y: f1(top), width: 54, height: 56, rx: 12, fill: '#78716c', stroke: 'var(--ink)', 'stroke-width': 2.5 });
+    s += arrow(280, 130, P * 7, 'var(--ink)', false) + txt(280, 122, 'poids', { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700 }) + arrow(332, 130 + P * 7, F * 7, 'var(--three)', true) + txt(332, 246, 'poussée', { 'text-anchor': 'middle', 'font-size': 14, 'font-weight': 700, style: 'fill:var(--three)' });
+    $('duSvg').innerHTML = s;
+    V('duV', 'flat', 'Poids ' + nf(P, 1) + ' N − poussée ' + nf(F, 1) + ' N = ' + nf(T, 1) + ' N affichés', i === 0 ? 'Descends la pierre.' : i < 100 ? 'Plus la partie plongée est grande, plus la poussée est forte.' : 'Complètement plongée : la poussée ne grandit plus, même si on descend encore.');
+  });
+
+  /* ---------- 7. La loi ---------- */
+  var LQ = [['Eau douce', 1000], ['Eau de mer', 1025], ['Mer Morte', 1240], ['Huile', 920], ['Mercure', 13600]], laI = 0, laReady = false;
+  function laDraw() { if (!laReady) return; var L = Number($('laV').value), r = LQ[laI][1], F = thrust(r, L); $('laF').textContent = nf(r, 0) + ' × ' + nf(L / 1000, 4) + ' × 9,81 ≈ ' + nf(F, 1) + ' N'; V('laR', 'flat', 'Liquide déplacé : ' + nf(L, 1) + ' l, soit ' + nf(r * L / 1000, 2) + ' kg', 'La poussée peut donc porter une masse de ' + nf(r * L / 1000, 2) + ' kg. Attention aux unités : 1 litre = 0,001 m³.'); }
+  group('laBtns', LQ.map(function (l) { return l[0]; }), function (i) { laI = i; laDraw(); }, 0); slider('laV', function (v) { return nf(v, 1) + ' l'; }, laDraw); laReady = true; laDraw();
+
+  /* ---------- 8. Flotte ou coule ---------- */
+  var OB = [['Bois de sapin', 450, '#d6a566'], ['Bois de chêne', 700, '#a16207'], ['Glace', 917, '#e0f2fe'], ['Bougie (paraffine)', 900, '#fef3c7'], ['Plastique PET', 1380, '#a7f3d0'], ['Aluminium', 2700, '#cbd5e1'], ['Fer', 7870, '#64748b'], ['Or', 19300, '#facc15']], LC = ['#7dd3fc', '#38bdf8', '#5eead4', '#fde047', '#94a3b8'];
+  function floats(o, l) { return { ok: o < l, part: Math.min(1, o / l) }; }
+  function flDraw() {
+    var o = OB[Number($('flO').value)], j = Number($('flL').value), l = LQ[j], R = floats(o[1], l[1]), h = 74, y = R.ok ? 84 - h * (1 - R.part) : 218 - h, s = '';
+    s += el('rect', { x: 40, y: 84, width: 280, height: 136, fill: LC[j] }) + el('rect', { x: 130, y: f1(y), width: 100, height: h, rx: 5, fill: o[2], stroke: 'var(--ink)', 'stroke-width': 2.5 });
+    if (R.ok) s += el('rect', { x: 130, y: 84, width: 100, height: f1(h * R.part), fill: LC[j], opacity: 0.45 }); s += el('path', { d: 'M40 40 V220 H320 V40', fill: 'none', stroke: 'var(--ink)', 'stroke-width': 3 });
+    s += txt(180, 30, nf(o[1], 0) + (R.ok ? ' < ' : ' > ') + nf(l[1], 0) + ' kg/m³', { 'text-anchor': 'middle', 'font-size': 18, 'font-weight': 700, y: 30 });
+    $('flSvg').innerHTML = R.ok && y < 40 ? s.replace('y="30"', 'y="20"') : s;
+    V('flV', R.ok ? 'yes' : 'no', R.ok ? 'Il flotte, plongé à ' + nf(R.part * 100, 0) + ' %' : 'Il coule', R.ok ? nf(o[1], 0) + ' ÷ ' + nf(l[1], 0) + ' ≈ ' + nf(R.part, 2) + '. La partie qui dépasse : ' + nf(100 - R.part * 100, 0) + ' %.' + (j === 4 && o[1] === 7870 ? ' Eh oui, le fer flotte sur le mercure !' : '') : 'Même complètement plongé, il ne déplace pas assez de liquide pour être porté.');
+  }
+  fill('flO', OB.map(function (o) { return o[0]; }), flDraw); fill('flL', LQ.map(function (l) { return l[0]; }), flDraw); $('flO').value = '2'; flDraw();
+
+  /* ---------- 9. Pronostics ---------- */
+  var PN = [
+    { s: 'Une orange avec sa peau', a: 'F', why: 'La peau est pleine de petites poches d’air. Elle sert de bouée !' },
+    { s: 'La même orange, épluchée', a: 'C', why: 'Sans sa bouée, elle est en général un peu plus dense que l’eau. Essaie chez toi.' },
+    { s: 'Un tronc de sapin de 300 kg', a: 'F', why: 'Lourd, mais environ deux fois moins dense que l’eau.' },
+    { s: 'Une pièce de 5 centimes', a: 'C', why: 'Légère, mais son métal est environ huit fois plus dense que l’eau.' },
+    { s: 'Une canette pleine de soda sucré', a: 'C', why: 'Le sucre rend la boisson plus dense. La version sans sucre flotte souvent : une expérience à faire.' },
+    { s: 'Une bouteille vide, bien fermée', a: 'F', why: 'Elle contient surtout de l’air : sa masse volumique moyenne est minuscule.' },
+    { s: 'Une boule de pâte à modeler', a: 'C', why: 'Mais si tu lui donnes la forme d’un bol, elle flotte : elle déplace alors plus d’eau.' },
+    { s: 'Un glaçon', a: 'F', why: 'L’eau est l’un des rares liquides dont le solide est moins dense. C’est pourquoi les lacs gèlent par le haut.' }
+  ];
+  var guess = sortGame('pn', PN, { F: 'Flotte', C: 'Coule' }, ['F', 'C'], 'Flotte ou coule ?');
+
+  /* ---------- 10. La barque ---------- */
+  function boat(n) { var m = 150 + 50 * n; return { mass: m, draft: m / 1000 / 4 }; }
+  slider('baN', String, function (n) {
+    var B = boat(n), cm = B.draft * 100, sunk = cm > 40, yb = sunk ? 212 : 110 + cm * 2, s = '', i;
+    var hull = 'M50 ' + f1(yb - 80) + ' H58 V' + f1(yb - 8) + ' H302 V' + f1(yb - 80) + ' H310 V' + f1(yb) + ' H50 Z';
+    for (i = 0; i < n; i++) s += el('rect', { x: 64 + (i % 8) * 29.4, y: f1(yb - 24 - Math.floor(i / 8) * 17), width: 26, height: 15, rx: 5, fill: 'var(--two)', stroke: 'var(--ink)', 'stroke-width': 1.5 });
+    s = el('rect', { x: 0, y: 110, width: 360, height: 120, fill: '#7dd3fc' }) + (sunk ? '' : el('rect', { x: 58, y: f1(yb - 80), width: 244, height: 72, fill: 'var(--paper)' })) + s + el('path', { d: hull, fill: '#92400e', stroke: 'var(--ink)', 'stroke-width': 1.5 }) + el('line', { x1: 0, y1: 110, x2: 360, y2: 110, stroke: '#0369a1', 'stroke-width': 2.5 });
+    $('baSvg').innerHTML = s;
+    V('baV', sunk ? 'no' : cm > 30 ? 'mid' : 'yes', sunk ? 'Elle coule !' : 'Masse ' + nf(B.mass, 0) + ' kg : elle s’enfonce de ' + nf(cm, 1) + ' cm', sunk ? 'Pour porter ' + nf(B.mass, 0) + ' kg, il faudrait déplacer ' + nf(B.mass, 0) + ' litres d’eau. La coque n’en déplace que 4 × 0,40 = 1,6 m³, soit 1 600 litres.' : 'Volume déplacé : ' + nf(B.mass, 0) + ' litres = 4 m² × ' + nf(cm / 100, 4) + ' m. Il reste ' + nf(40 - cm, 1) + ' cm de bord.' + (cm > 30 ? ' À la première vague, l’eau entre : dangereux.' : ''));
+  });
+
+  /* ---------- 11. La montgolfière ---------- */
+  function rhoAir(T) { return 353 / (T + 273.15); }
+  function lift(T) { return 2500 * (rhoAir(0) - rhoAir(T)); }
+  slider('mgT', function (T) { return T + ' °C'; }, function (T) {
+    var L = lift(T), up = L > 700, y = up ? 92 : 126, s = el('rect', { x: 0, y: 236, width: 360, height: 24, fill: '#86efac' });
+    s += el('path', { d: 'M160 ' + (y + 88) + ' Q92 ' + (y + 30) + ' 112 ' + (y - 24) + ' Q140 ' + (y - 74) + ' 180 ' + (y - 74) + ' Q220 ' + (y - 74) + ' 248 ' + (y - 24) + ' Q268 ' + (y + 30) + ' 200 ' + (y + 88) + ' Z', fill: mix('#fde68a', '#ea580c', T / 120), stroke: 'var(--ink)', 'stroke-width': 2.5 }) + el('path', { d: 'M164 ' + (y + 88) + ' V' + (y + 98) + ' M196 ' + (y + 88) + ' V' + (y + 98), stroke: 'var(--ink)', 'stroke-width': 2 }) + el('rect', { x: 162, y: y + 97, width: 36, height: 14, rx: 3, fill: '#92400e', stroke: 'var(--ink)', 'stroke-width': 2 });
+    s += txt(180, y + 6, nf(rhoAir(T), 2) + ' kg/m³', { 'text-anchor': 'middle', 'font-size': 16, 'font-weight': 700, style: 'fill:#111' });
+    s += arrow(46, 60, 100, 'var(--ink)', false) + txt(46, 186, '700 kg', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700 }) + arrow(314, 160, Math.min(150, L / 7), 'var(--three)', true) + txt(314, 186, nf(L, 0) + ' kg', { 'text-anchor': 'middle', 'font-size': 15, 'font-weight': 700, style: 'fill:var(--three)' });
+    $('mgSvg').innerHTML = s;
+    V('mgV', up ? 'yes' : 'mid', up ? 'Elle décolle !' : 'Elle reste au sol.', 'L’air froid déplacé pèse ' + nf(rhoAir(0) * 2500, 0) + ' kg, l’air chaud à l’intérieur ' + nf(rhoAir(T) * 2500, 0) + ' kg. La différence, ' + nf(L, 0) + ' kg, est ce qu’elle peut porter.' + (up ? '' : ' Il faut dépasser 700 kg.'));
+  });
+
+  var QZ = [
+    { q: 'La formule de la pression est…', o: [['a', 'p = F × S'], ['b', 'p = F ÷ S'], ['c', 'p = S ÷ F']], a: 'b', how: 'Une force répartie sur une surface.' },
+    { q: '1 bar, c’est…', o: [['a', '100 Pa'], ['b', '1 000 Pa'], ['c', '100 000 Pa']], a: 'c', how: 'Et 1 hPa = 100 Pa.' },
+    { q: 'À 30 m sous l’eau, la pression totale est d’environ…', o: [['a', '4 bar'], ['b', '3 bar'], ['c', '30 bar']], a: 'a', how: '1 bar d’air + 3 bar d’eau.' },
+    { q: 'Quand on monte en montagne, la pression de l’air…', o: [['a', 'augmente'], ['b', 'reste pareille'], ['c', 'diminue']], a: 'c', how: 'Il y a moins d’air au-dessus de nous.' },
+    { q: 'La poussée d’Archimède est égale…', o: [['a', 'au poids de l’objet'], ['b', 'au poids du liquide déplacé'], ['c', 'à la masse du liquide']], a: 'b', how: 'F = ρ × V × g.' },
+    { q: 'Un objet de 800 kg/m³ dans l’eau douce…', o: [['a', 'flotte, plongé à 80 %'], ['b', 'flotte, plongé à 20 %'], ['c', 'coule']], a: 'a', how: '800 ÷ 1 000 = 0,8.' },
+    { q: 'Quelle poussée reçoivent 3 litres plongés dans l’eau ?', o: [['a', '≈ 3 N'], ['b', '≈ 300 N'], ['c', '≈ 29 N']], a: 'c', how: '3 kg d’eau × 9,81 ≈ 29,4 N.' },
+    { q: 'Pourquoi un bateau en acier flotte-t-il ?', o: [['a', 'l’acier est plus léger que l’eau'], ['b', 'il est creux et déplace beaucoup d’eau'], ['c', 'grâce à son moteur']], a: 'b', how: 'En moyenne, acier et air ensemble sont moins denses que l’eau.' }
+  ];
+
+  /* ---------- Quiz ---------- */
+  var quiz = $('quiz'), done = [];
+  function newQuiz() {
+    quiz.innerHTML = ''; done = [];
+    QZ.forEach(function (Q, k) {
+      var li = document.createElement('li');
+      li.innerHTML = '<span>' + esc(Q.q) + '</span><select id="qa' + k + '" aria-label="Ta réponse à la question ' + (k + 1) + '"><option value="">…</option>' + Q.o.map(function (o) { return '<option value="' + o[0] + '">' + esc(o[1]) + '</option>'; }).join('') + '</select><button type="button" id="qb' + k + '">Vérifier</button><span class="fb" id="qf' + k + '" aria-live="polite"></span>';
+      quiz.appendChild(li);
+      function check() {
+        var fb = $('qf' + k), v = $('qa' + k).value;
+        if (!v) { fb.className = 'fb'; fb.textContent = 'Choisis une réponse.'; return; }
+        if (v === Q.a) { fb.className = 'fb ok'; fb.innerHTML = 'Bravo, c’est juste !<span>' + esc(Q.how) + '</span>'; done[k] = true; }
+        else {
+          done[k] = false;
+          var good = Q.o.filter(function (o) { return o[0] === Q.a; })[0][1];
+          fb.className = 'fb no'; fb.innerHTML = 'Pas tout à fait : la bonne réponse est « ' + esc(good) + ' ».<span>' + esc(Q.how) + '</span>';
+        }
+        $('score').textContent = done.filter(Boolean).length + ' / 8';
+      }
+      $('qb' + k).addEventListener('click', check);
+      $('qa' + k).addEventListener('keydown', function (e) { if (e.key === 'Enter') check(); });
+    });
+    $('score').textContent = '0 / 8';
+  }
+  $('newQuiz').addEventListener('click', newQuiz);
+  newQuiz();
+
+  window.__arch = { pressure: pressure, atmo: atmo, boil: boil, depth: depth, balloon: balloon, thrust: thrust, floats: floats, boat: boat, lift: lift, guess: guess, quiz: QZ };
+})();
+</script>
+</body>
+</html>
