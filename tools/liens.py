@@ -22,6 +22,10 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("l'ADN et l'hérédité", "l-adn-et-l-heredite.html"),
+    ("l’ADN et l’hérédité", "l-adn-et-l-heredite.html"),
+    ("l'ADN", "l-adn-et-l-heredite.html"),
+    ("l’ADN", "l-adn-et-l-heredite.html"),
     ("la reproduction et la puberté", "la-reproduction-et-la-puberte.html"),
     ("la reproduction", "la-reproduction-et-la-puberte.html"),
     ("la puberté", "la-reproduction-et-la-puberte.html"),

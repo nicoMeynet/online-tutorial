@@ -214,6 +214,7 @@ Accueil : [geographie.html](geographie.html). La Suisse et son histoire, le mond
 | [La respiration et la circulation sanguine](la-respiration-et-la-circulation-sanguine.html) | Le diaphragme, les alvéoles, le cœur qui bat, la double circulation, prendre son pouls, les groupes sanguins et le rythme du massage cardiaque. |
 | [Les microbes, l'immunité et les vaccins](les-microbes-l-immunite-et-les-vaccins.html) | Bactéries et virus, barrières du corps, phagocytes, anticorps, mémoire immunitaire, vaccins, immunité de groupe et antibiotiques. |
 | [La reproduction et la puberté](la-reproduction-et-la-puberte.html) | Ce qui change à la puberté, le cycle, la fécondation, la grossesse, les jumeaux, la contraception, le respect et le consentement. |
+| [L'ADN et l'hérédité](l-adn-et-l-heredite.html) | La double hélice à compléter, les chromosomes, gènes et allèles, l'échiquier de croisement, les pois de Mendel, les groupes sanguins et les mutations. |
 
 La **progression** (tutoriels ouverts, meilleur score à chaque quiz) est enregistrée par [progress.js](progress.js) dans le navigateur de l'élève, sans compte ni serveur. Elle s'affiche sur l'accueil.
 
