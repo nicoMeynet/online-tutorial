@@ -22,6 +22,8 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("la digestion et la nutrition", "la-digestion-et-la-nutrition.html"),
+    ("la digestion", "la-digestion-et-la-nutrition.html"),
     ("la photosynthèse", "la-photosynthese-et-les-plantes.html"),
     ("la photosynthèse et les plantes", "la-photosynthese-et-les-plantes.html"),
     ("la classification du vivant", "la-classification-du-vivant.html"),

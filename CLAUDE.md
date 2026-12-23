@@ -2,7 +2,7 @@
 
 Site de tutoriels interactifs en français pour le secondaire I de Suisse romande (HarmoS 8H–11H, avec quelques « avant-goûts du secondaire II »), pensé pour un ado de 13 ans qui le lit surtout sur téléphone. Publié sur GitHub Pages depuis la branche `main`, racine du dépôt : https://nicomeynet.github.io/online-tutorial/ (compte GitHub `nicoMeynet`, dépôt public `nicoMeynet/online-tutorial`). Ce qui est sur `main` est en ligne.
 
-146 tutoriels en 7 matières : maths (75), physique-chimie (21), numérique (18), histoire-géo-citoyenneté (13), religions (11), français (5), biologie (3).
+147 tutoriels en 7 matières : maths (75), physique-chimie (21), numérique (18), histoire-géo-citoyenneté (13), religions (11), français (5), biologie (4).
 
 Tout est en français, y compris les messages de commit, les commentaires de code et les réponses à l'auteur.
 
