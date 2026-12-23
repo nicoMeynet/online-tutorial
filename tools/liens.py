@@ -22,6 +22,10 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("les microbes, l'immunité et les vaccins", "les-microbes-l-immunite-et-les-vaccins.html"),
+    ("les microbes, l’immunité et les vaccins", "les-microbes-l-immunite-et-les-vaccins.html"),
+    ("les microbes", "les-microbes-l-immunite-et-les-vaccins.html"),
+    ("les vaccins", "les-microbes-l-immunite-et-les-vaccins.html"),
     ("les accords du participe passé", "les-accords-du-participe-passe.html"),
     ("l'accord du participe passé", "les-accords-du-participe-passe.html"),
     ("l’accord du participe passé", "les-accords-du-participe-passe.html"),
