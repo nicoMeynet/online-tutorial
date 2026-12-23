@@ -22,6 +22,9 @@ DATES = maj.Dates()
 ROOT = Path(__file__).resolve().parent.parent
 
 TOPICS = [
+    ("les accords du participe passé", "les-accords-du-participe-passe.html"),
+    ("l'accord du participe passé", "les-accords-du-participe-passe.html"),
+    ("l’accord du participe passé", "les-accords-du-participe-passe.html"),
     ("la respiration et la circulation sanguine", "la-respiration-et-la-circulation-sanguine.html"),
     ("la circulation sanguine", "la-respiration-et-la-circulation-sanguine.html"),
     ("la respiration", "la-respiration-et-la-circulation-sanguine.html"),

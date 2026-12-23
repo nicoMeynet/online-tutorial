@@ -97,6 +97,7 @@ Accueil : [francais.html](francais.html).
 | [L'orthographe](l-orthographe.html) | Un son et plusieurs écritures, les accents, les lettres muettes, le pluriel et le féminin, de nouveaux homophones et l'art de se relire. |
 | [La ponctuation](la-ponctuation.html) | Les points, la virgule et ses deux règles d'or, le point-virgule et le deux-points, le dialogue, les espaces, et la ponctuation des messages. |
 | [La conjugaison](la-conjugaison.html) | Radical et terminaison, les trois groupes, présent, imparfait, futur, passé composé, conditionnel, subjonctif, et une machine à conjuguer. |
+| [Les accords du participe passé](les-accords-du-participe-passe.html) | Sans auxiliaire, avec être, avec avoir : trouver le complément direct, l'arbre de décision, les verbes pronominaux, les pièges et un message à corriger. |
 
 ## Physique-chimie
 
