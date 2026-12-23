@@ -95,6 +95,7 @@ Accueil : [francais.html](francais.html).
 | [La langue française](la-langue-francaise.html) | Du latin au français d'aujourd'hui, les mots venus d'ailleurs, la francophonie, le français de Suisse romande et les pièges d'orthographe. |
 | [La grammaire de la phrase](la-grammaire.html) | Sujet, prédicat et complément de phrase, les manipulations, les groupes, les compléments du verbe, les accords et la phrase complexe. |
 | [L'orthographe](l-orthographe.html) | Un son et plusieurs écritures, les accents, les lettres muettes, le pluriel et le féminin, de nouveaux homophones et l'art de se relire. |
+| [Les homophones](les-homophones.html) | a/à, ces/ses/c'est/s'est, l'a/là, quel/qu'elle, -é/-er/-ez, leur/leurs : le réflexe du remplacement, un jeu contre la montre et un message à corriger. |
 | [La ponctuation](la-ponctuation.html) | Les points, la virgule et ses deux règles d'or, le point-virgule et le deux-points, le dialogue, les espaces, et la ponctuation des messages. |
 | [La conjugaison](la-conjugaison.html) | Radical et terminaison, les trois groupes, présent, imparfait, futur, passé composé, conditionnel, subjonctif, et une machine à conjuguer. |
 | [Les accords du participe passé](les-accords-du-participe-passe.html) | Sans auxiliaire, avec être, avec avoir : trouver le complément direct, l'arbre de décision, les verbes pronominaux, les pièges et un message à corriger. |

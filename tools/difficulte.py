@@ -11,6 +11,7 @@ from pathlib import Path
 LABELS = {1: "Facile", 2: "Moyen", 3: "Difficile"}
 
 DIFF = {
+    "les-homophones": 1,
     "l-adn-et-l-heredite": 3,
     "la-reproduction-et-la-puberte": 2,
     "les-microbes-l-immunite-et-les-vaccins": 2,
