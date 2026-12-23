@@ -210,6 +210,7 @@ Accueil : [geographie.html](geographie.html). La Suisse et son histoire, le mond
 | [Grand quiz de révision : physique-chimie](revisions-brevet-physique.html) | Des questions de physique-chimie tirées au hasard dans les 4 thèmes, mode entraînement ou examen, score par thème. |
 | [Glossaire de physique](glossaire-physique.html) | Les mots de la physique-chimie expliqués simplement, avec leur unité, un exemple et un lien vers le bon tutoriel. |
 | [La digestion et la nutrition](la-digestion-et-la-nutrition.html) | Le voyage d'une tartine, l'expérience de la salive, les enzymes, la surface de l'intestin, l'assiette équilibrée suisse et la lecture d'une étiquette. |
+| [La respiration et la circulation sanguine](la-respiration-et-la-circulation-sanguine.html) | Le diaphragme, les alvéoles, le cœur qui bat, la double circulation, prendre son pouls, les groupes sanguins et le rythme du massage cardiaque. |
 
 La **progression** (tutoriels ouverts, meilleur score à chaque quiz) est enregistrée par [progress.js](progress.js) dans le navigateur de l'élève, sans compte ni serveur. Elle s'affiche sur l'accueil.
 
